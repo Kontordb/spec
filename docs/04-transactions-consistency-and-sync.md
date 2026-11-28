@@ -40,7 +40,10 @@ Notes:
 - **Plaintext constraints** such as `CHECK amount > 0` cannot be verified by
   storage nodes. They are enforced by honest client engines and re-checked
   on read. An authorized but malicious writer can violate them within its
-  own write scope. See Q-4.3.
+  own write scope.
+- **Validator delegates (D-57).** A keyspace may opt in to requiring a quorum
+  of validator delegates, holding scoped read keys, to check plaintext
+  constraints (CHECK, foreign keys) and co-sign each commit.
 
 ## 3. Consensus and ordering
 
@@ -57,6 +60,15 @@ Notes:
   cross-shard transactions strictly serializable without two-phase commit.
   The ordering layer is the throughput ceiling, kept high by handling only
   small metadata and by batching.
+- **Signature verification (D-55).** The ordering layer orders transaction
+  digests plus blinded read/write sets (a few hundred bytes each). Storage
+  shards verify the full hybrid signatures; a transaction that fails
+  verification becomes a deterministic no-op at every shard.
+  - To stop forged write sets from aborting honest transactions, the
+    ordering layer still authenticates cheaply: a client authenticates its
+    session once with a hybrid signature, then tags each transaction with a
+    MAC under the session key. The ordering layer checks the MAC and a cached
+    write capability for the blinded keyspace before conflict detection.
 - **Fault budget (D-30).** *f* is configurable with no default; operators
   choose it at deploy time, separately for the ordering layer and for storage
   shards.
@@ -71,7 +83,7 @@ keyspace declares one of two modes:
 
 | Mode | Offline behavior | Guarantees |
 |------|------------------|------------|
-| `serializable` | Writes are queued as **tentative**. On reconnect they go through normal validation and may abort. The application is notified. | Strict serializability for everything committed. |
+| `serializable` | Writes are queued as **tentative**. On reconnect they go through normal validation and may abort. The application is notified. After a configurable window (default 7 days, D-56) they are no longer auto-submitted and are surfaced to the application for explicit resolution. | Strict serializability for everything committed. |
 | `mergeable` | Writes use mergeable data types (CRDTs: counters, sets, registers, sequences, maps) and always merge. | Convergence; no cross-row invariants (no uniqueness, no balance checks). |
 
 - Mixing modes in one transaction is not allowed; a transaction is in exactly
@@ -85,17 +97,20 @@ keyspace declares one of two modes:
   need, verified against quorum-signed roots.
 - **Timing (D-40).** v1 embedded engines sync to a single node.
   Peer-to-peer sync of mergeable keyspaces ships with the cluster release.
-- Sync exchanges pages and transaction logs. It is the same protocol whether
+- Sync exchanges pages and transaction logs.
+
+## 6. Geo-distribution (D-58)
+
+- Each domain is **homed** in a region with its own ordering layer, so commits
+  within the home region avoid cross-region latency.
+- Transactions spanning domains homed in different regions are coordinated
+  across ordering layers; they are slower but remain strictly serializable.
+- Residency constraints (which regions may store a domain's pages) are part
+  of domain policy and inherit through policy floors (D-23). It is the same protocol whether
   the peer is a cluster, a single node, or (for mergeable keyspaces) another
   device.
 
-## 6. Open questions
+## 7. Open questions
 
-- Q-4.1: Ordering-layer throughput budget, given hybrid post-quantum
-  signatures (~3.3 KB each) on every transaction.
-- Q-4.2: How long tentative offline writes may wait before the application
-  must resolve them.
-- Q-4.3: Whether to offer "validator" delegates that re-check plaintext
-  constraints on commit for keyspaces that need them.
-- Q-4.4: Geo-distributed mode: commit latency budget and data residency
-  controls (placement constraints per domain).
+- Q-4.5: Cross-home-region commit protocol (deterministic ordering across
+  ordering layers versus two-phase commit between them).

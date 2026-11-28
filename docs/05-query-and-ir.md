@@ -29,11 +29,17 @@ Typed client builders ──────────┼──► Kontor IR ─�
                                              requirements attached here
 ```
 
-- **IR.** A typed, versioned query representation. Every front-end compiles
+- **IR (D-60).** A typed, **public**, versioned query representation with
+  compatibility guarantees, so third parties can build front-ends and tools
+  and the security boundary can be audited. Every front-end compiles
   to it. Policy and key requirements are attached in the IR, so no front-end
   can bypass them.
-- **SQL first.** A strict, documented subset of SQL:2023, including SQL/PGQ
-  for graph patterns and JSON operators, grown over time.
+- **SQL first (D-59).** A strict, documented subset of SQL:2023 covering core
+  relational (joins, aggregates, subqueries, recursive CTEs, window
+  functions, constraints), JSON (type, path queries, `JSON_TABLE`), graph
+  (SQL/PGQ property graphs and `MATCH`), plus Kontor extensions for
+  time-series bucketing and vector nearest-neighbor search until standard
+  syntax exists.
 - **Typed client builders.** Construct IR directly, with no string building
   and parameters always bound, so injection is impossible by construction.
 - **Later front-ends.** GQL (ISO/IEC 39075) and a document-style API.
@@ -88,17 +94,15 @@ Syntax is illustrative; see Q-5.2.
 
 ## 5. Open questions
 
-- Q-5.1: The initial SQL subset.
 - Q-5.2: Schema syntax for key partitioning, keyspace mode (`serializable` or
   `mergeable`), retention, and ORAM.
-- Q-5.3: Wire format and stability guarantees for the IR (could it be a
-  public, versioned interface?).
-- Q-5.4: Release order among the client libraries.
+- Q-5.3: IR wire format and the length of its compatibility window.
 
 ## 6. Client libraries (D-20)
 
-Rust first, then Python, TypeScript/JS, Swift, Kotlin, and Go. All are thin
-bindings over the single Rust engine, so security fixes land once:
+Rust first; then Python, TypeScript/JS, Swift, Kotlin, and Go **ship
+together (D-61)**. All are thin bindings over the single Rust engine, so
+security fixes land once:
 
 | Language | Binding |
 |----------|---------|
