@@ -50,6 +50,8 @@ Stating these plainly is part of the security design.
 - **Metadata leakage** to storage nodes: number of domains, approximate data
   sizes, timing of activity, and (unless ORAM is enabled) which pages are
   accessed. See [03](03-storage-integrity-and-resilience.md).
+- **Per-session access patterns** are visible to storage nodes through read
+  receipts (D-127), linked by session pseudonym rather than identity.
 - **Data already read** by a principal or delegate whose access is later
   revoked cannot be "un-read". Likewise, a device compromised **before** a
   crypto-shredding deletion may hold keys that still open the deleted data

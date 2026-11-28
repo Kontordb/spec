@@ -133,6 +133,7 @@ recommended during design discussion and awaiting confirmation.
 | D-124 | Strict reads carry a client nonce and get a 2f+1 signed 'latest root' freshness proof; snapshot reads are labeled possibly stale (review finding 7). | [03](03-storage-integrity-and-resilience.md) |
 | D-125 | Single-node and crash-only modes have witnesses on by default, plus last-root checkpoints at enrollment and recovery. | [03](03-storage-integrity-and-resilience.md) |
 | D-126 | Delegation windows enforced: hourly window sub-keys (delegates never get epoch keys); nodes reject writes under retired epochs or revoked/expired certificates; no re-encryption into delegate windows; column scope requires sealed column groups (review finding 8). | [01](01-architecture-trust-and-keys.md) |
+| D-127 | Read audit uses node-signed fetch receipts keyed by session pseudonyms that only the domain can resolve; per-session patterns added to documented leakage (review finding 9). | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
