@@ -85,9 +85,10 @@ To make nonce reuse impossible, including after a crash and retry, every
 page write uses a fresh key:
 
 ```
-page_key = KDF(epoch_key,
-               "kontor/v1/page" || domain_id || keyspace_id
-               || page_no || version || salt)       -- salt: 32 random bytes
+window_key = KDF(epoch_key, "kontor/v1/window" || window_index)   -- hourly (D-126)
+page_key   = KDF(window_key,
+                 "kontor/v1/page" || domain_id || keyspace_id
+                 || page_no || version || salt)     -- salt: 32 random bytes
 ```
 
 - The salt is stored in the page header and drawn from the `Entropy`

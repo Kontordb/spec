@@ -132,6 +132,7 @@ recommended during design discussion and awaiting confirmation.
 | D-123 | Ordering-layer authentication uses per-replica session keys and MACs with 2f+1 vouching; signatures bind blinded sets, read version, and manifest; transactions failing signature checks cannot cause aborts (review finding 6; refines D-55). | [04](04-transactions-consistency-and-sync.md) |
 | D-124 | Strict reads carry a client nonce and get a 2f+1 signed 'latest root' freshness proof; snapshot reads are labeled possibly stale (review finding 7). | [03](03-storage-integrity-and-resilience.md) |
 | D-125 | Single-node and crash-only modes have witnesses on by default, plus last-root checkpoints at enrollment and recovery. | [03](03-storage-integrity-and-resilience.md) |
+| D-126 | Delegation windows enforced: hourly window sub-keys (delegates never get epoch keys); nodes reject writes under retired epochs or revoked/expired certificates; no re-encryption into delegate windows; column scope requires sealed column groups (review finding 8). | [01](01-architecture-trust-and-keys.md) |
 
 ## Proposed
 

@@ -121,6 +121,16 @@ Properties:
   delegation certificate. The audit log records who acted on whose behalf.
 - **Optional enclave binding**: when available, the delegation key is sealed
   to attested code.
+- **Windows are real (D-126).**
+  - Page keys mix in an hourly **window key** derived from the epoch key
+    ([09](09-cipher-suites.md) §5). Delegates receive only the window keys
+    they are granted, never the epoch key.
+  - Storage nodes reject writes under retired epochs and under revoked or
+    expired delegation certificates. Revocations are published to the
+    committed log, so every node learns them.
+  - Compaction never re-encrypts history into a window a delegate holds.
+  - Column-level delegation is allowed only on separately sealed column
+    groups; otherwise the grant's scope is whole rows, and the grant says so.
 - **Honest limit**: a delegate retains anything it decrypted while it held
   access.
 
