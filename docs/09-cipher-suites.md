@@ -97,6 +97,14 @@ page_key = KDF(epoch_key,
 - The AEAD associated data binds suite ID, domain, keyspace, page number,
   version, and epoch ([01](01-architecture-trust-and-keys.md) §3).
 
+## 5.1 Moving between suites (D-98)
+
+An existing domain can move to a different suite as a background migration,
+like resealing (D-81): pages are re-encrypted and re-signed under the new
+suite, wrapped keys are re-issued, and old keys are shredded when it
+completes. The migration is audited. This is also how a broken algorithm is
+retired.
+
 ## 6. Domain separation
 
 Every KDF, MAC, and signature input begins with a label from one registry of
@@ -116,6 +124,3 @@ purposes, and the registry lives alongside the suite registry.
 
 - Q-9.1: Which audited Rust implementations to adopt for ML-KEM and ML-DSA,
   given that they must be `no_std` and constant-time.
-- Q-9.2: Policy for moving between suites in an existing domain (for example
-  migrating to the FIPS suite): background re-encryption like resealing
-  (D-81), or allowed only at domain creation.

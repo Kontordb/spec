@@ -104,6 +104,7 @@ recommended during design discussion and awaiting confirmation.
 | D-95 | Hash family is part of the suite: BLAKE3 in performance suites, SHA-384/HKDF in the FIPS suite. | [09](09-cipher-suites.md) |
 | D-96 | A FIPS-aligned suite built only from NIST-approved algorithms (AES-256-GCM, SHA-384, HKDF, ML-KEM, ML-DSA, Ed25519). | [09](09-cipher-suites.md) |
 | D-97 | Hybrid signatures: both components sign identical domain-separated bytes that include the suite ID; valid only if both verify. | [09](09-cipher-suites.md) |
+| D-98 | An existing domain can migrate to another suite by background re-encryption and re-signing; old keys shredded; audited. (was Q-9.2) | [09](09-cipher-suites.md) |
 
 ## Proposed
 
@@ -113,4 +114,3 @@ None outstanding.
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-9.1: Audited `no_std` ML-KEM and ML-DSA implementations ([09](09-cipher-suites.md)).
-- Q-9.2: Migrating an existing domain between suites ([09](09-cipher-suites.md)).
