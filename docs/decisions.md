@@ -126,6 +126,8 @@ recommended during design discussion and awaiting confirmation.
 | D-117 | One tree, key set, log, blinding key, and write capability per sealed partition; cross-partition queries merge client-side (review finding 2). | [01](01-architecture-trust-and-keys.md) |
 | D-118 | The deletion root is never wrapped under a persistent key; deletions are batched into deletion epochs (default daily) and are "pending" until devices drop the old root and recovery rotates, then "complete"; both audited (review finding 3). | [03](03-storage-integrity-and-resilience.md) |
 | D-119 | Devices compromised before a deletion may retain the old root; documented as an "already read" limit. | [00](00-vision-and-threat-model.md) |
+| D-120 | Authors also sign an inner plaintext commitment stored inside the encryption; rewrites of history produce cross-checked re-certification records linking old roots to new (review finding 4). | [03](03-storage-integrity-and-resilience.md) |
+| D-121 | Page reclamation writes signed tombstones; scrubbing and repair never restore tombstoned pages. | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
