@@ -20,6 +20,7 @@ License: Apache-2.0 / MIT (D-41).
 | [04](docs/04-transactions-consistency-and-sync.md) | Transactions, consistency, and sync |
 | [05](docs/05-query-and-ir.md) | Data models, query language, and IR |
 | [06](docs/06-engineering-and-correctness.md) | Engineering and correctness |
+| [07](docs/07-phasing-and-milestones.md) | Phasing and milestones |
 | [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
 
 In one sentence: clients hold the keys and run the queries; storage nodes

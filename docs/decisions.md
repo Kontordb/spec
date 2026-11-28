@@ -69,6 +69,9 @@ recommended during design discussion and awaiting confirmation.
 | D-60 | The IR is a public, versioned interface with compatibility guarantees. (was Q-5.3) | [05](05-query-and-ir.md) |
 | D-61 | All client bindings ship together. (was Q-5.4) | [05](05-query-and-ir.md) |
 | D-62 | First-release platforms: Linux (x86-64, ARM64), macOS, Windows, iOS, Android, WASM (browser). (was Q-6.2) | [06](06-engineering-and-correctness.md) |
+| D-63 | 1.0 is milestone M2: complete secure multi-model single node on all first-release platforms with all bindings. | [07](07-phasing-and-milestones.md) |
+| D-64 | Milestones before 1.0 ship as public, labeled developer previews with no compatibility guarantees. | [07](07-phasing-and-milestones.md) |
+| D-65 | Milestones: M0 foundations, M1 secure single node, M2 multi-model and reach (1.0), M3 cluster, M4 geo. | [07](07-phasing-and-milestones.md) |
 
 ## Proposed
 
