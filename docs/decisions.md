@@ -30,17 +30,27 @@ recommended during design discussion and awaiting confirmation.
 | D-21 | A single nested **domain** primitive for all tenant types. (was P-5) | [02](02-tenancy-and-recovery.md) |
 | D-22 | A parent domain can read a child only if the child's policy grants it. | [02](02-tenancy-and-recovery.md) |
 | D-23 | Parent domains may impose signed, member-visible minimum policies ("floors") on children. | [02](02-tenancy-and-recovery.md) |
+| D-24 | MLS (RFC 9420) for group key management within domains. (was P-6) | [01](01-architecture-trust-and-keys.md) |
+| D-25 | Recovery defaults per domain kind: person = another device OR printed recovery code; organization = 2-of-3 admins; device/site = re-enrollment by parent; SaaS customer = 2-of-3 customer admins, never the vendor. (was P-7) | [02](02-tenancy-and-recovery.md) |
+| D-26 | A domain cannot hold data until a verified recovery path exists, unless the owner explicitly chooses "None". | [02](02-tenancy-and-recovery.md) |
+| D-27 | Periodic liveness checks of recovery shares, with warnings when a policy is at risk. | [02](02-tenancy-and-recovery.md) |
+| D-28 | Consensus is pluggable behind an interface; HotStuff-2 is the first implementation. (was P-8) | [04](04-transactions-consistency-and-sync.md) |
+| D-29 | A separate BFT ordering layer orders all transactions (blinded sets and hashes only); storage shards hold pages. | [04](04-transactions-consistency-and-sync.md) |
+| D-30 | Fault budget *f* is configurable with no default; operators choose at deploy time. | [04](04-transactions-consistency-and-sync.md) |
+| D-31 | Key encapsulation is post-quantum only: ML-KEM, no classical component. (was P-9) | [01](01-architecture-trust-and-keys.md) |
+| D-32 | Every transaction carries a hybrid Ed25519 + ML-DSA signature. | [01](01-architecture-trust-and-keys.md) |
+| D-33 | Crypto agility through a small set of named, versioned cipher suites; deprecated suites are readable but not writable. | [01](01-architecture-trust-and-keys.md) |
+| D-34 | Extensions are WASM modules running in the client engine or a delegate. (was P-10) | [05](05-query-and-ir.md) |
+| D-35 | Extensions must be author-signed, approved by a domain admin (or threshold of admins), pinned by hash, with their capabilities listed; approvals are audited. | [05](05-query-and-ir.md) |
+| D-36 | Rust with deterministic simulation testing as the correctness backbone. (was P-11) | [06](06-engineering-and-correctness.md) |
+| D-37 | Protocol specifications in TLA+, with trace validation against the implementation. | [06](06-engineering-and-correctness.md) |
+| D-38 | A custom minimal async executor, deterministic by construction. | [06](06-engineering-and-correctness.md) |
 
 ## Proposed
 
 | ID | Proposal | Where |
 |----|----------|-------|
-| P-6 | MLS (RFC 9420) for group key management within domains. | [01](01-architecture-trust-and-keys.md) |
-| P-7 | Default recovery policy: multi-device enrollment plus 2-of-3 threshold. | [02](02-tenancy-and-recovery.md) |
-| P-8 | BFT consensus over 3f + 1 replicas; protocol choice open. | [04](04-transactions-consistency-and-sync.md) |
-| P-9 | Hybrid post-quantum cryptography (X25519 + ML-KEM, Ed25519 + ML-DSA) and crypto agility from day one. | [01](01-architecture-trust-and-keys.md) |
-| P-10 | WASM-sandboxed extensions running in the client engine or a delegate. | [05](05-query-and-ir.md) |
-| P-11 | Rust, deterministic simulation testing, protocol specs with trace validation, fuzzing, reproducible builds. | [06](06-engineering-and-correctness.md) |
+| P-12 | Extension capabilities: pure compute by default; reading other keyspaces, writing (triggers), and network access (per host) each require an explicit grant. | [05](05-query-and-ir.md) |
 
 ## Cross-cutting open questions
 
@@ -48,3 +58,5 @@ recommended during design discussion and awaiting confirmation.
   client engine is the query engine in the D-6 model, an embedded engine
   exists from the first release; the open part is when *peer sync* ships.
 - Q-D.2: Licensing and governance model.
+- Q-D.3: Clusters of 2–3 nodes cannot be Byzantine tolerant. Refuse them, or
+  allow a clearly labeled crash-fault-only mode?

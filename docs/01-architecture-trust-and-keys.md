@@ -38,9 +38,23 @@ enclave is available. Nothing in the security argument depends on them.
 
 - Every principal (user, device, service, storage node, delegate) has a
   long-term signing key pair.
-- Proposed (P-9): hybrid classical + post-quantum signatures
-  (Ed25519 + ML-DSA) and key encapsulation (X25519 + ML-KEM-768 via HPKE,
-  RFC 9180), with crypto agility built into every serialized structure.
+- **Signatures (D-32):** hybrid Ed25519 + ML-DSA on every transaction,
+  grant, and version root. A signature is valid only if both components
+  verify. Cost: roughly 3.3 KB per signature with ML-DSA-65.
+- **Key encapsulation (D-31):** post-quantum only, ML-KEM, via HPKE
+  (RFC 9180) with ML-KEM suites. This defends against harvest-now,
+  decrypt-later, which matters because history is kept forever (D-17).
+  With no classical component, a future flaw in ML-KEM has no fallback;
+  cipher-suite agility is the mitigation.
+- **Cipher suites (D-33):** every serialized structure carries a suite
+  identifier. Kontor defines a small set of named, versioned suites
+  (no mixing individual algorithms). Deprecated suites remain readable but
+  not writable; compaction re-encrypts and re-signs under the current suite.
+- **Symmetric primitives** (AEAD, hashes) use 256-bit security, which remains
+  adequate against quantum attackers.
+- **Dependency:** MLS and HPKE cipher suites using ML-KEM are IETF drafts at
+  the time of writing. Kontor tracks them and may ship ahead of final
+  publication, pinning a specific draft in its suite identifier.
 
 ## 3. Key hierarchy
 
@@ -64,9 +78,11 @@ Domain root key (never leaves clients; protected by recovery policy, see 02)
   AES-256-GCM-SIV. The associated data binds domain, keyspace, page ID,
   version, and epoch, so pages cannot be swapped, replayed, or moved between
   domains undetected.
-- **Group key distribution** within a domain uses MLS (RFC 9420), proposed as
-  P-6. It handles add/remove, gives post-compromise security, and scales to
-  large groups.
+- **Group key distribution (D-24)** within a domain uses MLS (RFC 9420).
+  It handles add/remove at logarithmic cost, gives post-compromise security,
+  and scales to large groups. MLS needs a single agreed order of membership
+  changes ("commits"); Kontor's ordering layer provides it. Offline members
+  catch up on reconnect. Implementation candidate: OpenMLS.
 
 ## 4. Delegation with temporary scoped sub-keys (D-7)
 

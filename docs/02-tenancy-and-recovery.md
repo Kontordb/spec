@@ -37,7 +37,7 @@ SaaS vendor            Organization          Device fleet         Person
 
 ## 2. Membership and group keys
 
-- Membership changes are MLS commits (P-6). Removing a member rotates the
+- Membership changes are MLS commits (D-24). Removing a member rotates the
   epoch; re-encryption of existing pages is lazy and policy-driven
   ([01](01-architecture-trust-and-keys.md) §5).
 - Every membership and policy change is signed and recorded in the domain's
@@ -79,8 +79,22 @@ Supported methods:
   encrypted shares, if anything.
 - **Changing the policy requires satisfying the current policy.** This
   prevents an attacker who compromised one device from weakening recovery.
-- **Proposed default (P-7):** multi-device enrollment plus 2-of-3 threshold.
-  This is the default most consistent with the zero-data-loss goal.
+- **Defaults per domain kind (D-25):**
+
+  | Domain kind | Default recovery policy |
+  |-------------|-------------------------|
+  | Person | Any other enrolled device, OR a printed recovery code |
+  | Organization | 2-of-3 admins |
+  | Device / edge site | Re-enrollment by the parent domain |
+  | SaaS customer | 2-of-3 customer admins; never the vendor |
+
+- **No data without recovery (D-26).** A domain cannot hold data until at
+  least one recovery path is set up and verified, unless the owner explicitly
+  chooses "None" and acknowledges the warning.
+- **Liveness checks (D-27).** Trustees and devices periodically prove they
+  still hold their shares (for example every 90 days) without revealing
+  them. The domain is warned when the policy is at risk of becoming
+  unsatisfiable.
 
 ## 5. Open questions
 

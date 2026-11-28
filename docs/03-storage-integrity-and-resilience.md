@@ -7,7 +7,7 @@ Status: **Draft**.
 - All data models are layered on one **ordered key-value substrate** of
   encrypted, versioned pages (see [05](05-query-and-ir.md) §1).
 - Pages are immutable once written. New versions are new pages
-  (copy-on-write). This gives time travel almost for free (P-3).
+  (copy-on-write). This gives time travel almost for free (D-17).
 - Indexes (B-tree, inverted, graph adjacency, time-series, vector) are made
   of encrypted pages too. The client engine walks them by fetching pages.
 

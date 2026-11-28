@@ -55,10 +55,18 @@ boundaries are:
 The schema and policy language therefore needs to make key partitioning
 visible, so that authors know which rules are cryptographically enforced.
 
-## 4. Extensions: WASM (P-10)
+## 4. Extensions: WASM (D-34, D-35)
 
 - User-defined functions, custom index types, and triggers are WebAssembly
   modules.
+- **Approval (D-35).** An extension must be signed by its author, approved by
+  a domain admin (or a threshold of admins), and pinned by hash. Its granted
+  capabilities are listed with the approval, which is recorded in the audit
+  log.
+- **Capabilities (P-12, proposed).** Pure compute by default. Each of the
+  following needs an explicit grant: reading other keyspaces (limited to the
+  invoking principal's keys), writing (signed as the invoking principal plus
+  the extension hash), and network access (per host).
 - They run in the client engine (or a delegate), where plaintext lives.
 - They are sandboxed with explicit capabilities, plus fuel (CPU) and memory
   limits.

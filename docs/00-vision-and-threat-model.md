@@ -71,7 +71,5 @@ Stating these plainly is part of the security design.
 
 ## 5. Open questions
 
-- Q-0.1: Is post-quantum confidentiality ("harvest now, decrypt later") in
-  scope for the first release? Proposal P-9 says yes, via hybrid key wrapping.
 - Q-0.2: Should side channels on client devices (timing, cache) be in scope
   for the client engine, or treated as endpoint security?
