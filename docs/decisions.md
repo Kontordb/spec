@@ -129,6 +129,7 @@ recommended during design discussion and awaiting confirmation.
 | D-120 | Authors also sign an inner plaintext commitment stored inside the encryption; rewrites of history produce cross-checked re-certification records linking old roots to new (review finding 4). | [03](03-storage-integrity-and-resilience.md) |
 | D-121 | Page reclamation writes signed tombstones; scrubbing and repair never restore tombstoned pages. | [03](03-storage-integrity-and-resilience.md) |
 | D-122 | Per-subject erasure covers rows, index entries, separators (opaque row IDs), and audit pseudonyms; blinded hashes tombstoned; archived blinded-hash residue documented (review finding 5). | [03](03-storage-integrity-and-resilience.md) |
+| D-123 | Ordering-layer authentication uses per-replica session keys and MACs with 2f+1 vouching; signatures bind blinded sets, read version, and manifest; transactions failing signature checks cannot cause aborts (review finding 6; refines D-55). | [04](04-transactions-consistency-and-sync.md) |
 
 ## Proposed
 

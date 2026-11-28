@@ -90,11 +90,23 @@ Notes:
   digests plus blinded read/write sets (a few hundred bytes each). Storage
   shards verify the full hybrid signatures; a transaction that fails
   verification becomes a deterministic no-op at every shard.
-  - To stop forged write sets from aborting honest transactions, the
-    ordering layer still authenticates cheaply: a client authenticates its
-    session once with a hybrid signature, then tags each transaction with a
-    MAC under the session key. The ordering layer checks the MAC and a cached
-    write capability for the blinded keyspace before conflict detection.
+  - **Per-replica authentication (D-123).** A client authenticates a
+    session with each ordering replica separately (one hybrid signature per
+    session), giving a distinct key per replica. Each transaction carries one
+    MAC per replica. A transaction is ordered only if 2f + 1 replicas vouch
+    for their own MAC and a cached write capability for the blinded
+    partition, so no single replica can forge one.
+  - **Binding.** The author's signature covers the blinded read and write
+    sets, the read version V, and the write manifest, so they cannot be
+    altered after signing.
+  - **Invalid transactions do not count.** Conflict resolution for a
+    transaction is final only once storage shards attest its signature is
+    valid; entries from a transaction that fails verification are discarded
+    and cannot abort others.
+  - **Lying authorized clients.** A client could still sign a blinded write
+    set that does not match its encrypted records. Nodes cannot see this, but
+    every key holder can on read or rebuild: the mismatch is provable from the
+    signed transaction, flagged, and attributable to the author.
 - **Fault budget (D-30).** *f* is configurable with no default; operators
   choose it at deploy time, separately for the ordering layer and for storage
   shards.
