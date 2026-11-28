@@ -74,8 +74,11 @@ Domain root key (never leaves clients; protected by recovery policy, see 02)
 - **Write access is checked by storage nodes.** Every write carries a
   signature and a capability chain. Nodes verify these against the domain's
   signed access policy, expressed over blinded keyspace identifiers.
-- **Pages are encrypted with an AEAD.** Candidates are XChaCha20-Poly1305 and
-  AES-256-GCM-SIV. The associated data binds domain, keyspace, page ID,
+- **Pages are encrypted with an AEAD (D-45).** Two suites ship:
+  XChaCha20-Poly1305 (fast everywhere, including CPUs without AES hardware)
+  and AES-256-GCM-SIV (fastest with AES hardware, nonce-misuse resistant).
+  The suite is chosen per domain at creation, defaulting by detected
+  hardware; suites are never mixed within a keyspace. The associated data binds domain, keyspace, page ID,
   version, and epoch, so pages cannot be swapped, replayed, or moved between
   domains undetected.
 - **Group key distribution (D-24)** within a domain uses MLS (RFC 9420).
@@ -112,9 +115,15 @@ Properties:
 
 ## 5. Epochs and forward secrecy (D-8)
 
-Epoch keys rotate **frequently and automatically**. The default interval is
-open (Q-1.1); hourly is the starting proposal. Rotation also happens on
-membership change and on revocation.
+Epoch keys rotate **frequently and automatically (D-44)**:
+
+| Key | Default rotation |
+|-----|------------------|
+| Member epoch keys | Daily, and on every membership change |
+| Delegation keys | Hourly |
+| Any key | Immediately on revocation |
+
+Intervals are configurable per keyspace.
 
 What "forward secrecy" can and cannot mean for stored data:
 
@@ -131,11 +140,7 @@ What "forward secrecy" can and cannot mean for stored data:
 
 ## 6. Open questions
 
-- Q-1.1: Default epoch rotation interval, and whether it differs for
-  delegation keys versus member keys.
-- Q-1.2: Which AEAD is the default; whether to support both for hardware
-  without AES acceleration.
-- Q-1.3: How much of the hierarchy (row-class keys in particular) is exposed
-  in schema syntax versus inferred from access policy.
-- Q-1.4: Whether storage nodes see a single opaque domain ID or rotating
-  pseudonyms, to reduce metadata leakage.
+None outstanding. Resolved: D-44 (rotation), D-45 (AEAD), D-46 (key
+partitioning in schema, see [05](05-query-and-ir.md) §3), D-47 (storage nodes
+see a stable, random, opaque domain ID; activity is linkable over time, which
+is documented leakage).

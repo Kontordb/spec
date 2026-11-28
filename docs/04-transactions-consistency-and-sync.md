@@ -60,6 +60,9 @@ Notes:
 - **Fault budget (D-30).** *f* is configurable with no default; operators
   choose it at deploy time, separately for the ordering layer and for storage
   shards.
+- **Small clusters (D-42).** 2–3 node clusters run in a crash-fault-only
+  mode (2f + 1), clearly labeled as not Byzantine tolerant in tooling and in
+  the audit log. Client-side fork and rollback detection stays on.
 
 ## 4. Offline writes: per-keyspace consistency (D-12)
 
@@ -80,6 +83,8 @@ keyspace declares one of two modes:
 
 - Embedded and edge engines keep a local encrypted replica of the pages they
   need, verified against quorum-signed roots.
+- **Timing (D-40).** v1 embedded engines sync to a single node.
+  Peer-to-peer sync of mergeable keyspaces ships with the cluster release.
 - Sync exchanges pages and transaction logs. It is the same protocol whether
   the peer is a cluster, a single node, or (for mergeable keyspaces) another
   device.

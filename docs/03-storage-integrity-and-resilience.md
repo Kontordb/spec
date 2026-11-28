@@ -8,6 +8,9 @@ Status: **Draft**.
   encrypted, versioned pages (see [05](05-query-and-ir.md) §1).
 - Pages are immutable once written. New versions are new pages
   (copy-on-write). This gives time travel almost for free (D-17).
+- **Fixed-size pages (D-51).** Each keyspace has one fixed page size; large
+  values are split into fixed-size chunks. Storage nodes see page counts, not
+  record sizes.
 - Indexes (B-tree, inverted, graph adjacency, time-series, vector) are made
   of encrypted pages too. The client engine walks them by fetching pages.
 
@@ -32,9 +35,10 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
     already holds (cache, offline replica, peer sync) leaves no trace; that is
     an inherent limit of client-side execution.
   - In ORAM keyspaces, read entries record the keyspace, not the page.
-- **External anchoring (D-16).** Optional per domain, off by default: the
-  domain periodically publishes its signed log root to an external
-  transparency log, proving history was not rewritten later.
+- **External anchoring (D-16, D-54).** Optional per domain, off by default:
+  the domain periodically publishes its signed log root to a C2SP tiled
+  transparency log with witness co-signing. Domains may use public witnesses
+  or run their own.
 
 ### 2.1 Single-node mode
 
@@ -66,7 +70,9 @@ A single untrusted node can fork or roll back history. Mitigations:
 - **Background scrubbing** on every node compares pages against the Merkle
   structure.
 - **Repair** from replicas or from erasure-coded parity (Reed–Solomon across
-  nodes or failure domains). Repair is automatic; operators are notified,
+  nodes or failure domains). Code parameters are derived from *f* so data
+  survives f Byzantine plus f crashed or corrupted nodes (D-52);
+  operators may override. Repair is automatic; operators are notified,
   not required.
 - **Byzantine repair data** is checked against hashes before use, so a lying
   node cannot "repair" good data into bad.
@@ -84,6 +90,12 @@ A single untrusted node can fork or roll back history. Mitigations:
   subject key, so erasing one person is a single key destruction, effective
   across all history and backups. This is what reconciles "keep forever"
   with the right to erasure.
+- **Key-deletion tree (D-53).** A wrapped subject key stored in immutable
+  history or a backup would survive "deletion" as long as its wrapping key
+  exists. So subject keys are leaves of a tree in which each node encrypts
+  its children. Shredding a subject replaces the keys on its path to the
+  root and destroys the old root: O(log n) re-wrapping per deletion. Old
+  copies of the tree in history and backups become undecryptable.
 
 ## 6. Access-pattern leakage
 
@@ -95,9 +107,4 @@ Storage nodes see which pages are fetched and when.
 
 ## 7. Open questions
 
-- Q-3.1: Page size and layout; whether pages are padded to fixed sizes to
-  hide record sizes.
-- Q-3.2: Erasure-coding parameters per deployment mode.
-- Q-3.3: How subject keys interact with epoch rotation and delegation
-  (key count, caching, and wrapping overhead at scale).
-- Q-3.4: Which external transparency-log systems to support for anchoring.
+None outstanding.

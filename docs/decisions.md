@@ -45,18 +45,23 @@ recommended during design discussion and awaiting confirmation.
 | D-36 | Rust with deterministic simulation testing as the correctness backbone. (was P-11) | [06](06-engineering-and-correctness.md) |
 | D-37 | Protocol specifications in TLA+, with trace validation against the implementation. | [06](06-engineering-and-correctness.md) |
 | D-38 | A custom minimal async executor, deterministic by construction. | [06](06-engineering-and-correctness.md) |
+| D-39 | Extension capabilities: pure compute by default; reading other keyspaces, writing, and network access (per host) each need an explicit grant. (was P-12) | [05](05-query-and-ir.md) |
+| D-40 | Peer-to-peer sync ships with the cluster release; v1 embedded engines sync to a single node. (was Q-D.1) | [04](04-transactions-consistency-and-sync.md) |
+| D-41 | License: Apache-2.0 / MIT. (was Q-D.2) | [README](../README.md) |
+| D-42 | 2–3 node clusters run in a clearly labeled crash-fault-only mode (2f + 1); client fork/rollback detection stays on. (was Q-D.3) | [04](04-transactions-consistency-and-sync.md) |
+| D-43 | Client-device side channels: all cryptographic and key-handling code is constant-time; query-execution timing is endpoint security and out of scope. (was Q-0.2) | [00](00-vision-and-threat-model.md) |
+| D-44 | Epoch rotation defaults: member keys daily and on every membership change; delegation keys hourly; configurable per keyspace. (was Q-1.1) | [01](01-architecture-trust-and-keys.md) |
+| D-45 | Two AEAD suites (XChaCha20-Poly1305 and AES-256-GCM-SIV), chosen per domain at creation; no mixing within a keyspace. (was Q-1.2) | [01](01-architecture-trust-and-keys.md) |
+| D-46 | Key partitioning is explicit in schema (`SEALED BY`, `SEALED BY SUBJECT`); policies not aligned with a partition are labeled advisory or delegate-enforced. (was Q-1.3) | [05](05-query-and-ir.md) |
+| D-47 | Storage nodes see a stable, random, opaque domain ID. (was Q-1.4) | [01](01-architecture-trust-and-keys.md) |
+| D-48 | Raising a floor on an existing child requires the child admins' acceptance; otherwise the parent can only end the relationship. (was Q-2.1) | [02](02-tenancy-and-recovery.md) |
+| D-49 | Operators see only aggregate per-domain usage counters per billing period. (was Q-2.2) | [02](02-tenancy-and-recovery.md) |
+| D-50 | Trustees are replaced by proactive re-sharing; the key is never reconstructed. (was Q-2.3) | [02](02-tenancy-and-recovery.md) |
+| D-51 | Fixed page size per keyspace; large values chunked into fixed-size chunks. (was Q-3.1) | [03](03-storage-integrity-and-resilience.md) |
+| D-52 | Erasure-coding parameters derived from *f* (survive f Byzantine + f crashed/corrupt), operator-overridable. (was Q-3.2) | [03](03-storage-integrity-and-resilience.md) |
+| D-53 | Crypto-shredding uses a key-deletion tree; deletion rotates the path to the root and destroys the old root. (was Q-3.3) | [03](03-storage-integrity-and-resilience.md) |
+| D-54 | External anchoring uses C2SP tiled transparency logs with witness co-signing. (was Q-3.4) | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
-| ID | Proposal | Where |
-|----|----------|-------|
-| P-12 | Extension capabilities: pure compute by default; reading other keyspaces, writing (triggers), and network access (per host) each require an explicit grant. | [05](05-query-and-ir.md) |
-
-## Cross-cutting open questions
-
-- Q-D.1: Where does embedded-with-sync sit in the delivery order? Because the
-  client engine is the query engine in the D-6 model, an embedded engine
-  exists from the first release; the open part is when *peer sync* ships.
-- Q-D.2: Licensing and governance model.
-- Q-D.3: Clusters of 2–3 nodes cannot be Byzantine tolerant. Refuse them, or
-  allow a clearly labeled crash-fault-only mode?
+None outstanding.

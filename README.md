@@ -7,6 +7,8 @@ kept their goods and their ledgers, a sibling name to Hafen and Hythe.
 
 Status: vision and specification, in discussion. No code yet.
 
+License: Apache-2.0 / MIT (D-41).
+
 ## Specification
 
 | Doc | Topic |

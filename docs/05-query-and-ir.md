@@ -52,8 +52,22 @@ boundaries are:
 | Write | Storage nodes verify signatures and capability chains on every write. |
 | Policies not expressible as keys | Only enforceable by a delegate that evaluates them on the client's behalf. |
 
-The schema and policy language therefore needs to make key partitioning
-visible, so that authors know which rules are cryptographically enforced.
+**Key partitioning is explicit in schema (D-46):**
+
+```sql
+CREATE TABLE orders (
+  id        UUID PRIMARY KEY,
+  customer  UUID,
+  region    TEXT,
+  amount    DECIMAL
+) SEALED BY (region)            -- one key per region: region-level read access
+  SEALED BY SUBJECT (customer); -- per-subject keys: erasure per customer
+```
+
+Policies that align with a partition are **sealed** (cryptographically
+enforced). Others are labeled **advisory** (honest clients only) or
+**delegate-enforced** (a delegate evaluates them), and tooling shows the label.
+Syntax is illustrative; see Q-5.2.
 
 ## 4. Extensions: WASM (D-34, D-35)
 
@@ -63,7 +77,7 @@ visible, so that authors know which rules are cryptographically enforced.
   a domain admin (or a threshold of admins), and pinned by hash. Its granted
   capabilities are listed with the approval, which is recorded in the audit
   log.
-- **Capabilities (P-12, proposed).** Pure compute by default. Each of the
+- **Capabilities (D-39).** Pure compute by default. Each of the
   following needs an explicit grant: reading other keyspaces (limited to the
   invoking principal's keys), writing (signed as the invoking principal plus
   the extension hash), and network access (per host).
