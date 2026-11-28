@@ -108,6 +108,10 @@ recommended during design discussion and awaiting confirmation.
 | D-99 | Engine PQ library: libcrux ML-KEM/ML-DSA, portable backend, pinned, randomness always passed explicitly. (was Q-9.1) | [09](09-cipher-suites.md) |
 | D-100 | FIPS suite provided by a host-side `aws-lc-rs` FIPS provider as a recorded Defended Rust exception; elsewhere the suite is FIPS-aligned, not validated. | [09](09-cipher-suites.md) |
 | D-101 | The pinned PQ library is independently audited before M2 (1.0) exits. | [09](09-cipher-suites.md) |
+| D-102 | Default page size 16 KiB, configurable 4–64 KiB per keyspace. | [10](10-page-format.md) |
+| D-103 | Merkle-ized B-tree: every child reference carries the child's ciphertext hash; keyspace roots combine into a signed domain commit root. | [10](10-page-format.md) |
+| D-104 | Minimal plaintext page header (suite, domain, keyspace, page number, version, epoch, salt); page type and level encrypted. | [10](10-page-format.md) |
+| D-105 | Copy-on-write by path copying, batched so one commit yields one new root per touched keyspace. | [10](10-page-format.md) |
 
 ## Proposed
 
@@ -116,3 +120,5 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
+- Q-10.1: Leaf entry encoding ([10](10-page-format.md)).
+- Q-10.2: Storage-node on-disk layout ([10](10-page-format.md)).
