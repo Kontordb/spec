@@ -65,7 +65,26 @@ Dependencies must not spawn their own threads or perform their own I/O.
 - Reproducible builds, an SBOM, and signed releases.
 - Dependency updates go through review and simulation like any other change.
 
-## 7. Open questions
+## 7. Browser engine (D-88 to D-91)
 
-- Q-6.4: Persistent storage backend for the browser engine (for example OPFS)
-  and its durability guarantees.
+- **Storage backend (D-88).** Origin Private File System with synchronous
+  access handles in a dedicated worker, giving block-style access and an
+  explicit flush. IndexedDB is the fallback on browsers without it. Both sit
+  behind the `BlockStore` capability ([08](08-defended-rust.md) §2.1).
+- **Durability (D-89).** Browsers can evict or clear site data, so a browser
+  commit is **tentative until a storage node acknowledges it**. Offline
+  browser writes are visibly pending. This keeps the zero-data-loss promise
+  (D-4) honest.
+- **Persistence (D-90).** The engine requests persistent storage
+  (`navigator.storage.persist()`) and reports refusal to the application so
+  it can warn the user.
+- **Keys at rest (D-91).** Device keys are wrapped under a secret derived from
+  a passkey via the WebAuthn PRF extension. Stolen browser storage is useless
+  without the user's authenticator.
+
+## 8. Open questions
+
+- Q-6.5: Behavior on browsers or authenticators without WebAuthn PRF
+  support. With passkey-only wrapping (D-91), keys could be held in memory
+  for the session only, requiring device re-enrollment or recovery on each
+  visit.

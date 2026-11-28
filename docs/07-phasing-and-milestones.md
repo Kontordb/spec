@@ -77,7 +77,7 @@ key hierarchy, recovery, and shredding designs.
 
 **Exit:** full external security audit (cryptography, protocols, and
 implementation); differential SQL testing against reference engines;
-browser durability characterized (Q-6.4).
+browser durability characterized (D-88 to D-91).
 
 ### M3 — Cluster
 
@@ -108,5 +108,5 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-6.4 Browser storage backend | M2 |
+| Q-6.5 Browsers without WebAuthn PRF | M2 |
 | Q-4.5 Cross-home-region commits | M4 |
