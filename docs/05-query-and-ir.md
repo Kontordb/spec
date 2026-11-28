@@ -1,0 +1,75 @@
+# 05 — Data Models, Query Language, and IR
+
+Status: **Draft — proposal (P-4), not yet confirmed.**
+
+## 1. Multi-model on one substrate (D-2)
+
+All models are layers over the encrypted ordered key-value substrate:
+
+| Model | Layer |
+|-------|-------|
+| Key-value | Native |
+| Relational | Rows as ordered keys; secondary indexes as KV ranges |
+| Document | Documents with path-indexed secondary indexes |
+| Graph | Adjacency lists as KV ranges; edge and property indexes |
+| Time-series | Time-partitioned keys with compressed column pages |
+| Vector | ANN index (HNSW- or DiskANN-style) stored as encrypted pages |
+
+Large analytic scans and vector search are fetch-heavy when executed on a
+client. Local replicas and delegates
+([01](01-architecture-trust-and-keys.md) §4) are the intended answer.
+
+## 2. One secure IR, several front-ends
+
+```
+SQL:2023 (incl. SQL/PGQ, JSON) ─┐
+Typed client builders ──────────┼──► Kontor IR ──► planner ──► executor
+(later) GQL / document API ─────┘        ▲
+                                         └── policy, encryption, and key
+                                             requirements attached here
+```
+
+- **IR.** A typed, versioned query representation. Every front-end compiles
+  to it. Policy and key requirements are attached in the IR, so no front-end
+  can bypass them.
+- **SQL first.** A strict, documented subset of SQL:2023, including SQL/PGQ
+  for graph patterns and JSON operators, grown over time.
+- **Typed client builders.** Construct IR directly, with no string building
+  and parameters always bound, so injection is impossible by construction.
+- **Later front-ends.** GQL (ISO/IEC 39075) and a document-style API.
+- **Optimizer safety.** Every rewrite must preserve policy annotations. This
+  is property-tested in simulation ([06](06-engineering-and-correctness.md)).
+
+## 3. Where policy is actually enforced
+
+In the client-executes model, the IR's policy layer is **defense in depth for
+honest clients**, not the security boundary against a malicious one. The real
+boundaries are:
+
+| Operation | Boundary |
+|-----------|----------|
+| Read | Possession of keys. Row and field security must map to key partitions. |
+| Write | Storage nodes verify signatures and capability chains on every write. |
+| Policies not expressible as keys | Only enforceable by a delegate that evaluates them on the client's behalf. |
+
+The schema and policy language therefore needs to make key partitioning
+visible, so that authors know which rules are cryptographically enforced.
+
+## 4. Extensions: WASM (P-10)
+
+- User-defined functions, custom index types, and triggers are WebAssembly
+  modules.
+- They run in the client engine (or a delegate), where plaintext lives.
+- They are sandboxed with explicit capabilities, plus fuel (CPU) and memory
+  limits.
+- They are portable to every platform Kontor runs on.
+
+## 5. Open questions
+
+- Q-5.1: The initial SQL subset.
+- Q-5.2: Schema syntax for key partitioning, keyspace mode (`serializable` or
+  `mergeable`), retention, and ORAM.
+- Q-5.3: Wire format and stability guarantees for the IR (could it be a
+  public, versioned interface?).
+- Q-5.4: Which typed client libraries come first (Rust, TypeScript, Python,
+  Swift, Kotlin, Go).

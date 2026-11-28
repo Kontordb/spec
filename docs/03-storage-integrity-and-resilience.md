@@ -1,0 +1,92 @@
+# 03 — Storage, Integrity, and Resilience
+
+Status: **Draft**.
+
+## 1. Storage substrate
+
+- All data models are layered on one **ordered key-value substrate** of
+  encrypted, versioned pages (see [05](05-query-and-ir.md) §1).
+- Pages are immutable once written. New versions are new pages
+  (copy-on-write). This gives time travel almost for free (P-3).
+- Indexes (B-tree, inverted, graph adjacency, time-series, vector) are made
+  of encrypted pages too. The client engine walks them by fetching pages.
+
+## 2. Verified reads and signed writes (P-2)
+
+Since storage nodes are untrusted, these are mandatory, with no opt-out:
+
+- **Merkle-authenticated storage.** Pages form a Merkle tree per keyspace.
+  Every read returns the page plus a proof up to a version root.
+- **Quorum-signed roots.** In clustered modes, each committed version root
+  carries a quorum certificate from 2f + 1 replicas. Clients reject roots
+  without one. This defeats stale-root, rollback, and fork attacks by up to
+  *f* Byzantine nodes.
+- **Signed writes.** Every transaction is signed by its author (or a delegate
+  plus delegation certificate). Nodes verify before ordering; clients verify
+  on read.
+- **Tamper-evident audit log.** An append-only, hash-chained log of commits,
+  grants, membership and policy changes. It can optionally be anchored in
+  external transparency logs.
+
+### 2.1 Single-node mode
+
+A single untrusted node can fork or roll back history. Mitigations:
+
+- Each client remembers the highest version it has seen and rejects
+  regressions (monotonic reads per client).
+- Clients gossip signed version roots with each other, directly or via a
+  second untrusted channel. Any fork is then detected as two different
+  signed roots for the same version (fork-linearizability, in the style of
+  SUNDR).
+- Confidentiality is unaffected.
+
+## 3. Zero data loss (D-4)
+
+- A commit is acknowledged only after it is durable (`fsync`, verified) on a
+  write quorum of 2f + 1 replicas.
+- Single-node mode: durability is bounded by one machine. Kontor supports
+  local redundancy (multiple disks or devices) and continuous encrypted
+  backup to any untrusted target, and documents the weaker guarantee.
+- The storage layer must handle `fsync` failure correctly (no retry after a
+  failed `fsync` without re-verifying) and must not trust disks to persist
+  writes in order.
+
+## 4. Self-healing (D-4)
+
+- **Checksums and hashes on everything.** Hashes cover ciphertext, so
+  storage nodes verify integrity **without keys**.
+- **Background scrubbing** on every node compares pages against the Merkle
+  structure.
+- **Repair** from replicas or from erasure-coded parity (Reed–Solomon across
+  nodes or failure domains). Repair is automatic; operators are notified,
+  not required.
+- **Byzantine repair data** is checked against hashes before use, so a lying
+  node cannot "repair" good data into bad.
+
+## 5. Time travel and deletion (P-3)
+
+- Historical versions are queryable within a per-domain retention policy.
+- **Deletion is crypto-shredding.** Data is made unrecoverable by destroying
+  the epoch or row-class keys protecting it. Physical page reclamation
+  follows asynchronously. This is how GDPR-style erasure works despite
+  immutable history.
+- Erasure granularity depends on key granularity (see
+  [01](01-architecture-trust-and-keys.md) §3). Erasing one user's rows
+  requires those rows to be under keys that can be destroyed independently.
+
+## 6. Access-pattern leakage
+
+Storage nodes see which pages are fetched and when.
+
+- Default: accepted and documented leakage.
+- **Opt-in per keyspace: oblivious access** (Path ORAM or a successor) for
+  sensitive keyspaces, at a substantial bandwidth and latency cost.
+
+## 7. Open questions
+
+- Q-3.1: Page size and layout; whether pages are padded to fixed sizes to
+  hide record sizes.
+- Q-3.2: Erasure-coding parameters per deployment mode.
+- Q-3.3: Granularity of crypto-shredding by default (per row-class, per user,
+  per keyspace epoch).
+- Q-3.4: Which external transparency-log systems to support for anchoring.

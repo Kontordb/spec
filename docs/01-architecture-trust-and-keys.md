@@ -1,0 +1,125 @@
+# 01 — Architecture, Trust, and Keys
+
+Status: **Draft**.
+
+## 1. Core model: keys stay with clients, clients run queries (D-6)
+
+Storing only ciphertext on a server makes server-side querying impossible.
+Kontor resolves this by moving query execution to where the keys are.
+
+```
+ ┌──────────────────────────────┐         ┌───────────────────────────────┐
+ │ Client engine (trusted)      │         │ Storage nodes (untrusted)     │
+ │  - holds domain keys         │  pages  │  - store encrypted pages      │
+ │  - parses & plans queries    │◄───────►│  - order transactions (BFT)   │
+ │  - decrypts, executes        │ commits │  - check conflicts on blinded │
+ │  - verifies Merkle proofs    │         │    read/write sets            │
+ │  - signs every write         │         │  - verify write signatures    │
+ └──────────────────────────────┘         │  - scrub, replicate, repair   │
+                                          └───────────────────────────────┘
+```
+
+- **Client engine.** A single Rust engine, embedded in an application or run
+  as a local service. It is the only component that sees plaintext.
+- **Storage nodes.** Store, order, replicate, and verify *encrypted* data.
+  They never hold tenant keys. They can verify signatures, hashes, and
+  capabilities without seeing plaintext.
+- **Delegates (optional).** Nodes a domain chooses to trust temporarily with
+  scoped keys so queries can run near the data (D-7, §4).
+
+### 1.1 Platform independence (D-5)
+
+No component requires special hardware. Trusted execution environments
+(AMD SEV-SNP, Intel TDX, Arm CCA, and similar) are an **optional hardening**
+for delegates only: a delegation key may be bound to attested code when an
+enclave is available. Nothing in the security argument depends on them.
+
+## 2. Identities
+
+- Every principal (user, device, service, storage node, delegate) has a
+  long-term signing key pair.
+- Proposed (P-9): hybrid classical + post-quantum signatures
+  (Ed25519 + ML-DSA) and key encapsulation (X25519 + ML-KEM-768 via HPKE,
+  RFC 9180), with crypto agility built into every serialized structure.
+
+## 3. Key hierarchy
+
+```
+Domain root key (never leaves clients; protected by recovery policy, see 02)
+ └── Keyspace key
+      └── Epoch key  (rotates; see §5)
+           └── Per-page data keys / AEAD nonces (derived)
+ └── Blinding key   (HMAC key for blinded identifiers, per keyspace)
+ └── Grant keys     (wrap keys for other principals or delegates)
+```
+
+- **Read access means holding keys.** The granularity of read access is
+  therefore the granularity of keys: domain, keyspace, table, column group,
+  or row class. Policies that cannot be expressed as a key partition can
+  only be enforced by a delegate (see [05](05-query-and-ir.md) §3).
+- **Write access is checked by storage nodes.** Every write carries a
+  signature and a capability chain. Nodes verify these against the domain's
+  signed access policy, expressed over blinded keyspace identifiers.
+- **Pages are encrypted with an AEAD.** Candidates are XChaCha20-Poly1305 and
+  AES-256-GCM-SIV. The associated data binds domain, keyspace, page ID,
+  version, and epoch, so pages cannot be swapped, replayed, or moved between
+  domains undetected.
+- **Group key distribution** within a domain uses MLS (RFC 9420), proposed as
+  P-6. It handles add/remove, gives post-compromise security, and scales to
+  large groups.
+
+## 4. Delegation with temporary scoped sub-keys (D-7)
+
+A domain may grant a **delegation key** to a node so that queries run near
+the data. This is useful for analytics, vector search, and large scans. Each
+delegation is scoped by:
+
+| Scope | Example |
+|-------|---------|
+| What | Keyspace `orders`, columns `amount, region` |
+| How | Read-only, or read-write |
+| When | A bounded set of epochs (a time window) |
+| Who | Bound to the delegate's identity key; non-transferable |
+
+Properties:
+
+- **Expiry is enforced by epochs, not by trust.** A delegation covers only
+  specific epochs. Data written after expiry is under epoch keys the delegate
+  never received.
+- **Early revocation** means immediately rotating to a new epoch.
+- **Delegated writes** are signed with the delegate's own key plus the
+  delegation certificate. The audit log records who acted on whose behalf.
+- **Optional enclave binding**: when available, the delegation key is sealed
+  to attested code.
+- **Honest limit**: a delegate retains anything it decrypted while it held
+  access.
+
+## 5. Epochs and forward secrecy (D-8)
+
+Epoch keys rotate **frequently and automatically**. The default interval is
+open (Q-1.1); hourly is the starting proposal. Rotation also happens on
+membership change and on revocation.
+
+What "forward secrecy" can and cannot mean for stored data:
+
+- **Bounded exposure.** A leaked *working* key (delegation, session, or
+  epoch) exposes only its epoch window.
+- **Post-compromise security.** New epoch keys mix in fresh entropy from MLS
+  commits, not just a ratchet of the old key. An attacker who stole a past
+  key is locked out of future epochs.
+- **Re-encrypt and shred.** Long-lived members must still read old data, so
+  old epoch keys are normally retained, wrapped under the keyspace key. For
+  true at-rest forward secrecy, background compaction re-encrypts old pages
+  under a current epoch, then destroys the old epoch keys after a retention
+  window. This is a policy per keyspace, with a compute cost.
+
+## 6. Open questions
+
+- Q-1.1: Default epoch rotation interval, and whether it differs for
+  delegation keys versus member keys.
+- Q-1.2: Which AEAD is the default; whether to support both for hardware
+  without AES acceleration.
+- Q-1.3: How much of the hierarchy (row-class keys in particular) is exposed
+  in schema syntax versus inferred from access policy.
+- Q-1.4: Whether storage nodes see a single opaque domain ID or rotating
+  pseudonyms, to reduce metadata leakage.
