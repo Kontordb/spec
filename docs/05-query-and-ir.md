@@ -58,22 +58,10 @@ boundaries are:
 | Write | Storage nodes verify signatures and capability chains on every write. |
 | Policies not expressible as keys | Only enforceable by a delegate that evaluates them on the client's behalf. |
 
-**Key partitioning is explicit in schema (D-46):**
-
-```sql
-CREATE TABLE orders (
-  id        UUID PRIMARY KEY,
-  customer  UUID,
-  region    TEXT,
-  amount    DECIMAL
-) SEALED BY (region)            -- one key per region: region-level read access
-  SEALED BY SUBJECT (customer); -- per-subject keys: erasure per customer
-```
-
-Policies that align with a partition are **sealed** (cryptographically
-enforced). Others are labeled **advisory** (honest clients only) or
-**delegate-enforced** (a delegate evaluates them), and tooling shows the label.
-Syntax is illustrative; see Q-5.2.
+**Key partitioning is explicit in schema (D-46).** Policies that align with a
+partition are **sealed** (cryptographically enforced). Any other policy must
+be explicitly marked **advisory** (honest clients only) or **delegated** (a
+delegate evaluates it). See §7 for syntax.
 
 ## 4. Extensions: WASM (D-34, D-35)
 
@@ -94,8 +82,6 @@ Syntax is illustrative; see Q-5.2.
 
 ## 5. Open questions
 
-- Q-5.2: Schema syntax for key partitioning, keyspace mode (`serializable` or
-  `mergeable`), retention, and ORAM.
 - Q-5.3: IR wire format and the length of its compatibility window.
 
 ## 6. Client libraries (D-20)
@@ -109,3 +95,101 @@ security fixes land once:
 | Python, Swift, Kotlin | UniFFI |
 | TypeScript/JS | Engine compiled to WASM (browser, Node, Deno) |
 | Go | C ABI via cgo |
+
+## 7. Schema language (D-77 to D-83)
+
+All forms compile to the same IR (D-19). Keywords are illustrative until the
+grammar is written; the structure is decided.
+
+### 7.1 Keyspaces are SQL schemas (D-77)
+
+A keyspace is a SQL schema. Tables inside it inherit its mode, retention,
+and access mode.
+
+```sql
+CREATE KEYSPACE billing
+  MODE SERIALIZABLE          -- or MERGEABLE (D-12)
+  RETENTION FOREVER;         -- default (D-17)
+
+CREATE KEYSPACE medical
+  MODE SERIALIZABLE
+  ACCESS OBLIVIOUS;          -- ORAM for the whole keyspace (D-80)
+```
+
+### 7.2 Sealing: inline or separate (D-78)
+
+Both forms are supported and are equivalent.
+
+```sql
+-- Inline
+CREATE TABLE billing.orders (
+  id       UUID PRIMARY KEY,
+  customer UUID,
+  region   TEXT,
+  amount   DECIMAL
+)
+SEALED BY (region)
+SEALED BY SUBJECT (customer);
+
+-- Separate
+CREATE TABLE billing.orders (...);
+SEAL billing.orders BY (region);
+SEAL billing.orders BY SUBJECT (customer);
+```
+
+### 7.3 Resealing is a migration (D-81)
+
+Changing sealing on a table that holds data starts a background re-keying:
+pages are re-encrypted under the new partition keys, the old keys are
+shredded when it completes, and the change is recorded in the audit log.
+
+```sql
+SEAL billing.orders BY (region, tier);
+```
+
+### 7.4 Policies that keys cannot enforce (D-79)
+
+A schema is rejected unless every non-sealed policy is explicitly marked
+`ADVISORY` or `DELEGATED`. There are no silently weak rules.
+
+```sql
+CREATE POLICY own_rows
+  ON billing.orders
+  FOR SELECT
+  USING (owner = current_principal())
+  ADVISORY;
+```
+
+### 7.5 Retention (D-82)
+
+The keyspace sets the default. A table may shorten it only if marked
+`NONCRITICAL`.
+
+```sql
+CREATE KEYSPACE app RETENTION FOREVER;
+
+CREATE TABLE app.sessions (...)
+  NONCRITICAL
+  RETENTION 30 DAYS;
+```
+
+Policy floors (D-23) set by a parent domain bound what retention a child may
+choose.
+
+### 7.6 Mergeable keyspaces use CRDT column types (D-83)
+
+In a `MERGEABLE` keyspace, every column must use an explicit merge type;
+plain types are rejected, so merge behavior is always intentional.
+
+```sql
+CREATE KEYSPACE notes MODE MERGEABLE;
+
+CREATE TABLE notes.doc (
+  id    UUID PRIMARY KEY,
+  title LWW_REGISTER<TEXT>,
+  body  TEXT_SEQUENCE,
+  tags  OR_SET<TEXT>,
+  views COUNTER
+);
+```
+

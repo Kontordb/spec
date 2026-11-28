@@ -108,7 +108,6 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-5.2 Schema syntax | M1 |
 | Q-5.3 IR wire format and compatibility window | Draft in M1, frozen in M2 |
 | Q-6.4 Browser storage backend | M2 |
 | Q-4.5 Cross-home-region commits | M4 |
