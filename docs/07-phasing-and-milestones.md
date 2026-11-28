@@ -108,7 +108,6 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-8.1 Custom statics lint, Q-8.2 test-code rules | M0 |
 | Q-5.2 Schema syntax | M1 |
 | Q-5.3 IR wire format and compatibility window | Draft in M1, frozen in M2 |
 | Q-6.4 Browser storage backend | M2 |

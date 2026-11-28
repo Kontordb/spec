@@ -81,6 +81,8 @@ recommended during design discussion and awaiting confirmation.
 | D-72 | Typestate encoding for protocols (transactions, key lifecycle, delegation, recovery, page verification). | [08](08-defended-rust.md) |
 | D-73 | Telemetry is a passed capability with no global subscriber; secret types cannot be formatted, so cannot be logged. | [08](08-defended-rust.md) |
 | D-74 | The Rust discipline in doc 08 (D-66 to D-73) is named **Defended Rust** and referred to by that name in all Kontor documents and discussions. | [08](08-defended-rust.md) |
+| D-75 | Defended Rust: a custom `dylint` lint rejects interior-mutable statics and `thread_local!` in all crates. (was Q-8.1) | [08](08-defended-rust.md) |
+| D-76 | Defended Rust: test code may use `unwrap`/`expect`/`panic!`; all other rules still apply. (was Q-8.2) | [08](08-defended-rust.md) |
 
 ## Proposed
 
@@ -91,7 +93,5 @@ None outstanding.
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-5.3: IR wire format and compatibility window ([05](05-query-and-ir.md)).
 - Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
-- Q-8.1: Custom lint for interior-mutable statics and `thread_local!` ([08](08-defended-rust.md)).
-- Q-8.2: Whether test code follows the same panic rules ([08](08-defended-rust.md)).
 - Q-5.2: Concrete schema syntax for key partitioning, keyspace mode,
   retention, and ORAM (illustrative syntax in [05](05-query-and-ir.md) §3).
