@@ -61,7 +61,7 @@ boundaries are:
 **Key partitioning is explicit in schema (D-46).** Policies that align with a
 partition are **sealed** (cryptographically enforced). Any other policy must
 be explicitly marked **advisory** (honest clients only) or **delegated** (a
-delegate evaluates it). See §7 for syntax.
+delegate evaluates it). See §6 for syntax.
 
 ## 4. Extensions: WASM (D-34, D-35)
 
@@ -80,11 +80,7 @@ delegate evaluates it). See §7 for syntax.
   limits.
 - They are portable to every platform Kontor runs on.
 
-## 5. Open questions
-
-None outstanding.
-
-## 6. Client libraries (D-20)
+## 5. Client libraries (D-20)
 
 Rust first; then Python, TypeScript/JS, Swift, Kotlin, and Go **ship
 together (D-61)**. All are thin bindings over the single Rust engine, so
@@ -96,7 +92,7 @@ security fixes land once:
 | TypeScript/JS | Engine compiled to WASM (browser, Node, Deno) |
 | Go | C ABI via cgo |
 
-## 7. Schema language (D-77 to D-83)
+## 6. Schema language (D-77 to D-83)
 
 All forms compile to the same IR (D-19). Keywords are illustrative until the
 grammar is written; the structure is decided.
@@ -193,7 +189,7 @@ CREATE TABLE notes.doc (
 );
 ```
 
-## 8. IR encoding and compatibility (D-84 to D-87)
+## 7. IR encoding and compatibility (D-84 to D-87)
 
 - **Encoding (D-84).** Deterministic CBOR (RFC 8949 core deterministic
   encoding), with the schema written in CDDL (RFC 8610). Every query has
@@ -221,3 +217,7 @@ CREATE TABLE notes.doc (
   (filter (> amount 100))
   (project id amount))
 ```
+
+## 8. Open questions
+
+None outstanding.

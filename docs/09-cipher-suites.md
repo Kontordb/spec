@@ -117,7 +117,8 @@ purposes, and the registry lives alongside the suite registry.
   associated constant, so mixing suites is a compile error (D-72).
 - Secret keys follow [08](08-defended-rust.md) §5.4: no `Clone`, `Debug`, or
   serialization; zeroized on drop; constant-time comparison.
-- Primitives come from audited `no_std` crates only (06 §5). Any `unsafe` in
+- Engine primitives come from audited `no_std` crates only (06 §5); the
+  host-side FIPS provider is the recorded exception (D-100). Any `unsafe` in
   a primitive crate needs an `UNSAFE.md` entry (D-68).
 
 ## 8. Implementations (D-99 to D-101)

@@ -73,7 +73,7 @@ Notes:
   choose it at deploy time, separately for the ordering layer and for storage
   shards.
 - **Small clusters (D-42).** 2–3 node clusters run in a crash-fault-only
-  mode (2f + 1), clearly labeled as not Byzantine tolerant in tooling and in
+  mode (2f + 1; a 2-node cluster tolerates zero faults), clearly labeled as not Byzantine tolerant in tooling and in
   the audit log. Client-side fork and rollback detection stays on.
 
 ## 4. Offline writes: per-keyspace consistency (D-12)
@@ -97,7 +97,9 @@ keyspace declares one of two modes:
   need, verified against quorum-signed roots.
 - **Timing (D-40).** v1 embedded engines sync to a single node.
   Peer-to-peer sync of mergeable keyspaces ships with the cluster release.
-- Sync exchanges pages and transaction logs.
+- Sync exchanges pages and transaction logs. It is the same protocol whether
+  the peer is a cluster, a single node, or (for mergeable keyspaces) another
+  device.
 
 ## 6. Geo-distribution (D-58)
 
@@ -106,9 +108,7 @@ keyspace declares one of two modes:
 - Transactions spanning domains homed in different regions are coordinated
   across ordering layers; they are slower but remain strictly serializable.
 - Residency constraints (which regions may store a domain's pages) are part
-  of domain policy and inherit through policy floors (D-23). It is the same protocol whether
-  the peer is a cluster, a single node, or (for mergeable keyspaces) another
-  device.
+  of domain policy and inherit through policy floors (D-23).
 
 ## 7. Open questions
 

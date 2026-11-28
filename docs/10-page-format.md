@@ -60,7 +60,7 @@ Every child reference carries the child's hash:
 
 ```
 child_ref = page_no (8) || version (8) || hash (32 or 48, by suite)
-hash      = suite_hash("kontor/v1/page" || header || ciphertext || tag)
+hash      = suite_hash("kontor/v1/page-hash" || header || ciphertext || tag)
 ```
 
 - The hash covers **ciphertext**, so it can be checked without keys.
