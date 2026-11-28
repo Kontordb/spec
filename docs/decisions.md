@@ -99,6 +99,11 @@ recommended during design discussion and awaiting confirmation.
 | D-90 | Browser engine requests persistent storage and reports refusal to the application. | [06](06-engineering-and-correctness.md) |
 | D-91 | Browser device keys at rest are wrapped under a passkey-derived secret (WebAuthn PRF). | [06](06-engineering-and-correctness.md) |
 | D-92 | Browsers without WebAuthn PRF hold keys in memory for the session only; re-enroll or recover each visit. (was Q-6.5) | [06](06-engineering-and-correctness.md) |
+| D-93 | Cipher suites are identified by a 2-byte (`u16`) registry ID; `0x0000` reserved, `0xFF00`–`0xFFFF` experimental and rejected in release builds. | [09](09-cipher-suites.md) |
+| D-94 | Post-quantum levels: ML-KEM-1024 for key encapsulation, ML-DSA-65 for signatures. | [09](09-cipher-suites.md) |
+| D-95 | Hash family is part of the suite: BLAKE3 in performance suites, SHA-384/HKDF in the FIPS suite. | [09](09-cipher-suites.md) |
+| D-96 | A FIPS-aligned suite built only from NIST-approved algorithms (AES-256-GCM, SHA-384, HKDF, ML-KEM, ML-DSA, Ed25519). | [09](09-cipher-suites.md) |
+| D-97 | Hybrid signatures: both components sign identical domain-separated bytes that include the suite ID; valid only if both verify. | [09](09-cipher-suites.md) |
 
 ## Proposed
 
@@ -107,3 +112,5 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
+- Q-9.1: Audited `no_std` ML-KEM and ML-DSA implementations ([09](09-cipher-suites.md)).
+- Q-9.2: Migrating an existing domain between suites ([09](09-cipher-suites.md)).

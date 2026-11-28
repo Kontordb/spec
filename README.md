@@ -22,6 +22,7 @@ License: Apache-2.0 / MIT (D-41).
 | [06](docs/06-engineering-and-correctness.md) | Engineering and correctness |
 | [07](docs/07-phasing-and-milestones.md) | Phasing and milestones |
 | [08](docs/08-defended-rust.md) | Defended Rust: no ambient authority, strongly intentional code |
+| [09](docs/09-cipher-suites.md) | Cipher suites |
 | [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
 
 In one sentence: clients hold the keys and run the queries; storage nodes
