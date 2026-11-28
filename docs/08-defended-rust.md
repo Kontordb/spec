@@ -39,7 +39,10 @@ These are global by nature in Rust and are the **only** exceptions:
 | Stack | No unbounded recursion in core crates (enforced by review and lint where possible) |
 | CPU time | Bounded by the executor's scheduling and by fuel for extensions (D-34) |
 
-Any new exception requires a recorded decision.
+Any new exception requires a recorded decision. Recorded so far:
+
+- D-100: the host-side FIPS provider (`aws-lc-rs`) uses `std`, FFI, and its
+  own validated DRBG. It lives only in host crates.
 
 ## 2. Structure and enforcement (D-67)
 
@@ -74,8 +77,8 @@ Illustrative, not final API:
 
 ```rust
 // kontor-caps (no_std)
-pub trait MonotonicClock { fn now(&self) -> Instant; }
-pub trait WallClock      { fn now(&self) -> UnixTime; }
+pub trait MonotonicClock { fn now(&self) -> MonoInstant; }
+pub trait WallClock      { fn now(&self) -> Result<UnixTime, ClockError>; }  // see 11 §2.1
 pub trait Entropy        { fn fill(&mut self, buf: &mut [u8]) -> Result<(), EntropyError>; }
 pub trait BlockStore     { /* read/write/sync of fixed-size pages, D-51 */ }
 pub trait PeerLink       { /* send/recv to ONE authenticated peer */ }

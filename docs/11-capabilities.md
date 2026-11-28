@@ -1,6 +1,6 @@
 # 11 — Capability Traits (`kontor-caps`)
 
-Status: **Draft**. Style decided (D-109 to D-112). Implements Defended Rust
+Status: **Draft**. Style decided (D-109 to D-114). Implements Defended Rust
 ([08](08-defended-rust.md), D-66). The API below is a sketch; names and
 signatures will change during M0.
 

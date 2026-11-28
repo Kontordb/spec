@@ -55,9 +55,15 @@ Stating these plainly is part of the security design.
 - **A compromised client device** holding keys exposes whatever those keys
   protect. Kontor limits the blast radius (scoped keys, epochs, recovery
   policy) but cannot protect plaintext on an endpoint the attacker owns.
-- **Single-node and 2–3 node modes** cannot provide Byzantine tolerance. It still provides
+- **Single-node and 2–3 node modes** cannot provide Byzantine tolerance. They still provide
   confidentiality and tamper/rollback detection by clients (see
   [04](04-transactions-consistency-and-sync.md)).
+
+### 3.3 Side channels on client devices (D-43)
+
+All cryptographic and key-handling code in the client engine is
+constant-time. Timing and cache leakage from query execution is treated as
+endpoint security and is out of scope; this limit is documented.
 
 ## 4. Resilience goals
 
@@ -68,9 +74,3 @@ Stating these plainly is part of the security design.
 - Under a network partition, Kontor favors **consistency over availability**
   for serializable keyspaces (D-4). Mergeable keyspaces remain writable
   offline (D-12).
-
-### 3.3 Side channels on client devices (D-43)
-
-All cryptographic and key-handling code in the client engine is
-constant-time. Timing and cache leakage from query execution is treated as
-endpoint security and is out of scope; this limit is documented.

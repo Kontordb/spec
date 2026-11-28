@@ -48,10 +48,10 @@ recommended during design discussion and awaiting confirmation.
 | D-39 | Extension capabilities: pure compute by default; reading other keyspaces, writing, and network access (per host) each need an explicit grant. (was P-12) | [05](05-query-and-ir.md) |
 | D-40 | Peer-to-peer sync ships with the cluster release; v1 embedded engines sync to a single node. (was Q-D.1) | [04](04-transactions-consistency-and-sync.md) |
 | D-41 | License: Apache-2.0 / MIT. (was Q-D.2) | [README](../README.md) |
-| D-42 | 2–3 node clusters run in a clearly labeled crash-fault-only mode (2f + 1); client fork/rollback detection stays on. (was Q-D.3) | [04](04-transactions-consistency-and-sync.md) |
+| D-42 | 2–3 node clusters run in a clearly labeled crash-fault-only mode (2f + 1; a 2-node cluster tolerates zero faults); client fork/rollback detection stays on. (was Q-D.3) | [04](04-transactions-consistency-and-sync.md) |
 | D-43 | Client-device side channels: all cryptographic and key-handling code is constant-time; query-execution timing is endpoint security and out of scope. (was Q-0.2) | [00](00-vision-and-threat-model.md) |
 | D-44 | Epoch rotation defaults: member keys daily and on every membership change; delegation keys hourly; configurable per keyspace. (was Q-1.1) | [01](01-architecture-trust-and-keys.md) |
-| D-45 | Two AEAD suites (XChaCha20-Poly1305 and AES-256-GCM-SIV), chosen per domain at creation; no mixing within a keyspace. (was Q-1.2) | [01](01-architecture-trust-and-keys.md) |
+| D-45 | AEAD suites chosen per domain at creation, no mixing within a keyspace: XChaCha20-Poly1305 and AES-256-GCM-SIV, plus the FIPS suite's AES-256-GCM (D-96). (was Q-1.2) | [01](01-architecture-trust-and-keys.md) |
 | D-46 | Key partitioning is explicit in schema (`SEALED BY`, `SEALED BY SUBJECT`); policies not aligned with a partition are labeled advisory or delegate-enforced. (was Q-1.3) | [05](05-query-and-ir.md) |
 | D-47 | Storage nodes see a stable, random, opaque domain ID. (was Q-1.4) | [01](01-architecture-trust-and-keys.md) |
 | D-48 | Raising a floor on an existing child requires the child admins' acceptance; otherwise the parent can only end the relationship. (was Q-2.1) | [02](02-tenancy-and-recovery.md) |
@@ -66,7 +66,7 @@ recommended during design discussion and awaiting confirmation.
 | D-57 | Validator delegates are opt-in per keyspace: a delegate quorum co-signs commits after checking plaintext constraints. (was Q-4.3) | [04](04-transactions-consistency-and-sync.md) |
 | D-58 | Geo-distribution by domain homing: each domain has a home region with a local ordering layer; residency constraints per domain. (was Q-4.4) | [04](04-transactions-consistency-and-sync.md) |
 | D-59 | First SQL subset: core relational, JSON (SQL:2023), graph (SQL/PGQ), and Kontor time-series and vector extensions. (was Q-5.1) | [05](05-query-and-ir.md) |
-| D-60 | The IR is a public, versioned interface with compatibility guarantees. (was Q-5.3) | [05](05-query-and-ir.md) |
+| D-60 | The IR is a public, versioned interface with compatibility guarantees. (was Q-5.3, stability part) | [05](05-query-and-ir.md) |
 | D-61 | All client bindings ship together. (was Q-5.4) | [05](05-query-and-ir.md) |
 | D-62 | First-release platforms: Linux (x86-64, ARM64), macOS, Windows, iOS, Android, WASM (browser). (was Q-6.2) | [06](06-engineering-and-correctness.md) |
 | D-63 | 1.0 is milestone M2: complete secure multi-model single node on all first-release platforms with all bindings. | [07](07-phasing-and-milestones.md) |
@@ -90,7 +90,7 @@ recommended during design discussion and awaiting confirmation.
 | D-81 | Resealing a table with data is a background re-keying migration; old keys shredded on completion; audited. | [05](05-query-and-ir.md) |
 | D-82 | Retention: keyspace default (FOREVER), table may shorten only if marked `NONCRITICAL`. | [05](05-query-and-ir.md) |
 | D-83 | Mergeable keyspaces require explicit CRDT column types; plain types are rejected. | [05](05-query-and-ir.md) |
-| D-84 | IR encoding: deterministic CBOR (RFC 8949) with a CDDL schema; non-canonical input rejected. (was Q-5.3) | [05](05-query-and-ir.md) |
+| D-84 | IR encoding: deterministic CBOR (RFC 8949) with a CDDL schema; non-canonical input rejected. (resolves Q-5.3 wire format) | [05](05-query-and-ir.md) |
 | D-85 | IR compatibility from 1.0: accept N-2 backward; N+1 forward by negotiation with explicit failure on missing features. | [05](05-query-and-ir.md) |
 | D-86 | IR sent to delegates or validators is client-signed; its hash is recorded in the audit log. | [05](05-query-and-ir.md) |
 | D-87 | IR has a lossless, human-readable text form. | [05](05-query-and-ir.md) |
