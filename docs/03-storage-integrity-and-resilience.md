@@ -11,7 +11,7 @@ Status: **Draft**.
 - Indexes (B-tree, inverted, graph adjacency, time-series, vector) are made
   of encrypted pages too. The client engine walks them by fetching pages.
 
-## 2. Verified reads and signed writes (P-2)
+## 2. Verified reads and signed writes (D-14)
 
 Since storage nodes are untrusted, these are mandatory, with no opt-out:
 
@@ -24,9 +24,17 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
 - **Signed writes.** Every transaction is signed by its author (or a delegate
   plus delegation certificate). Nodes verify before ordering; clients verify
   on read.
-- **Tamper-evident audit log.** An append-only, hash-chained log of commits,
-  grants, membership and policy changes. It can optionally be anchored in
-  external transparency logs.
+- **Tamper-evident audit log (D-15).** An append-only, hash-chained log of
+  **everything**: commits, reads, grants, membership and policy changes.
+  Entries are encrypted to the domain, so storage nodes cannot read them.
+  - Reads are logged as **page fetches from storage nodes**: which principal
+    fetched which page, when, under which grant. A client re-reading data it
+    already holds (cache, offline replica, peer sync) leaves no trace; that is
+    an inherent limit of client-side execution.
+  - In ORAM keyspaces, read entries record the keyspace, not the page.
+- **External anchoring (D-16).** Optional per domain, off by default: the
+  domain periodically publishes its signed log root to an external
+  transparency log, proving history was not rewritten later.
 
 ### 2.1 Single-node mode
 
@@ -63,16 +71,19 @@ A single untrusted node can fork or roll back history. Mitigations:
 - **Byzantine repair data** is checked against hashes before use, so a lying
   node cannot "repair" good data into bad.
 
-## 5. Time travel and deletion (P-3)
+## 5. Time travel and deletion
 
-- Historical versions are queryable within a per-domain retention policy.
+- **History is kept forever by default (D-17).** Retention can be shortened
+  per keyspace for data the domain marks as non-critical.
 - **Deletion is crypto-shredding.** Data is made unrecoverable by destroying
   the epoch or row-class keys protecting it. Physical page reclamation
   follows asynchronously. This is how GDPR-style erasure works despite
   immutable history.
-- Erasure granularity depends on key granularity (see
-  [01](01-architecture-trust-and-keys.md) §3). Erasing one user's rows
-  requires those rows to be under keys that can be destroyed independently.
+- **Per data subject by default (D-18).** A schema declares a subject column
+  (for example a user ID). Each subject's rows are encrypted under a
+  subject key, so erasing one person is a single key destruction, effective
+  across all history and backups. This is what reconciles "keep forever"
+  with the right to erasure.
 
 ## 6. Access-pattern leakage
 
@@ -87,6 +98,6 @@ Storage nodes see which pages are fetched and when.
 - Q-3.1: Page size and layout; whether pages are padded to fixed sizes to
   hide record sizes.
 - Q-3.2: Erasure-coding parameters per deployment mode.
-- Q-3.3: Granularity of crypto-shredding by default (per row-class, per user,
-  per keyspace epoch).
+- Q-3.3: How subject keys interact with epoch rotation and delegation
+  (key count, caching, and wrapping overhead at scale).
 - Q-3.4: Which external transparency-log systems to support for anchoring.

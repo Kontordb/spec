@@ -2,7 +2,7 @@
 
 Status: **Draft**.
 
-## 1. Tenants are domains (D-9, P-5)
+## 1. Tenants are domains (D-9, D-21)
 
 Kontor must serve organizations, individual users, SaaS customers, and device
 or edge fleets (D-9). Rather than four features, Kontor has one primitive:
@@ -21,9 +21,13 @@ SaaS vendor            Organization          Device fleet         Person
 - **Cryptographic isolation.** Domains do not share keys. An access-control
   bug cannot leak data across domains, because the other domain's keys are
   simply not present.
-- **Nesting is explicit key wrapping.** A parent can read a child only if the
-  child's policy wraps its keys to the parent. A SaaS vendor does not
+- **Nesting is explicit key wrapping (D-22).** A parent can read a child only
+  if the child's policy wraps its keys to the parent. A SaaS vendor does not
   automatically read its customers' data.
+- **Policy floors (D-23).** A parent may impose minimum policies on children
+  (recovery, escrow, retention, audit). Floors are signed, shown to every
+  member, and a child cannot go below them; a child can never be silently
+  downgraded.
 - **Sharing is an explicit grant.** Cross-domain sharing wraps specific
   keyspace or epoch keys to the other domain, signed by an authorized member.
 - **Two kinds of administrator.**
@@ -80,8 +84,8 @@ Supported methods:
 
 ## 5. Open questions
 
-- Q-2.1: Can a parent domain enforce a minimum recovery policy on children
-  (for example, an organization requiring escrow for compliance)?
+- Q-2.1: Can a parent ever *raise* a floor on an existing child, and what
+  happens to members who don't accept the new floor?
 - Q-2.2: How are quotas and billing expressed for SaaS operators without
   revealing more metadata than necessary?
 - Q-2.3: UX for trustee-based recovery (rotation of trustees, liveness checks

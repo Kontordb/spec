@@ -2,9 +2,10 @@
 
 Status: **Draft**.
 
-## 1. Default isolation: strict serializable (P-1)
+## 1. Isolation: strict serializable (D-13)
 
-Transactions are strictly serializable by default. Read-only queries may opt
+All read-write transactions are strictly serializable; there are no weaker
+write isolation levels. Read-only queries may opt
 into snapshot reads at a chosen version: a read-only transaction cannot cause
 write anomalies, so this costs nothing in correctness.
 

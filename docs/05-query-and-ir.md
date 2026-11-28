@@ -1,6 +1,6 @@
 # 05 — Data Models, Query Language, and IR
 
-Status: **Draft — proposal (P-4), not yet confirmed.**
+Status: **Draft**. Query structure decided (D-19, D-20).
 
 ## 1. Multi-model on one substrate (D-2)
 
@@ -71,5 +71,15 @@ visible, so that authors know which rules are cryptographically enforced.
   `mergeable`), retention, and ORAM.
 - Q-5.3: Wire format and stability guarantees for the IR (could it be a
   public, versioned interface?).
-- Q-5.4: Which typed client libraries come first (Rust, TypeScript, Python,
-  Swift, Kotlin, Go).
+- Q-5.4: Release order among the client libraries.
+
+## 6. Client libraries (D-20)
+
+Rust first, then Python, TypeScript/JS, Swift, Kotlin, and Go. All are thin
+bindings over the single Rust engine, so security fixes land once:
+
+| Language | Binding |
+|----------|---------|
+| Python, Swift, Kotlin | UniFFI |
+| TypeScript/JS | Engine compiled to WASM (browser, Node, Deno) |
+| Go | C ABI via cgo |
