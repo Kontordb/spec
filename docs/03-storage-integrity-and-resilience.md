@@ -115,6 +115,20 @@ A single untrusted node can fork or roll back history. Mitigations:
     cannot be clawed back (D-119; see [00](00-vision-and-threat-model.md)
     §3.2).
 
+### 5.0 What per-subject erasure covers (D-122)
+
+| Structure | Treatment |
+|-----------|-----------|
+| Subject's rows and chunks | Under the subject key |
+| Secondary-index entries for those rows | Under the subject key |
+| B-tree separators | Opaque row IDs, never key values derived from subject data |
+| Audit entries about the subject | Name the subject by a pseudonym encrypted under the subject key |
+| Uniqueness and blinded hashes | Tombstoned (D-121) at deletion |
+
+**Documented residue:** old blinded hashes may survive in archived copies.
+They are keyed hashes, so only a holder of the partition's blinding key can
+test a guessed value against them; they reveal nothing to storage nodes.
+
 ## 5.1 Rewriting history verifiably (D-120, D-121)
 
 Compaction re-encryption (01 §5), resealing (D-81), and suite migration
