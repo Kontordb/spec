@@ -1,0 +1,112 @@
+# 10 — Page Format
+
+Status: **Draft**. Structure decided (D-102 to D-105). Implements D-14,
+D-17, D-51, and cipher suites from [09](09-cipher-suites.md).
+
+## 1. Page size (D-102)
+
+Every page in a keyspace has the same fixed size (D-51). The default is
+**16 KiB**, configurable per keyspace from 4 KiB to 64 KiB at keyspace
+creation. Pages are addressed by `(page_no, version)` and are immutable once
+written.
+
+## 2. Layout
+
+```
+┌───────────────────────────── 16 KiB ─────────────────────────────┐
+│ Header (plaintext, 96 B) │ Encrypted body          │ AEAD tag    │
+│                          │ (page_size - 112 B)     │ (16 B)      │
+└──────────────────────────────────────────────────────────────────┘
+```
+
+### 2.1 Header: minimal plaintext (D-104)
+
+Only what a storage node needs to route, verify, and a client needs to
+decrypt. The whole header is AEAD associated data, so it cannot be altered.
+
+| Field | Size | Notes |
+|-------|------|-------|
+| `magic` | 4 | `KNTR` |
+| `format_version` | 2 | Page format version |
+| `suite_id` | 2 | D-93 |
+| `domain_id` | 16 | Stable opaque ID (D-47) |
+| `keyspace_id` | 16 | Opaque, random |
+| `page_no` | 8 | |
+| `version` | 8 | Commit version that wrote this page |
+| `epoch` | 8 | Epoch key used (D-44) |
+| `salt` | 32 | Per-write random salt for key derivation ([09](09-cipher-suites.md) §5) |
+| **Total** | **96** | |
+
+All integers are big-endian. Page type, tree level, and entry counts are
+inside the encrypted body, so storage nodes do not learn tree shape from
+headers.
+
+### 2.2 Encrypted body
+
+```
+page_type   u8      leaf | internal | chunk | overflow-index | ...
+level       u8      0 = leaf
+entry_count u16
+entries     ...     type-specific
+padding     zeros   to the fixed size (D-51)
+```
+
+Large values are split into fixed-size **chunk pages**, referenced from leaf
+entries.
+
+## 3. Merkle-ized B-tree (D-103)
+
+Every child reference carries the child's hash:
+
+```
+child_ref = page_no (8) || version (8) || hash (32 or 48, by suite)
+hash      = suite_hash("kontor/v1/page" || header || ciphertext || tag)
+```
+
+- The hash covers **ciphertext**, so it can be checked without keys.
+- Walking the index from a verified root already fetches every page on the
+  path, so verifying a read costs one hash per fetched page and no extra
+  fetches.
+- **Roots.** Each committed version produces one root per touched keyspace.
+  Keyspace roots are combined into a **domain commit root**, which is the
+  value signed by the quorum (D-14) or, in single-node mode, by the node and
+  gossiped between clients (03 §2.1).
+
+### 3.1 Write manifest (node-visible integrity)
+
+Child hashes live inside encrypted parent pages, so storage nodes cannot read
+them. For self-healing without keys (03 §4), each signed transaction also
+carries a plaintext **write manifest**: `(keyspace_id, page_no, version,
+hash)` for every page it writes. Nodes store the manifest and scrub pages
+against it. It reveals nothing nodes do not already see (which pages were
+written, and when).
+
+## 4. Writing new versions (D-105)
+
+- A commit writes new versions of every changed page **and its path to the
+  root** (path copying). Old versions stay in place.
+- Writes are batched so **one commit produces one new root per touched
+  keyspace**.
+- Because history is kept forever (D-17), old versions are reclaimed only
+  under retention policy (D-82) or after crypto-shredding (D-53).
+- Space amplification from path copying is accepted; a high fan-out
+  (16 KiB pages) keeps paths short.
+
+## 5. Verification order (Defended Rust typestate, D-72)
+
+```
+RawPage            -- bytes from a storage node
+  → Page<Hashed>       hash computed
+  → Page<Verified>     hash matches the parent's child_ref (or a signed root)
+  → Page<Decrypted>    AEAD opened with the derived page key
+```
+
+Only `Page<Verified>` can be decrypted, and only `Page<Decrypted>` exposes
+entries, so unverified data cannot reach query execution.
+
+## 6. Open questions
+
+- Q-10.1: Leaf entry encoding (key prefix compression, value inlining
+  threshold) for the relational, document, and graph layers.
+- Q-10.2: How storage nodes lay out `(page_no, version)` on disk
+  (log-structured store versus fixed slots).
