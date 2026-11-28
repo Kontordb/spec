@@ -19,16 +19,22 @@ recommended during design discussion and awaiting confirmation.
 | D-10 | Key recovery is fully configurable per domain: multi-device, threshold, escrow, or none. | [02](02-tenancy-and-recovery.md) |
 | D-11 | Full formal verification of the implementation is not the primary assurance strategy. | [06](06-engineering-and-correctness.md) |
 | D-12 | Offline writes: each keyspace is either `serializable` (queue and validate) or `mergeable` (CRDTs). | [04](04-transactions-consistency-and-sync.md) |
+| D-13 | Strict serializable is the default and only isolation level for read-write transactions; read-only queries may use snapshot reads. (was P-1) | [04](04-transactions-consistency-and-sync.md) |
+| D-14 | Verified reads (Merkle proofs, quorum-signed roots) and signed writes are mandatory, with no opt-out. (was P-2) | [03](03-storage-integrity-and-resilience.md) |
+| D-15 | The audit log records everything, reads included, always. Entries are encrypted to the domain. (was P-2) | [03](03-storage-integrity-and-resilience.md) |
+| D-16 | Anchoring audit-log roots in external transparency logs is optional per domain, off by default. (was P-2) | [03](03-storage-integrity-and-resilience.md) |
+| D-17 | History is kept forever by default; retention is configurable for data marked non-critical. (was P-3) | [03](03-storage-integrity-and-resilience.md) |
+| D-18 | Crypto-shredding is per data subject by default: a declared subject column gives each subject's rows their own key. (was P-3) | [03](03-storage-integrity-and-resilience.md) |
+| D-19 | One secure IR; a SQL:2023 subset (with SQL/PGQ and JSON) is the first front-end; typed builders alongside; GQL and a document API later. (was P-4) | [05](05-query-and-ir.md) |
+| D-20 | Client libraries after Rust: Python, TypeScript/JS, Swift, Kotlin, Go — all thin bindings over the one Rust engine. | [05](05-query-and-ir.md) |
+| D-21 | A single nested **domain** primitive for all tenant types. (was P-5) | [02](02-tenancy-and-recovery.md) |
+| D-22 | A parent domain can read a child only if the child's policy grants it. | [02](02-tenancy-and-recovery.md) |
+| D-23 | Parent domains may impose signed, member-visible minimum policies ("floors") on children. | [02](02-tenancy-and-recovery.md) |
 
 ## Proposed
 
 | ID | Proposal | Where |
 |----|----------|-------|
-| P-1 | Strict serializable default isolation; snapshot reads for read-only queries. | [04](04-transactions-consistency-and-sync.md) |
-| P-2 | Mandatory verified reads (Merkle proofs, quorum-signed roots), signed writes, tamper-evident audit log. | [03](03-storage-integrity-and-resilience.md) |
-| P-3 | Time travel with retention policy; deletion by crypto-shredding. | [03](03-storage-integrity-and-resilience.md) |
-| P-4 | One secure IR; SQL:2023 subset first; typed client builders; GQL and document API later. | [05](05-query-and-ir.md) |
-| P-5 | A single nested **domain** primitive for all tenant types. | [02](02-tenancy-and-recovery.md) |
 | P-6 | MLS (RFC 9420) for group key management within domains. | [01](01-architecture-trust-and-keys.md) |
 | P-7 | Default recovery policy: multi-device enrollment plus 2-of-3 threshold. | [02](02-tenancy-and-recovery.md) |
 | P-8 | BFT consensus over 3f + 1 replicas; protocol choice open. | [04](04-transactions-consistency-and-sync.md) |
