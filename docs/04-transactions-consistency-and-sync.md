@@ -13,24 +13,50 @@ write anomalies, so this costs nothing in correctness.
 
 Storage nodes must detect conflicts without plaintext.
 
-1. The client engine reads a snapshot at verified version **V**.
+1. The client engine reads a snapshot at verified version **V**: the latest
+   materialized tree plus the committed log tail up to V (§2.1).
 2. It executes the transaction locally and produces:
-   - encrypted page writes;
-   - a **blinded read set** and **blinded write set**: HMACs, under the
-     keyspace blinding key, of the keys or pages touched;
+   - **encrypted logical write records** (inserts, updates, deletes of rows),
+     not tree pages (D-115);
+   - a **blinded read set** and **blinded write set**: keyed hashes, under the
+     partition's blinding key, of the rows touched;
    - the read version **V**;
    - its signature (and delegation certificate, if any).
 3. The ordering layer (BFT consensus) assigns a commit position. A resolver
    aborts the transaction if anything in its read set was written after V.
+   Unrelated rows never conflict, because no tree page is written at commit.
 4. Commit order is a single linearizable log, so serializability plus
    real-time order gives strict serializability.
+
+### 2.1 Committed log and deterministic tree rebuild (D-115, D-116)
+
+- The **committed log is authoritative.** Tree pages are a derived,
+  verifiable cache of it.
+- **Rebuild.** Any member or delegate holding the partition's write keys may
+  fold a span of the committed log into new tree pages. Folding is
+  deterministic: the same tree plus the same log span produces bit-identical
+  pages and root hash. Per-write salts and page keys for rebuilt pages are
+  derived deterministically from the log span, so independent rebuilders
+  agree byte for byte.
+- **Cross-check (D-116).** A new materialized root is accepted only when a
+  second, independent rebuilder produces the same root hash and both sign it.
+  Until then, readers use the previous tree plus a longer log tail.
+- **Fallback.** Readers can always verify by replaying the log from the last
+  accepted tree. A wrong rebuild is detectable by any key holder and is
+  attributable, because rebuilds are signed.
+- **Offline writes** are logical records, so on reconnect they are simply
+  ordered and conflict-checked; no tree rebasing is needed.
+- Log records are stored in fixed-size encrypted pages like everything else
+  (D-51), and are covered by the write manifest (D-106).
 
 Notes:
 
 - **Range reads and phantoms.** Range predicates cannot be blinded directly.
-  Range scans add the *index pages* they traversed to the read set. That is
-  coarser (page-level) conflict detection, but correct, because those pages
-  cover the scanned range.
+  A range scan adds the blinded identifiers of the materialized leaf pages it
+  covered to its read set, and every write record carries the blinded
+  identifier of the leaf its key falls in. That is coarser (leaf-level)
+  conflict detection for ranges, but correct. Exact rules across rebuilds
+  that split or merge leaves are Q-4.6.
 - **Uniqueness constraints** use blinded values: the node checks that no
   committed entry has the same HMAC. It learns equality within a keyspace,
   not the value.
@@ -111,6 +137,9 @@ keyspace declares one of two modes:
   of domain policy and inherit through policy floors (D-23).
 
 ## 7. Open questions
+
+- Q-4.6: Range-conflict identifiers across rebuilds that split or merge
+  leaves; to be specified and model-checked in TLA+.
 
 - Q-4.5: Cross-home-region commit protocol (deterministic ordering across
   ordering layers versus two-phase commit between them).

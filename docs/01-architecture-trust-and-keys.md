@@ -73,7 +73,16 @@ Domain root key (never leaves clients; protected by recovery policy, see 02)
   only be enforced by a delegate (see [05](05-query-and-ir.md) §3).
 - **Write access is checked by storage nodes.** Every write carries a
   signature and a capability chain. Nodes verify these against the domain's
-  signed access policy, expressed over blinded keyspace identifiers.
+  signed access policy, expressed over blinded **partition** identifiers.
+- **One tree per sealed partition (D-117).** Each sealed partition (for
+  example each region under `SEALED BY (region)`) has its own tree, keys,
+  committed log, blinding key, and write capability. A writer never touches
+  another partition's pages, and a write capability for one partition cannot
+  modify another. Queries spanning partitions merge results client-side,
+  over only the partitions whose keys the client holds. Constraints spanning
+  partitions (for example uniqueness) need a keyspace-wide blinding key held
+  by every writer of those partitions, which reveals equality across them to
+  those writers; the schema shows this.
 - **Pages are encrypted with an AEAD (D-45, D-96).** Three suites ship (see
   [09](09-cipher-suites.md)): XChaCha20-Poly1305 (fast everywhere, including
   CPUs without AES hardware), AES-256-GCM-SIV (fastest with AES hardware,

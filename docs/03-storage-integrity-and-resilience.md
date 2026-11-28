@@ -18,7 +18,7 @@ Status: **Draft**.
 
 Since storage nodes are untrusted, these are mandatory, with no opt-out:
 
-- **Merkle-authenticated storage.** Pages form a Merkle tree per keyspace.
+- **Merkle-authenticated storage.** Pages form a Merkle tree per sealed partition (D-117).
   Every read returns the page plus a proof up to a version root.
 - **Quorum-signed roots.** In clustered modes, each committed version root
   carries a quorum certificate from 2f + 1 replicas. Clients reject roots
