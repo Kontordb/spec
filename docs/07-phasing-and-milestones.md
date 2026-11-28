@@ -35,15 +35,14 @@ feedback and, above all, early external security review.
 | Area | Contents |
 |------|----------|
 | Correctness | Deterministic simulation framework; custom executor (D-38); fault injection for disk, clock, network |
-| Code discipline | `kontor-caps` capability traits; `no_std` core crate layout; lint baseline, `UNSAFE.md` check, and `cargo-vet` criteria in CI (D-66 to D-73) |
+| Defended Rust | `kontor-caps` capability traits; `no_std` core crate layout; lint baseline, `UNSAFE.md` check, and `cargo-vet` criteria in CI (D-66 to D-73) |
 | Cryptography | Versioned cipher suites (D-33): ML-KEM (D-31), hybrid Ed25519 + ML-DSA (D-32), both AEADs (D-45); constant-time review (D-43) |
 | Storage | Fixed-size encrypted page format (D-51); Merkle authentication (D-14); local checksumming and scrubbing |
 | Specs | TLA+ for single-node commit and page versioning |
 | Platform | Rust on Linux |
 
 **Exit:** single-process encrypted, verified KV store passes continuous
-simulation with disk-fault injection; CI enforces the code-discipline rules
-in [08](08-rust-code-discipline.md); page format and suite identifiers
+simulation with disk-fault injection; CI enforces the Defended Rust rules in [08](08-defended-rust.md); page format and suite identifiers
 reviewed.
 
 ### M1 — Secure single node (preview)
