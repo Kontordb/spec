@@ -124,6 +124,8 @@ recommended during design discussion and awaiting confirmation.
 | D-115 | Transactions commit encrypted logical write records to an authoritative committed log; tree pages are rebuilt from the log deterministically. Fixes root contention (review finding 1). | [04](04-transactions-consistency-and-sync.md) |
 | D-116 | Any member or delegate with write keys may rebuild; a new root is accepted only when a second independent rebuilder produces the same hash; readers can always fall back to log replay. | [04](04-transactions-consistency-and-sync.md) |
 | D-117 | One tree, key set, log, blinding key, and write capability per sealed partition; cross-partition queries merge client-side (review finding 2). | [01](01-architecture-trust-and-keys.md) |
+| D-118 | The deletion root is never wrapped under a persistent key; deletions are batched into deletion epochs (default daily) and are "pending" until devices drop the old root and recovery rotates, then "complete"; both audited (review finding 3). | [03](03-storage-integrity-and-resilience.md) |
+| D-119 | Devices compromised before a deletion may retain the old root; documented as an "already read" limit. | [00](00-vision-and-threat-model.md) |
 
 ## Proposed
 
