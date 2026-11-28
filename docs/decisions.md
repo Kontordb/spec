@@ -83,6 +83,13 @@ recommended during design discussion and awaiting confirmation.
 | D-74 | The Rust discipline in doc 08 (D-66 to D-73) is named **Defended Rust** and referred to by that name in all Kontor documents and discussions. | [08](08-defended-rust.md) |
 | D-75 | Defended Rust: a custom `dylint` lint rejects interior-mutable statics and `thread_local!` in all crates. (was Q-8.1) | [08](08-defended-rust.md) |
 | D-76 | Defended Rust: test code may use `unwrap`/`expect`/`panic!`; all other rules still apply. (was Q-8.2) | [08](08-defended-rust.md) |
+| D-77 | Keyspaces are SQL schemas; tables inherit mode, retention, and access mode. (was Q-5.2) | [05](05-query-and-ir.md) |
+| D-78 | Sealing may be declared inline (`SEALED BY`) or with separate `SEAL` statements; both are equivalent. | [05](05-query-and-ir.md) |
+| D-79 | A schema is rejected unless every non-sealed policy is explicitly marked `ADVISORY` or `DELEGATED`. | [05](05-query-and-ir.md) |
+| D-80 | ORAM is a keyspace option (`ACCESS OBLIVIOUS`). | [05](05-query-and-ir.md) |
+| D-81 | Resealing a table with data is a background re-keying migration; old keys shredded on completion; audited. | [05](05-query-and-ir.md) |
+| D-82 | Retention: keyspace default (FOREVER), table may shorten only if marked `NONCRITICAL`. | [05](05-query-and-ir.md) |
+| D-83 | Mergeable keyspaces require explicit CRDT column types; plain types are rejected. | [05](05-query-and-ir.md) |
 
 ## Proposed
 
@@ -93,5 +100,3 @@ None outstanding.
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-5.3: IR wire format and compatibility window ([05](05-query-and-ir.md)).
 - Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
-- Q-5.2: Concrete schema syntax for key partitioning, keyspace mode,
-  retention, and ORAM (illustrative syntax in [05](05-query-and-ir.md) §3).
