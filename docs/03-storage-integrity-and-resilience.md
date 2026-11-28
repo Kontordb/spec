@@ -96,6 +96,24 @@ A single untrusted node can fork or roll back history. Mitigations:
   its children. Shredding a subject replaces the keys on its path to the
   root and destroys the old root: O(log n) re-wrapping per deletion. Old
   copies of the tree in history and backups become undecryptable.
+- **Custody of the deletion root (D-118).** Shredding is only real once
+  *every* key able to reach the old root is gone. So:
+  - The deletion root is never wrapped under a persistent key (domain root,
+    keyspace key, or retained epoch key). It lives only in member devices'
+    memory and secure local storage, and in the recovery mechanism.
+  - Because a long-lived recovery secret that could unwrap an old root would
+    let archived ciphertext undo a deletion, **recovery is rotated** as part
+    of each deletion epoch (proactive re-sharing, D-50, or device re-wrap).
+  - **Deletion epochs.** Deletions are batched (default daily). Each epoch
+    creates a new deletion root. A deletion is immediately unreadable to
+    honest clients and shown as **pending** until all active devices have
+    dropped the old root and recovery has rotated; then it is **complete**.
+    Both transitions are in the audit log, and status is visible to the
+    domain.
+  - **Devices compromised before a deletion** may still hold the old root.
+    This is the same limit as revocation: anything held before deletion
+    cannot be clawed back (D-119; see [00](00-vision-and-threat-model.md)
+    §3.2).
 
 ## 6. Access-pattern leakage
 

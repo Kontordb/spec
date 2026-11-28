@@ -51,7 +51,9 @@ Stating these plainly is part of the security design.
   sizes, timing of activity, and (unless ORAM is enabled) which pages are
   accessed. See [03](03-storage-integrity-and-resilience.md).
 - **Data already read** by a principal or delegate whose access is later
-  revoked cannot be "un-read".
+  revoked cannot be "un-read". Likewise, a device compromised **before** a
+  crypto-shredding deletion may hold keys that still open the deleted data
+  from archived ciphertext (D-119).
 - **A compromised client device** holding keys exposes whatever those keys
   protect. Kontor limits the blast radius (scoped keys, epochs, recovery
   policy) but cannot protect plaintext on an endpoint the attacker owns.
