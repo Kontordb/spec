@@ -40,9 +40,24 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   transparency log with witness co-signing. Domains may use public witnesses
   or run their own.
 
-### 2.1 Single-node mode
+### 2.0 Freshness (D-124)
+
+A quorum certificate proves a root was committed, not that it is the latest.
+A strictly serializable read therefore includes a client-chosen nonce, and
+2f + 1 replicas sign "the latest root as of this nonce". Snapshot reads
+(D-13) may skip this and are labeled as possibly stale.
+
+### 2.1 Single-node and crash-only modes
 
 A single untrusted node can fork or roll back history. Mitigations:
+
+- **Witnesses on by default (D-125).** Roots are co-signed by lightweight
+  witnesses using the C2SP witness protocol (D-54). A node cannot show
+  different roots to different clients without the witnesses noticing.
+  Witnesses also provide the freshness signature (D-124) in these modes.
+- **Checkpoints at enrollment and recovery (D-125).** Enrolling a device or
+  recovering a domain hands over the last root the domain saw, so new,
+  recovered, and browser-session clients start with memory.
 
 - Each client remembers the highest version it has seen and rejects
   regressions (monotonic reads per client).

@@ -130,6 +130,8 @@ recommended during design discussion and awaiting confirmation.
 | D-121 | Page reclamation writes signed tombstones; scrubbing and repair never restore tombstoned pages. | [03](03-storage-integrity-and-resilience.md) |
 | D-122 | Per-subject erasure covers rows, index entries, separators (opaque row IDs), and audit pseudonyms; blinded hashes tombstoned; archived blinded-hash residue documented (review finding 5). | [03](03-storage-integrity-and-resilience.md) |
 | D-123 | Ordering-layer authentication uses per-replica session keys and MACs with 2f+1 vouching; signatures bind blinded sets, read version, and manifest; transactions failing signature checks cannot cause aborts (review finding 6; refines D-55). | [04](04-transactions-consistency-and-sync.md) |
+| D-124 | Strict reads carry a client nonce and get a 2f+1 signed 'latest root' freshness proof; snapshot reads are labeled possibly stale (review finding 7). | [03](03-storage-integrity-and-resilience.md) |
+| D-125 | Single-node and crash-only modes have witnesses on by default, plus last-root checkpoints at enrollment and recovery. | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
