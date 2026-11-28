@@ -1,6 +1,6 @@
 # 08 — Defended Rust
 
-Status: **Draft**. Principles decided (D-66 to D-74).
+Status: **Draft**. Principles decided (D-66 to D-76).
 
 **Defended Rust** is the name for the Rust discipline every line of Kontor
 is written in (D-74): no ambient authority, `no_std` engine crates, justified
@@ -205,10 +205,16 @@ std_instead_of_core = "deny"
 std_instead_of_alloc = "deny"
 ```
 
-## 8. Open questions
+## 8. Additional enforcement
 
-- Q-8.1: Whether to write a custom lint (for example with `dylint`) to
-  reject `static` items with interior mutability and `thread_local!` in all
-  crates, since Clippy does not cover this fully.
-- Q-8.2: Whether test code is held to the same rules or allowed `unwrap` and
-  `expect` for brevity.
+- **Custom statics lint (D-75).** A custom lint (via `dylint`) rejects
+  `static` items with interior mutability and `thread_local!` in every
+  crate, host crates included, closing the gap Clippy leaves. It runs in CI.
+- **Test code (D-76).** `unwrap`, `expect`, and `panic!` are allowed in
+  `#[cfg(test)]` code and test-only crates, where a panic is a test failure.
+  Every other Defended Rust rule, including no ambient authority, still
+  applies in tests.
+
+## 9. Open questions
+
+None outstanding.
