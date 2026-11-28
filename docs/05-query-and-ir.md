@@ -82,7 +82,7 @@ delegate evaluates it). See §7 for syntax.
 
 ## 5. Open questions
 
-- Q-5.3: IR wire format and the length of its compatibility window.
+None outstanding.
 
 ## 6. Client libraries (D-20)
 
@@ -193,3 +193,31 @@ CREATE TABLE notes.doc (
 );
 ```
 
+## 8. IR encoding and compatibility (D-84 to D-87)
+
+- **Encoding (D-84).** Deterministic CBOR (RFC 8949 core deterministic
+  encoding), with the schema written in CDDL (RFC 8610). Every query has
+  exactly one canonical byte form, so IR can be hashed and signed. Decoders
+  reject non-canonical input.
+- **Compatibility (D-85).** From 1.0:
+  - *Backward, N-2:* a delegate or validator accepts IR from clients up to
+    two major versions older.
+  - *Forward, N+1 by negotiation:* a newer client negotiates down to the
+    peer's version; if the query needs a feature the peer lacks, it fails
+    with an explicit error rather than being misinterpreted.
+  - Versions leaving the window get a deprecation warning one major
+    version ahead of removal.
+- **Signed delegated queries (D-86).** IR sent to a delegate or validator is
+  signed by the client (hybrid signature, D-32). The delegate verifies it
+  before executing, and the IR hash is recorded in the audit log, so every
+  delegated query is attributable.
+- **Text form (D-87).** A human-readable text form converts losslessly to
+  and from the binary encoding. It is used for debugging, `EXPLAIN`, audit
+  review, and tests.
+
+```
+(select
+  (scan billing.orders (sealed region))
+  (filter (> amount 100))
+  (project id amount))
+```
