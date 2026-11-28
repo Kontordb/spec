@@ -67,8 +67,9 @@ hash      = suite_hash("kontor/v1/page-hash" || header || ciphertext || tag)
 - Walking the index from a verified root already fetches every page on the
   path, so verifying a read costs one hash per fetched page and no extra
   fetches.
-- **Roots.** Each committed version produces one root per touched keyspace.
-  Keyspace roots are combined into a **domain commit root**, which is the
+- **Roots.** Each accepted rebuild produces one root per partition tree
+  (D-115, D-117). Partition roots and the committed-log head are combined
+  into a **domain commit root**, which is the
   value signed by the quorum (D-14) or, in single-node mode, by the node and
   gossiped between clients (03 §2.1).
 
@@ -81,16 +82,18 @@ hash)` for every page it writes. Nodes store the manifest and scrub pages
 against it. It reveals nothing nodes do not already see (which pages were
 written, and when).
 
-## 4. Writing new versions (D-105)
+## 4. Writing new versions (D-105, revised by D-115)
 
-- A commit writes new versions of every changed page **and its path to the
-  root** (path copying). Old versions stay in place.
-- Writes are batched so **one commit produces one new root per touched
-  keyspace**.
+- Transactions commit **logical write records** to the committed log, not
+  tree pages ([04](04-transactions-consistency-and-sync.md) §2.1).
+- A **rebuild** folds a span of the log into new versions of the changed
+  pages **and their path to the root** (path copying). Old versions stay in
+  place. One rebuild produces one new root per partition tree.
 - Because history is kept forever (D-17), old versions are reclaimed only
   under retention policy (D-82) or after crypto-shredding (D-53).
-- Space amplification from path copying is accepted; a high fan-out
-  (16 KiB pages) keeps paths short.
+- Space amplification from path copying is accepted; high fan-out (16 KiB
+  pages) keeps paths short, and batching many log records per rebuild
+  amortizes it.
 
 ## 5. Verification order (Defended Rust typestate, D-72)
 

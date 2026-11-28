@@ -58,7 +58,8 @@ boundaries are:
 | Write | Storage nodes verify signatures and capability chains on every write. |
 | Policies not expressible as keys | Only enforceable by a delegate that evaluates them on the client's behalf. |
 
-**Key partitioning is explicit in schema (D-46).** Policies that align with a
+**Key partitioning is explicit in schema (D-46).** Each sealed partition is
+its own tree with its own keys and write capability (D-117). Policies that align with a
 partition are **sealed** (cryptographically enforced). Any other policy must
 be explicitly marked **advisory** (honest clients only) or **delegated** (a
 delegate evaluates it). See §6 for syntax.

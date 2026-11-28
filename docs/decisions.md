@@ -111,7 +111,7 @@ recommended during design discussion and awaiting confirmation.
 | D-102 | Default page size 16 KiB, configurable 4–64 KiB per keyspace. | [10](10-page-format.md) |
 | D-103 | Merkle-ized B-tree: every child reference carries the child's ciphertext hash; keyspace roots combine into a signed domain commit root. | [10](10-page-format.md) |
 | D-104 | Minimal plaintext page header (suite, domain, keyspace, page number, version, epoch, salt); page type and level encrypted. | [10](10-page-format.md) |
-| D-105 | Copy-on-write by path copying, batched so one commit yields one new root per touched keyspace. | [10](10-page-format.md) |
+| D-105 | Copy-on-write by path copying (now applied per rebuild rather than per commit; see D-115). | [10](10-page-format.md) |
 | D-106 | Each transaction carries a plaintext write manifest (keyspace, page, version, hash) so storage nodes can scrub and repair without keys. | [10](10-page-format.md) |
 | D-107 | Storage nodes use log-structured segment files indexed by (keyspace, page, version). (was Q-10.2) | [10](10-page-format.md) |
 | D-108 | Leaf entry encoding is settled during M0 from benchmarks and simulation data. | [10](10-page-format.md) |
@@ -121,6 +121,9 @@ recommended during design discussion and awaiting confirmation.
 | D-112 | Capabilities handed to extensions, delegates, or sessions are revocable wrappers. | [11](11-capabilities.md) |
 | D-113 | Capabilities do not implement `Clone`; sharing authority uses an explicit `share()` method. (was P-13) | [11](11-capabilities.md) |
 | D-114 | Thread-per-core executor: one single-threaded deterministic executor per core; work sharded; cross-core messages explicit. (was Q-11.1) | [11](11-capabilities.md) |
+| D-115 | Transactions commit encrypted logical write records to an authoritative committed log; tree pages are rebuilt from the log deterministically. Fixes root contention (review finding 1). | [04](04-transactions-consistency-and-sync.md) |
+| D-116 | Any member or delegate with write keys may rebuild; a new root is accepted only when a second independent rebuilder produces the same hash; readers can always fall back to log replay. | [04](04-transactions-consistency-and-sync.md) |
+| D-117 | One tree, key set, log, blinding key, and write capability per sealed partition; cross-partition queries merge client-side (review finding 2). | [01](01-architecture-trust-and-keys.md) |
 
 ## Proposed
 
@@ -130,3 +133,4 @@ None outstanding.
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
+- Q-4.6: Range-conflict identifiers across leaf splits and merges ([04](04-transactions-consistency-and-sync.md)).
