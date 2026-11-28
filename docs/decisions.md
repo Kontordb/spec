@@ -72,14 +72,15 @@ recommended during design discussion and awaiting confirmation.
 | D-63 | 1.0 is milestone M2: complete secure multi-model single node on all first-release platforms with all bindings. | [07](07-phasing-and-milestones.md) |
 | D-64 | Milestones before 1.0 ship as public, labeled developer previews with no compatibility guarantees. | [07](07-phasing-and-milestones.md) |
 | D-65 | Milestones: M0 foundations, M1 secure single node, M2 multi-model and reach (1.0), M3 cluster, M4 geo. | [07](07-phasing-and-milestones.md) |
-| D-66 | No ambient authority: every effect (I/O, clocks, randomness, spawning, logging) comes from an explicitly passed capability created only at the composition root; no global or thread-local mutable state. Only exceptions: allocator, stack, CPU time. | [08](08-rust-code-discipline.md) |
-| D-67 | Engine crates are `no_std` + `alloc`; only thin host crates link `std`, guarded by Clippy disallowed-methods/types. | [08](08-rust-code-discipline.md) |
-| D-68 | `unsafe` is forbidden by default; allowed only with a recorded justification in `UNSAFE.md`, `SAFETY` comments, and Miri coverage. | [08](08-rust-code-discipline.md) |
-| D-69 | Dependencies audited with a "no ambient authority" `cargo-vet` criterion; vetted exceptions allowed in host crates behind capability interfaces; build scripts and proc-macros vetted. | [08](08-rust-code-discipline.md) |
-| D-70 | No hidden panics in core crates; every failure is a typed error; `panic = "abort"` in release. | [08](08-rust-code-discipline.md) |
-| D-71 | No implicit conversions: newtypes for IDs, versions, epochs, units; no `From`/`Into`/`Deref` on security-sensitive types. | [08](08-rust-code-discipline.md) |
-| D-72 | Typestate encoding for protocols (transactions, key lifecycle, delegation, recovery, page verification). | [08](08-rust-code-discipline.md) |
-| D-73 | Telemetry is a passed capability with no global subscriber; secret types cannot be formatted, so cannot be logged. | [08](08-rust-code-discipline.md) |
+| D-66 | No ambient authority: every effect (I/O, clocks, randomness, spawning, logging) comes from an explicitly passed capability created only at the composition root; no global or thread-local mutable state. Only exceptions: allocator, stack, CPU time. | [08](08-defended-rust.md) |
+| D-67 | Engine crates are `no_std` + `alloc`; only thin host crates link `std`, guarded by Clippy disallowed-methods/types. | [08](08-defended-rust.md) |
+| D-68 | `unsafe` is forbidden by default; allowed only with a recorded justification in `UNSAFE.md`, `SAFETY` comments, and Miri coverage. | [08](08-defended-rust.md) |
+| D-69 | Dependencies audited with a "no ambient authority" `cargo-vet` criterion; vetted exceptions allowed in host crates behind capability interfaces; build scripts and proc-macros vetted. | [08](08-defended-rust.md) |
+| D-70 | No hidden panics in core crates; every failure is a typed error; `panic = "abort"` in release. | [08](08-defended-rust.md) |
+| D-71 | No implicit conversions: newtypes for IDs, versions, epochs, units; no `From`/`Into`/`Deref` on security-sensitive types. | [08](08-defended-rust.md) |
+| D-72 | Typestate encoding for protocols (transactions, key lifecycle, delegation, recovery, page verification). | [08](08-defended-rust.md) |
+| D-73 | Telemetry is a passed capability with no global subscriber; secret types cannot be formatted, so cannot be logged. | [08](08-defended-rust.md) |
+| D-74 | The Rust discipline in doc 08 (D-66 to D-73) is named **Defended Rust** and referred to by that name in all Kontor documents and discussions. | [08](08-defended-rust.md) |
 
 ## Proposed
 
@@ -90,7 +91,7 @@ None outstanding.
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-5.3: IR wire format and compatibility window ([05](05-query-and-ir.md)).
 - Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
-- Q-8.1: Custom lint for interior-mutable statics and `thread_local!` ([08](08-rust-code-discipline.md)).
-- Q-8.2: Whether test code follows the same panic rules ([08](08-rust-code-discipline.md)).
+- Q-8.1: Custom lint for interior-mutable statics and `thread_local!` ([08](08-defended-rust.md)).
+- Q-8.2: Whether test code follows the same panic rules ([08](08-defended-rust.md)).
 - Q-5.2: Concrete schema syntax for key partitioning, keyspace mode,
   retention, and ORAM (illustrative syntax in [05](05-query-and-ir.md) §3).

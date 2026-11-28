@@ -14,8 +14,9 @@ code tends to be slow.
 - Memory safety removes the largest class of security bugs (A4).
 - Runs on every target platform. **First-release platforms (D-62):** Linux
   (x86-64, ARM64), macOS, Windows, iOS, Android, and WASM in the browser.
-- **No ambient authority** and strongly intentional code: see
-  [08](08-rust-code-discipline.md). Engine crates are `no_std`; `unsafe` is
+- All code is written in **Defended Rust**: no ambient authority and
+  strongly intentional code; see
+  [08](08-defended-rust.md). Engine crates are `no_std`; `unsafe` is
   forbidden unless explicitly justified (D-66 to D-73).
 
 ## 3. Deterministic simulation testing (DST)

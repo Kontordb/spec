@@ -1,6 +1,12 @@
-# 08 — Rust Code Discipline: No Ambient Authority
+# 08 — Defended Rust
 
-Status: **Draft**. Principles decided (D-66 to D-73).
+Status: **Draft**. Principles decided (D-66 to D-74).
+
+**Defended Rust** is the name for the Rust discipline every line of Kontor
+is written in (D-74): no ambient authority, `no_std` engine crates, justified
+`unsafe` only, vetted dependencies, and strongly intentional code. "Defended
+Rust" in any Kontor document, review, or discussion means everything in this
+document.
 
 ## 1. Principle (D-66)
 
