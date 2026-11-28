@@ -76,7 +76,7 @@ key hierarchy, recovery, and shredding designs.
 | Stability | On-disk format, wire protocol, and IR frozen with compatibility guarantees |
 
 **Exit:** full external security audit (cryptography, protocols, and
-implementation); differential SQL testing against reference engines;
+implementation), including the pinned PQ library (D-101); differential SQL testing against reference engines;
 browser durability characterized (D-88 to D-91).
 
 ### M3 — Cluster
@@ -108,5 +108,4 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-9.1 PQ implementations | M0 |
 | Q-4.5 Cross-home-region commits | M4 |

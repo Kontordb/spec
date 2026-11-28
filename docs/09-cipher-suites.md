@@ -120,7 +120,43 @@ purposes, and the registry lives alongside the suite registry.
 - Primitives come from audited `no_std` crates only (06 §5). Any `unsafe` in
   a primitive crate needs an `UNSAFE.md` entry (D-68).
 
-## 8. Open questions
+## 8. Implementations (D-99 to D-101)
 
-- Q-9.1: Which audited Rust implementations to adopt for ML-KEM and ML-DSA,
-  given that they must be `no_std` and constant-time.
+Survey date: 2026-11-28. Re-check before pinning.
+
+- **Engine PQ library (D-99): `libcrux-ml-kem` / `libcrux-ml-dsa`, portable
+  backend**, `default-features = false`, pinned versions.
+  - Every operation takes its randomness as an explicit byte-array argument
+    (`generate_key_pair([u8; N])`, `encapsulate(pk, [u8; 32])`,
+    `sign(sk, msg, ctx, [u8; 32])`). That is an exact fit for no ambient
+    authority (D-66): randomness comes only from the `Entropy` capability.
+  - `no_std`; builds for wasm32 and bare-metal targets.
+  - The portable backend avoids the SIMD intrinsics modules, so no `unsafe`
+    from this dependency needs an `UNSAFE.md` entry.
+  - Partly formally verified (hax/F*). The scope and some findings in the
+    verification are disputed publicly (IACR ePrint 2026/192 and Cryspen's
+    response), and there have been several RustSec advisories, all fixed.
+    Advisories are tracked with `cargo-audit` in CI.
+  - Rejected: `pqcrypto-*` (unmaintained, non-conformant input checks),
+    `pqc_kyber` (KyberSlash, unmaintained), `oqs` (C library via FFI, `std`).
+  - RustCrypto `ml-kem` / `ml-dsa` are the alternative (zero `unsafe`,
+    `no_std`), but are unaudited and gate explicit KEM randomness behind
+    `hazmat`.
+- **FIPS suite provider (D-100).** No pure-Rust or `no_std` implementation
+  holds a CMVP certificate. The FIPS suite (`0x0003`) is therefore provided by
+  a **host-side provider** (`aws-lc-rs` with its `fips` feature) behind the
+  same `CipherSuite` trait, recorded as a Defended Rust exception: it needs
+  `std`, uses C/assembly via FFI, and draws randomness from its own validated
+  DRBG. Engine crates are unaffected.
+  - At survey time, CMVP certificate #5314 (AWS-LC 3.1) covers ML-KEM but
+    not ML-DSA, and the AWS-LC-FIPS 4.x line used by current `aws-lc-rs` is
+    still in process. Validation status must be re-checked before release.
+  - On platforms where AWS-LC is unavailable (likely wasm32), suite
+    `0x0003` uses the same approved algorithms through the engine library:
+    FIPS-aligned, not validated. Tooling must state which applies.
+- **Independent audit (D-101).** The pinned PQ library version is audited
+  independently as part of the 1.0 security audit, before M2 exits.
+
+## 9. Open questions
+
+None outstanding.
