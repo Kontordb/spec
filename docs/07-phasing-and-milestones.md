@@ -108,5 +108,4 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-6.5 Browsers without WebAuthn PRF | M2 |
 | Q-4.5 Cross-home-region commits | M4 |

@@ -98,6 +98,7 @@ recommended during design discussion and awaiting confirmation.
 | D-89 | Browser commits are tentative until acknowledged by a storage node. | [06](06-engineering-and-correctness.md) |
 | D-90 | Browser engine requests persistent storage and reports refusal to the application. | [06](06-engineering-and-correctness.md) |
 | D-91 | Browser device keys at rest are wrapped under a passkey-derived secret (WebAuthn PRF). | [06](06-engineering-and-correctness.md) |
+| D-92 | Browsers without WebAuthn PRF hold keys in memory for the session only; re-enroll or recover each visit. (was Q-6.5) | [06](06-engineering-and-correctness.md) |
 
 ## Proposed
 
@@ -106,4 +107,3 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
-- Q-6.5: Browsers without WebAuthn PRF support ([06](06-engineering-and-correctness.md)).

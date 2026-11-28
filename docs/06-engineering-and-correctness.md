@@ -82,9 +82,10 @@ Dependencies must not spawn their own threads or perform their own I/O.
   a passkey via the WebAuthn PRF extension. Stolen browser storage is useless
   without the user's authenticator.
 
+- **Without WebAuthn PRF (D-92).** Keys are held in memory for the session
+  only. Each visit re-enrolls the device or uses recovery. Nothing weaker
+  than a passkey ever protects keys at rest in a browser.
+
 ## 8. Open questions
 
-- Q-6.5: Behavior on browsers or authenticators without WebAuthn PRF
-  support. With passkey-only wrapping (D-91), keys could be held in memory
-  for the session only, requiring device re-enrollment or recovery on each
-  visit.
+None outstanding.
