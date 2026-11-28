@@ -115,12 +115,19 @@ recommended during design discussion and awaiting confirmation.
 | D-106 | Each transaction carries a plaintext write manifest (keyspace, page, version, hash) so storage nodes can scrub and repair without keys. | [10](10-page-format.md) |
 | D-107 | Storage nodes use log-structured segment files indexed by (keyspace, page, version). (was Q-10.2) | [10](10-page-format.md) |
 | D-108 | Leaf entry encoding is settled during M0 from benchmarks and simulation data. | [10](10-page-format.md) |
+| D-109 | I/O capabilities use `async fn` in traits on the deterministic executor. | [11](11-capabilities.md) |
+| D-110 | Components receive narrow, individual capabilities; no context bag. | [11](11-capabilities.md) |
+| D-111 | Capabilities are generic parameters (static dispatch). | [11](11-capabilities.md) |
+| D-112 | Capabilities handed to extensions, delegates, or sessions are revocable wrappers. | [11](11-capabilities.md) |
 
 ## Proposed
 
-None outstanding.
+| ID | Proposal | Where |
+|----|----------|-------|
+| P-13 | Capabilities do not implement `Clone`; sharing authority uses an explicit `share()` method. | [11](11-capabilities.md) |
 
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
+- Q-11.1: Executor threading model: per-core single-threaded or work-stealing ([11](11-capabilities.md)).
