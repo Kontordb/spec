@@ -42,15 +42,24 @@ Notes:
   on read. An authorized but malicious writer can violate them within its
   own write scope. See Q-4.3.
 
-## 3. Consensus (P-8)
+## 3. Consensus and ordering
 
-- Byzantine fault tolerant replication across 3f + 1 replicas, with quorums
-  of 2f + 1.
-- Candidate protocol families: HotStuff-2 (simple, linear communication) and
-  DAG-based protocols such as Narwhal/Bullshark or Mysticeti (high
-  throughput). Selection is open (Q-4.1).
-- BFT costs more replicas and about one extra round trip compared with crash
-  fault tolerance. This is the accepted price of D-4.
+- **Byzantine fault tolerance** across 3f + 1 replicas, with quorums of
+  2f + 1. BFT costs more replicas and about one extra round trip compared
+  with crash fault tolerance; this is the accepted price of D-4.
+- **Pluggable (D-28).** Consensus sits behind a defined interface.
+  HotStuff-2 is the first implementation: simple, well analyzed, low latency
+  at 4–7 replicas. A DAG-based protocol (for example Mysticeti) can be added
+  later without changing the rest of the system.
+- **Separate ordering layer (D-29).** One BFT group orders all transactions,
+  handling only blinded read/write sets, hashes, and signatures. Storage
+  shards hold encrypted pages and replicate them. A single global order makes
+  cross-shard transactions strictly serializable without two-phase commit.
+  The ordering layer is the throughput ceiling, kept high by handling only
+  small metadata and by batching.
+- **Fault budget (D-30).** *f* is configurable with no default; operators
+  choose it at deploy time, separately for the ordering layer and for storage
+  shards.
 
 ## 4. Offline writes: per-keyspace consistency (D-12)
 
@@ -77,8 +86,8 @@ keyspace declares one of two modes:
 
 ## 6. Open questions
 
-- Q-4.1: Consensus protocol selection, and whether the ordering layer and
-  storage layer are separated (as in FoundationDB) or combined.
+- Q-4.1: Ordering-layer throughput budget, given hybrid post-quantum
+  signatures (~3.3 KB each) on every transaction.
 - Q-4.2: How long tentative offline writes may wait before the application
   must resolve them.
 - Q-4.3: Whether to offer "validator" delegates that re-check plaintext

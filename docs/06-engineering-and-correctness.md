@@ -1,6 +1,6 @@
 # 06 — Engineering and Correctness
 
-Status: **Draft — proposal (P-11), not yet confirmed.**
+Status: **Draft**. Approach decided (D-36, D-37, D-38).
 
 ## 1. Goal
 
@@ -34,12 +34,18 @@ The backbone of correctness, in the style of FoundationDB and TigerBeetle.
 ## 4. Protocol specifications checked against real code
 
 - Consensus, replication, epoch rotation, delegation, recovery, and sync are
-  specified in TLA+ or P and model-checked.
+  specified in **TLA+ (D-37)** and model-checked.
 - **Trace validation**: execution traces from the real Rust code under DST
   are checked against the specification. This closes most of the
   "code doesn't match the proof" gap without proving the code itself.
 - Honest limit: this covers paths the simulator explores. It is strong
   evidence, not proof.
+
+## 4.1 Async runtime (D-38)
+
+A custom, minimal async executor, deterministic by construction, is used in
+both production and simulation, so the tested runtime is the shipped runtime.
+Dependencies must not spawn their own threads or perform their own I/O.
 
 ## 5. Other assurance
 
@@ -59,7 +65,4 @@ The backbone of correctness, in the style of FoundationDB and TigerBeetle.
 
 ## 7. Open questions
 
-- Q-6.1: TLA+ versus P for protocol specs.
 - Q-6.2: Minimum supported platforms for the first release.
-- Q-6.3: Async runtime choice, given the DST constraint (likely a custom
-  executor rather than a general-purpose one).
