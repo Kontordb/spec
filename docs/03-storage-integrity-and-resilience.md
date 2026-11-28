@@ -115,6 +115,28 @@ A single untrusted node can fork or roll back history. Mitigations:
     cannot be clawed back (D-119; see [00](00-vision-and-threat-model.md)
     §3.2).
 
+## 5.1 Rewriting history verifiably (D-120, D-121)
+
+Compaction re-encryption (01 §5), resealing (D-81), and suite migration
+(D-98) rewrite old pages, which would otherwise break historical hashes,
+signed roots, manifests, and anchors.
+
+- **Two signatures per write (D-120).** Every transaction's author signs
+  both the ciphertext-level record (verifiable by storage nodes) and an
+  **inner plaintext commitment** (a hash of the logical write records), which
+  is stored inside the encryption. The inner signature survives
+  re-encryption, so authorship of historical data remains provable to key
+  holders after any rewrite.
+- **Re-certification.** A rewrite produces a signed **re-certification
+  record** mapping each old root to its new root, cross-checked by a second
+  independent rebuilder like any rebuild (D-116). Chaining through these
+  records keeps old quorum-signed roots and external anchors valid.
+- **Signed tombstones (D-121).** Reclaiming a page (retention, shredding, or
+  replacement by a rewrite) writes an authenticated tombstone stating who
+  reclaimed it and why. Scrubbing and repair (§4) honour tombstones and
+  never restore those pages. "Immutable" (§1) means pages are never modified
+  in place; they can be superseded and reclaimed only through this process.
+
 ## 6. Access-pattern leakage
 
 Storage nodes see which pages are fetched and when.
