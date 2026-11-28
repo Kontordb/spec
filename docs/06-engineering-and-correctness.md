@@ -1,0 +1,65 @@
+# 06 — Engineering and Correctness
+
+Status: **Draft — proposal (P-11), not yet confirmed.**
+
+## 1. Goal
+
+The most reliable system that is still practical to build and fast to run.
+Full formal verification of the implementation is **not** the primary
+strategy (D-11): proofs about a model can drift from the code, and verified
+code tends to be slow.
+
+## 2. Language: Rust
+
+- Memory safety removes the largest class of security bugs (A4).
+- Runs on every target platform, including `wasm32` for browser-embedded
+  engines.
+- `unsafe` is confined to audited modules, with a per-module budget and Miri
+  coverage.
+
+## 3. Deterministic simulation testing (DST)
+
+The backbone of correctness, in the style of FoundationDB and TigerBeetle.
+
+- **All nondeterminism goes through interfaces**: disk I/O, network, clocks,
+  randomness, and task scheduling. This is an architectural constraint from
+  day one; retrofitting it is impractical.
+- The whole cluster, including clients, runs in one process under a seeded
+  simulator. Any failure replays exactly from its seed.
+- **Injected faults**: crashes, torn and misdirected writes, bitrot, lying
+  `fsync`, partitions, reordering, clock skew, and **Byzantine nodes** that
+  equivocate, forge, withhold, or replay.
+- Continuous large-scale runs, measured in simulated machine-years per week.
+
+## 4. Protocol specifications checked against real code
+
+- Consensus, replication, epoch rotation, delegation, recovery, and sync are
+  specified in TLA+ or P and model-checked.
+- **Trace validation**: execution traces from the real Rust code under DST
+  are checked against the specification. This closes most of the
+  "code doesn't match the proof" gap without proving the code itself.
+- Honest limit: this covers paths the simulator explores. It is strong
+  evidence, not proof.
+
+## 5. Other assurance
+
+- Fuzzing (coverage-guided) for every parser and decoder: SQL, IR, wire
+  protocol, page format, MLS messages.
+- `loom` (or equivalent) for concurrency primitives.
+- Differential testing of query results against reference engines (for
+  example PostgreSQL and SQLite) on the supported SQL subset.
+- Cryptography from audited libraries only (no custom primitives). Protocol
+  compositions are reviewed externally.
+
+## 6. Supply chain
+
+- Minimal dependency set, vetted (`cargo-vet`, `cargo-deny`).
+- Reproducible builds, an SBOM, and signed releases.
+- Dependency updates go through review and simulation like any other change.
+
+## 7. Open questions
+
+- Q-6.1: TLA+ versus P for protocol specs.
+- Q-6.2: Minimum supported platforms for the first release.
+- Q-6.3: Async runtime choice, given the DST constraint (likely a custom
+  executor rather than a general-purpose one).

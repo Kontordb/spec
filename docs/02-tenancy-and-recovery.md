@@ -1,0 +1,88 @@
+# 02 — Tenancy and Key Recovery
+
+Status: **Draft**.
+
+## 1. Tenants are domains (D-9, P-5)
+
+Kontor must serve organizations, individual users, SaaS customers, and device
+or edge fleets (D-9). Rather than four features, Kontor has one primitive:
+
+> A **domain** is a key hierarchy plus members, an access policy, a recovery
+> policy, a retention policy, and resource quotas.
+
+Domains nest:
+
+```
+SaaS vendor            Organization          Device fleet         Person
+ └─ Customer            └─ Team               └─ Site              (single domain)
+     └─ User                └─ User               └─ Device
+```
+
+- **Cryptographic isolation.** Domains do not share keys. An access-control
+  bug cannot leak data across domains, because the other domain's keys are
+  simply not present.
+- **Nesting is explicit key wrapping.** A parent can read a child only if the
+  child's policy wraps its keys to the parent. A SaaS vendor does not
+  automatically read its customers' data.
+- **Sharing is an explicit grant.** Cross-domain sharing wraps specific
+  keyspace or epoch keys to the other domain, signed by an authorized member.
+- **Two kinds of administrator.**
+  - *Operator* (runs storage nodes): capacity, quotas, scheduling, placement.
+    Cannot read or forge data.
+  - *Domain admin* (a member with admin grants): membership, keys, policies.
+
+## 2. Membership and group keys
+
+- Membership changes are MLS commits (P-6). Removing a member rotates the
+  epoch; re-encryption of existing pages is lazy and policy-driven
+  ([01](01-architecture-trust-and-keys.md) §5).
+- Every membership and policy change is signed and recorded in the domain's
+  audit log.
+
+## 3. Resource isolation
+
+- Quotas per domain on storage, request rate, and commit bandwidth, inherited
+  down the nesting tree.
+- Fair scheduling on storage nodes keyed by domain ID, so one noisy tenant
+  cannot starve others.
+- Storage nodes see per-domain sizes and activity. That is accepted leakage
+  (see [00](00-vision-and-threat-model.md) §3.2); padding and batching
+  reduce it.
+
+## 4. Recovery: a configurable policy per domain (D-10)
+
+Because keys stay with clients, a lost key means lost data unless recovery is
+designed in. Each domain has a **signed recovery policy**: a boolean formula
+over recovery methods. Example:
+
+```
+recover(root) :=  any 2 of { laptop, phone, yubikey }
+               OR 3 of 5 { trustee_a .. trustee_e }
+               OR escrow(acme-legal)
+```
+
+Supported methods:
+
+| Method | Mechanism |
+|--------|-----------|
+| Multi-device enrollment | Each enrolled device or hardware token holds a wrapped copy or share |
+| Threshold recovery | Root key split by linear secret sharing into k-of-n shares held by trustees |
+| Escrow | Share wrapped to an escrow party chosen by the domain |
+| None | No recovery. Must be chosen explicitly, with a warning |
+
+- **Enforced by cryptography, not servers.** The policy compiles to a secret
+  sharing scheme over its access structure. Storage nodes hold only
+  encrypted shares, if anything.
+- **Changing the policy requires satisfying the current policy.** This
+  prevents an attacker who compromised one device from weakening recovery.
+- **Proposed default (P-7):** multi-device enrollment plus 2-of-3 threshold.
+  This is the default most consistent with the zero-data-loss goal.
+
+## 5. Open questions
+
+- Q-2.1: Can a parent domain enforce a minimum recovery policy on children
+  (for example, an organization requiring escrow for compliance)?
+- Q-2.2: How are quotas and billing expressed for SaaS operators without
+  revealing more metadata than necessary?
+- Q-2.3: UX for trustee-based recovery (rotation of trustees, liveness checks
+  so shares are not silently lost).

@@ -6,3 +6,20 @@ A Kontor was a Hanseatic League trading post: the house where merchants
 kept their goods and their ledgers, a sibling name to Hafen and Hythe.
 
 Status: vision and specification, in discussion. No code yet.
+
+## Specification
+
+| Doc | Topic |
+|-----|-------|
+| [00](docs/00-vision-and-threat-model.md) | Vision and threat model |
+| [01](docs/01-architecture-trust-and-keys.md) | Architecture, trust, and keys |
+| [02](docs/02-tenancy-and-recovery.md) | Tenancy and key recovery |
+| [03](docs/03-storage-integrity-and-resilience.md) | Storage, integrity, and resilience |
+| [04](docs/04-transactions-consistency-and-sync.md) | Transactions, consistency, and sync |
+| [05](docs/05-query-and-ir.md) | Data models, query language, and IR |
+| [06](docs/06-engineering-and-correctness.md) | Engineering and correctness |
+| [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
+
+In one sentence: clients hold the keys and run the queries; storage nodes
+store, order, replicate, and verify encrypted data they cannot read, and stay
+correct even when some of them are malicious.
