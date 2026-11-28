@@ -90,6 +90,10 @@ recommended during design discussion and awaiting confirmation.
 | D-81 | Resealing a table with data is a background re-keying migration; old keys shredded on completion; audited. | [05](05-query-and-ir.md) |
 | D-82 | Retention: keyspace default (FOREVER), table may shorten only if marked `NONCRITICAL`. | [05](05-query-and-ir.md) |
 | D-83 | Mergeable keyspaces require explicit CRDT column types; plain types are rejected. | [05](05-query-and-ir.md) |
+| D-84 | IR encoding: deterministic CBOR (RFC 8949) with a CDDL schema; non-canonical input rejected. (was Q-5.3) | [05](05-query-and-ir.md) |
+| D-85 | IR compatibility from 1.0: accept N-2 backward; N+1 forward by negotiation with explicit failure on missing features. | [05](05-query-and-ir.md) |
+| D-86 | IR sent to delegates or validators is client-signed; its hash is recorded in the audit log. | [05](05-query-and-ir.md) |
+| D-87 | IR has a lossless, human-readable text form. | [05](05-query-and-ir.md) |
 
 ## Proposed
 
@@ -98,5 +102,4 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
-- Q-5.3: IR wire format and compatibility window ([05](05-query-and-ir.md)).
 - Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
