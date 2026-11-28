@@ -12,8 +12,8 @@ code tends to be slow.
 ## 2. Language: Rust
 
 - Memory safety removes the largest class of security bugs (A4).
-- Runs on every target platform, including `wasm32` for browser-embedded
-  engines.
+- Runs on every target platform. **First-release platforms (D-62):** Linux
+  (x86-64, ARM64), macOS, Windows, iOS, Android, and WASM in the browser.
 - `unsafe` is confined to audited modules, with a per-module budget and Miri
   coverage.
 
@@ -65,4 +65,5 @@ Dependencies must not spawn their own threads or perform their own I/O.
 
 ## 7. Open questions
 
-- Q-6.2: Minimum supported platforms for the first release.
+- Q-6.4: Persistent storage backend for the browser engine (for example OPFS)
+  and its durability guarantees.

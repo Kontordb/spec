@@ -9,7 +9,7 @@ recommended during design discussion and awaiting confirmation.
 |----|----------|-------|
 | D-1 | Threat model covers: compromised host/operator, network attacker, malicious or over-privileged users, supply chain / code bugs, bitrot and storage failure. | [00](00-vision-and-threat-model.md) |
 | D-2 | First release natively supports relational, document, graph, and key-value / time-series / vector. | [05](05-query-and-ir.md) |
-| D-3 | Deployment order: single node, then distributed cluster, then geo-distributed. Embedded with sync is also supported; its place in the order is open (Q-D.1). | [00](00-vision-and-threat-model.md) |
+| D-3 | Deployment order: single node, then distributed cluster, then geo-distributed. Embedded engines exist from v1 and sync to a single node; peer sync ships with the cluster release (D-40). | [00](00-vision-and-threat-model.md) |
 | D-4 | Resilience means zero data loss, Byzantine fault tolerance, and self-healing. Consistency is favored over availability under partition for serializable data. | [03](03-storage-integrity-and-resilience.md), [04](04-transactions-consistency-and-sync.md) |
 | D-5 | Platform agnostic: runs anywhere, with no required special hardware. Enclaves are optional hardening only. | [01](01-architecture-trust-and-keys.md) |
 | D-6 | Keys stay with clients by default. Client engines execute queries; storage nodes store, order, and verify encrypted data. | [01](01-architecture-trust-and-keys.md) |
@@ -61,7 +61,23 @@ recommended during design discussion and awaiting confirmation.
 | D-52 | Erasure-coding parameters derived from *f* (survive f Byzantine + f crashed/corrupt), operator-overridable. (was Q-3.2) | [03](03-storage-integrity-and-resilience.md) |
 | D-53 | Crypto-shredding uses a key-deletion tree; deletion rotates the path to the root and destroys the old root. (was Q-3.3) | [03](03-storage-integrity-and-resilience.md) |
 | D-54 | External anchoring uses C2SP tiled transparency logs with witness co-signing. (was Q-3.4) | [03](03-storage-integrity-and-resilience.md) |
+| D-55 | Ordering layer orders digests and blinded sets only; storage shards verify full signatures and invalid transactions become deterministic no-ops. Ordering still does a cheap per-transaction session-MAC and cached write-capability check. (was Q-4.1) | [04](04-transactions-consistency-and-sync.md) |
+| D-56 | Tentative offline writes in serializable keyspaces: configurable window, default 7 days; afterwards surfaced to the application for explicit resolution. (was Q-4.2) | [04](04-transactions-consistency-and-sync.md) |
+| D-57 | Validator delegates are opt-in per keyspace: a delegate quorum co-signs commits after checking plaintext constraints. (was Q-4.3) | [04](04-transactions-consistency-and-sync.md) |
+| D-58 | Geo-distribution by domain homing: each domain has a home region with a local ordering layer; residency constraints per domain. (was Q-4.4) | [04](04-transactions-consistency-and-sync.md) |
+| D-59 | First SQL subset: core relational, JSON (SQL:2023), graph (SQL/PGQ), and Kontor time-series and vector extensions. (was Q-5.1) | [05](05-query-and-ir.md) |
+| D-60 | The IR is a public, versioned interface with compatibility guarantees. (was Q-5.3) | [05](05-query-and-ir.md) |
+| D-61 | All client bindings ship together. (was Q-5.4) | [05](05-query-and-ir.md) |
+| D-62 | First-release platforms: Linux (x86-64, ARM64), macOS, Windows, iOS, Android, WASM (browser). (was Q-6.2) | [06](06-engineering-and-correctness.md) |
 
 ## Proposed
 
 None outstanding.
+
+## Open questions
+
+- Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
+- Q-5.3: IR wire format and compatibility window ([05](05-query-and-ir.md)).
+- Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
+- Q-5.2: Concrete schema syntax for key partitioning, keyspace mode,
+  retention, and ORAM (illustrative syntax in [05](05-query-and-ir.md) §3).
