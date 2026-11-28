@@ -108,5 +108,5 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-10.1 Leaf encoding, Q-10.2 node disk layout | M0 |
+| Q-10.1 Leaf encoding (benchmarked) | M0 |
 | Q-4.5 Cross-home-region commits | M4 |

@@ -112,6 +112,9 @@ recommended during design discussion and awaiting confirmation.
 | D-103 | Merkle-ized B-tree: every child reference carries the child's ciphertext hash; keyspace roots combine into a signed domain commit root. | [10](10-page-format.md) |
 | D-104 | Minimal plaintext page header (suite, domain, keyspace, page number, version, epoch, salt); page type and level encrypted. | [10](10-page-format.md) |
 | D-105 | Copy-on-write by path copying, batched so one commit yields one new root per touched keyspace. | [10](10-page-format.md) |
+| D-106 | Each transaction carries a plaintext write manifest (keyspace, page, version, hash) so storage nodes can scrub and repair without keys. | [10](10-page-format.md) |
+| D-107 | Storage nodes use log-structured segment files indexed by (keyspace, page, version). (was Q-10.2) | [10](10-page-format.md) |
+| D-108 | Leaf entry encoding is settled during M0 from benchmarks and simulation data. | [10](10-page-format.md) |
 
 ## Proposed
 
@@ -120,5 +123,4 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
-- Q-10.1: Leaf entry encoding ([10](10-page-format.md)).
-- Q-10.2: Storage-node on-disk layout ([10](10-page-format.md)).
+- Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
