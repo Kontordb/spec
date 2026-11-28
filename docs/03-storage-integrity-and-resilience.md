@@ -30,8 +30,9 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
 - **Tamper-evident audit log (D-15).** An append-only, hash-chained log of
   **everything**: commits, reads, grants, membership and policy changes.
   Entries are encrypted to the domain, so storage nodes cannot read them.
-  - Reads are logged as **page fetches from storage nodes**: which principal
-    fetched which page, when, under which grant. A client re-reading data it
+  - Reads are logged as **page fetches from storage nodes**. Nodes append
+    signed **fetch receipts** (D-127) keyed by a per-session pseudonym, so a
+    client cannot skip them. Only the domain can map pseudonyms to principals. A client re-reading data it
     already holds (cache, offline replica, peer sync) leaves no trace; that is
     an inherent limit of client-side execution.
   - In ORAM keyspaces, read entries record the keyspace, not the page.
