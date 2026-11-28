@@ -119,15 +119,14 @@ recommended during design discussion and awaiting confirmation.
 | D-110 | Components receive narrow, individual capabilities; no context bag. | [11](11-capabilities.md) |
 | D-111 | Capabilities are generic parameters (static dispatch). | [11](11-capabilities.md) |
 | D-112 | Capabilities handed to extensions, delegates, or sessions are revocable wrappers. | [11](11-capabilities.md) |
+| D-113 | Capabilities do not implement `Clone`; sharing authority uses an explicit `share()` method. (was P-13) | [11](11-capabilities.md) |
+| D-114 | Thread-per-core executor: one single-threaded deterministic executor per core; work sharded; cross-core messages explicit. (was Q-11.1) | [11](11-capabilities.md) |
 
 ## Proposed
 
-| ID | Proposal | Where |
-|----|----------|-------|
-| P-13 | Capabilities do not implement `Clone`; sharing authority uses an explicit `share()` method. | [11](11-capabilities.md) |
+None outstanding.
 
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
-- Q-11.1: Executor threading model: per-core single-threaded or work-stealing ([11](11-capabilities.md)).
