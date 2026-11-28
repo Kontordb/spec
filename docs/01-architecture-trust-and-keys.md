@@ -46,7 +46,7 @@ enclave is available. Nothing in the security argument depends on them.
   decrypt-later, which matters because history is kept forever (D-17).
   With no classical component, a future flaw in ML-KEM has no fallback;
   cipher-suite agility is the mitigation.
-- **Cipher suites (D-33):** every serialized structure carries a suite
+- **Cipher suites (D-33; concrete suites in [09](09-cipher-suites.md)):** every serialized structure carries a suite
   identifier. Kontor defines a small set of named, versioned suites
   (no mixing individual algorithms). Deprecated suites remain readable but
   not writable; compaction re-encrypts and re-signs under the current suite.
