@@ -72,7 +72,7 @@ hash      = suite_hash("kontor/v1/page" || header || ciphertext || tag)
   value signed by the quorum (D-14) or, in single-node mode, by the node and
   gossiped between clients (03 §2.1).
 
-### 3.1 Write manifest (node-visible integrity)
+### 3.1 Write manifest (node-visible integrity, D-106)
 
 Child hashes live inside encrypted parent pages, so storage nodes cannot read
 them. For self-healing without keys (03 §4), each signed transaction also
@@ -104,9 +104,16 @@ RawPage            -- bytes from a storage node
 Only `Page<Verified>` can be decrypted, and only `Page<Decrypted>` exposes
 entries, so unverified data cannot reach query execution.
 
-## 6. Open questions
+## 6. Storage-node disk layout (D-107)
+
+Storage nodes store pages **log-structured**: immutable pages are appended to
+segment files, with an index from `(keyspace_id, page_no, version)` to
+segment offset. This gives sequential writes, matches immutable versions,
+and makes scrubbing a sequential scan against the write manifest. Segments
+are checksummed and erasure-coded across nodes (D-52).
+
+## 7. Open questions
 
 - Q-10.1: Leaf entry encoding (key prefix compression, value inlining
-  threshold) for the relational, document, and graph layers.
-- Q-10.2: How storage nodes lay out `(page_no, version)` on disk
-  (log-structured store versus fixed slots).
+  threshold). Decided during M0 from simulation and benchmark data
+  (D-108); the `format_version` header field allows later changes.
