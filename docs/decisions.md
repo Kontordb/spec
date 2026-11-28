@@ -128,6 +128,7 @@ recommended during design discussion and awaiting confirmation.
 | D-119 | Devices compromised before a deletion may retain the old root; documented as an "already read" limit. | [00](00-vision-and-threat-model.md) |
 | D-120 | Authors also sign an inner plaintext commitment stored inside the encryption; rewrites of history produce cross-checked re-certification records linking old roots to new (review finding 4). | [03](03-storage-integrity-and-resilience.md) |
 | D-121 | Page reclamation writes signed tombstones; scrubbing and repair never restore tombstoned pages. | [03](03-storage-integrity-and-resilience.md) |
+| D-122 | Per-subject erasure covers rows, index entries, separators (opaque row IDs), and audit pseudonyms; blinded hashes tombstoned; archived blinded-hash residue documented (review finding 5). | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
