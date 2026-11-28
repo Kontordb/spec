@@ -48,6 +48,7 @@ The backbone of correctness, in the style of FoundationDB and TigerBeetle.
 A custom, minimal async executor, deterministic by construction, is used in
 both production and simulation, so the tested runtime is the shipped runtime.
 Dependencies must not spawn their own threads or perform their own I/O.
+The executor is thread-per-core (D-114).
 
 ## 5. Other assurance
 

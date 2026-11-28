@@ -18,7 +18,7 @@ signatures will change during M0.
 - **Revocable where handed outward (D-112).** Capabilities given to
   extensions, delegates, or client sessions are wrapped so the giver can
   revoke them. Core internal capabilities are plain.
-- **Duplication is explicit (P-13, proposed).** Capabilities do not implement
+- **Duplication is explicit (D-113).** Capabilities do not implement
   `Clone`. Where sharing authority is allowed, a named `share()` method does
   it, so every duplication is a visible, reviewable act.
 
@@ -147,7 +147,14 @@ anything else that receives authority it might later lose.
 | `kontor-host-mobile` | iOS/Android storage and networking |
 | `kontor-sim` | Deterministic, fault-injecting versions of every trait (D-36) |
 
-## 5. Open questions
+## 5. Threading model (D-114)
 
-- Q-11.1: Whether the executor is single-threaded per core (no `Send` bounds
-  on futures) or work-stealing (requires `Send`), given determinism (D-38).
+**Thread-per-core.** Each core runs its own single-threaded deterministic
+executor, and work is sharded across cores rather than shared. There are no
+locks on the data path and no `Send` bounds on futures, and production
+scheduling matches simulation closely. Cross-core communication is by
+explicit message passing, itself a capability.
+
+## 6. Open questions
+
+None outstanding.
