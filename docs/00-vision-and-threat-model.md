@@ -55,7 +55,7 @@ Stating these plainly is part of the security design.
 - **A compromised client device** holding keys exposes whatever those keys
   protect. Kontor limits the blast radius (scoped keys, epochs, recovery
   policy) but cannot protect plaintext on an endpoint the attacker owns.
-- **Single-node mode** cannot provide Byzantine tolerance. It still provides
+- **Single-node and 2–3 node modes** cannot provide Byzantine tolerance. It still provides
   confidentiality and tamper/rollback detection by clients (see
   [04](04-transactions-consistency-and-sync.md)).
 
@@ -69,7 +69,8 @@ Stating these plainly is part of the security design.
   for serializable keyspaces (D-4). Mergeable keyspaces remain writable
   offline (D-12).
 
-## 5. Open questions
+### 3.3 Side channels on client devices (D-43)
 
-- Q-0.2: Should side channels on client devices (timing, cache) be in scope
-  for the client engine, or treated as endpoint security?
+All cryptographic and key-handling code in the client engine is
+constant-time. Timing and cache leakage from query execution is treated as
+endpoint security and is out of scope; this limit is documented.

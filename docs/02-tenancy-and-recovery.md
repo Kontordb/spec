@@ -28,6 +28,9 @@ SaaS vendor            Organization          Device fleet         Person
   (recovery, escrow, retention, audit). Floors are signed, shown to every
   member, and a child cannot go below them; a child can never be silently
   downgraded.
+- **Raising a floor (D-48)** on an existing child requires acceptance by the
+  child's admins. If they refuse, the parent can only end the relationship;
+  it cannot impose the floor or gain access.
 - **Sharing is an explicit grant.** Cross-domain sharing wraps specific
   keyspace or epoch keys to the other domain, signed by an authorized member.
 - **Two kinds of administrator.**
@@ -49,6 +52,9 @@ SaaS vendor            Organization          Device fleet         Person
   down the nesting tree.
 - Fair scheduling on storage nodes keyed by domain ID, so one noisy tenant
   cannot starve others.
+- **Metering (D-49).** Operators see only aggregate per-domain counters per
+  billing period (bytes stored, requests, commits), with no per-keyspace or
+  per-principal breakdown.
 - Storage nodes see per-domain sizes and activity. That is accepted leakage
   (see [00](00-vision-and-threat-model.md) §3.2); padding and batching
   reduce it.
@@ -77,6 +83,9 @@ Supported methods:
 - **Enforced by cryptography, not servers.** The policy compiles to a secret
   sharing scheme over its access structure. Storage nodes hold only
   encrypted shares, if anything.
+- **Trustee replacement (D-50)** uses proactive re-sharing: trustees meeting
+  the threshold re-share to the new set without ever reconstructing the key,
+  and old shares become useless.
 - **Changing the policy requires satisfying the current policy.** This
   prevents an attacker who compromised one device from weakening recovery.
 - **Defaults per domain kind (D-25):**
@@ -98,9 +107,4 @@ Supported methods:
 
 ## 5. Open questions
 
-- Q-2.1: Can a parent ever *raise* a floor on an existing child, and what
-  happens to members who don't accept the new floor?
-- Q-2.2: How are quotas and billing expressed for SaaS operators without
-  revealing more metadata than necessary?
-- Q-2.3: UX for trustee-based recovery (rotation of trustees, liveness checks
-  so shares are not silently lost).
+None outstanding.
