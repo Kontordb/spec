@@ -108,5 +108,5 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-9.1 PQ implementations, Q-9.2 suite migration | M0 |
+| Q-9.1 PQ implementations | M0 |
 | Q-4.5 Cross-home-region commits | M4 |
