@@ -94,6 +94,10 @@ recommended during design discussion and awaiting confirmation.
 | D-85 | IR compatibility from 1.0: accept N-2 backward; N+1 forward by negotiation with explicit failure on missing features. | [05](05-query-and-ir.md) |
 | D-86 | IR sent to delegates or validators is client-signed; its hash is recorded in the audit log. | [05](05-query-and-ir.md) |
 | D-87 | IR has a lossless, human-readable text form. | [05](05-query-and-ir.md) |
+| D-88 | Browser storage: OPFS synchronous access handles in a worker, IndexedDB fallback. (was Q-6.4) | [06](06-engineering-and-correctness.md) |
+| D-89 | Browser commits are tentative until acknowledged by a storage node. | [06](06-engineering-and-correctness.md) |
+| D-90 | Browser engine requests persistent storage and reports refusal to the application. | [06](06-engineering-and-correctness.md) |
+| D-91 | Browser device keys at rest are wrapped under a passkey-derived secret (WebAuthn PRF). | [06](06-engineering-and-correctness.md) |
 
 ## Proposed
 
@@ -102,4 +106,4 @@ None outstanding.
 ## Open questions
 
 - Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
-- Q-6.4: Browser storage backend and its durability guarantees ([06](06-engineering-and-correctness.md)).
+- Q-6.5: Browsers without WebAuthn PRF support ([06](06-engineering-and-correctness.md)).
