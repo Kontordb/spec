@@ -14,16 +14,17 @@ code tends to be slow.
 - Memory safety removes the largest class of security bugs (A4).
 - Runs on every target platform. **First-release platforms (D-62):** Linux
   (x86-64, ARM64), macOS, Windows, iOS, Android, and WASM in the browser.
-- `unsafe` is confined to audited modules, with a per-module budget and Miri
-  coverage.
+- **No ambient authority** and strongly intentional code: see
+  [08](08-rust-code-discipline.md). Engine crates are `no_std`; `unsafe` is
+  forbidden unless explicitly justified (D-66 to D-73).
 
 ## 3. Deterministic simulation testing (DST)
 
 The backbone of correctness, in the style of FoundationDB and TigerBeetle.
 
-- **All nondeterminism goes through interfaces**: disk I/O, network, clocks,
-  randomness, and task scheduling. This is an architectural constraint from
-  day one; retrofitting it is impractical.
+- **All nondeterminism goes through capabilities** (D-66): disk I/O,
+  network, clocks, randomness, and task scheduling. Because engine crates
+  are `no_std`, this is enforced by construction, not convention.
 - The whole cluster, including clients, runs in one process under a seeded
   simulator. Any failure replays exactly from its seed.
 - **Injected faults**: crashes, torn and misdirected writes, bitrot, lying
