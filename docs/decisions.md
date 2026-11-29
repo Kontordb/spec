@@ -137,6 +137,8 @@ recommended during design discussion and awaiting confirmation.
 | D-128 | Recovery hardening: policy changes need a stricter threshold than recovery, take effect after a delay (default 72 h) with alerts, cannot escrow to the parent or operator, and the root rotates after recovery or suspected compromise (review finding 10). | [02](02-tenancy-and-recovery.md) |
 | D-129 | ORAM claims only hidden reads; writes use one keyspace-wide conflict ID; ORAM is a mutable physical layer beneath versioned logical pages; design due before M4 (review finding 11). | [03](03-storage-integrity-and-resilience.md) |
 | D-130 | Mergeable keyspaces use bounded hybrid logical clocks checked against signed causal history (review finding 12). | [04](04-transactions-consistency-and-sync.md) |
+| D-131 | Trusted time is log time: median of 2f+1 replica clocks per log entry; single-node and crash-only modes cross-check against Roughtime servers or witnesses. | [12](12-time-and-operations.md) |
+| D-132 | Offline devices use the last seen log time as a floor; expiries are re-checked against log time on reconnect. | [12](12-time-and-operations.md) |
 
 ## Proposed
 

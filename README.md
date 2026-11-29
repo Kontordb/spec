@@ -25,6 +25,7 @@ License: Apache-2.0 / MIT (D-41).
 | [09](docs/09-cipher-suites.md) | Cipher suites |
 | [10](docs/10-page-format.md) | Page format |
 | [11](docs/11-capabilities.md) | Capability traits |
+| [12](docs/12-time-and-operations.md) | Time and operations |
 | [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
 
 In one sentence: clients hold the keys and run the queries; storage nodes
