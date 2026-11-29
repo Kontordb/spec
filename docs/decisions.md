@@ -139,6 +139,9 @@ recommended during design discussion and awaiting confirmation.
 | D-130 | Mergeable keyspaces use bounded hybrid logical clocks checked against signed causal history (review finding 12). | [04](04-transactions-consistency-and-sync.md) |
 | D-131 | Trusted time is log time: median of 2f+1 replica clocks per log entry; single-node and crash-only modes cross-check against Roughtime servers or witnesses. | [12](12-time-and-operations.md) |
 | D-132 | Offline devices use the last seen log time as a floor; expiries are re-checked against log time on reconnect. | [12](12-time-and-operations.md) |
+| D-133 | Identity keys rotate yearly and on suspicion; new key signed by old key and a domain admin; logged. | [12](12-time-and-operations.md) |
+| D-134 | Compromised nodes are revoked by a signed log entry (operator plus quorum) and removed from the replica set. | [12](12-time-and-operations.md) |
+| D-135 | Signatures made before a key's logged revocation remain valid; later ones are rejected. | [12](12-time-and-operations.md) |
 
 ## Proposed
 
