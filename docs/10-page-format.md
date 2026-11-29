@@ -14,8 +14,8 @@ written.
 
 ```
 ┌───────────────────────────── 16 KiB ─────────────────────────────┐
-│ Header (plaintext, 96 B) │ Encrypted body          │ AEAD tag    │
-│                          │ (page_size - 112 B)     │ (16 B)      │
+│ Header (plaintext, 104 B) │ Encrypted body          │ AEAD tag    │
+│                          │ (page_size - 120 B)     │ (16 B)      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -34,8 +34,9 @@ decrypt. The whole header is AEAD associated data, so it cannot be altered.
 | `page_no` | 8 | |
 | `version` | 8 | Commit version that wrote this page |
 | `epoch` | 8 | Epoch key used (D-44) |
-| `salt` | 32 | Per-write random salt for key derivation ([09](09-cipher-suites.md) §5) |
-| **Total** | **96** | |
+| `window` | 8 | Window index of the page wrapper key (D-126) |
+| `salt` | 32 | Random for fresh writes, log-derived for rebuilds ([09](09-cipher-suites.md) §5, D-147) |
+| **Total** | **104** | |
 
 All integers are big-endian. Page type, tree level, and entry counts are
 inside the encrypted body, so storage nodes do not learn tree shape from
