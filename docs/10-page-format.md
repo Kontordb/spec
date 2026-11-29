@@ -21,6 +21,8 @@ written.
 
 ### 2.1 Header: minimal plaintext (D-104)
 
+> **Superseded.** The current header is [14](14-entry-encryption-and-provenance.md) §9 (D-171, 140 bytes; log pages unwrapped). The table below is the earlier version.
+
 Only what a storage node needs to route, verify, and a client needs to
 decrypt. The whole header is AEAD associated data, so it cannot be altered.
 
@@ -104,6 +106,8 @@ in which partition, and when.
   amortizes it.
 
 ## 5. Verification order (Defended Rust typestate, D-72)
+
+> **Superseded.** The current typestate chain is in [14](14-entry-encryption-and-provenance.md) §9.
 
 ```
 RawPage            -- bytes from a storage node

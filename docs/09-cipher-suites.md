@@ -81,6 +81,8 @@ signature    = suite_id || ed25519(signed_bytes) || ml_dsa_65(signed_bytes)
 
 ## 5. Page encryption keys and nonces
 
+> **Superseded.** Page and entry keys are now defined by [14](14-entry-encryption-and-provenance.md) §2–§3 (synthetic IV, D-163, D-164). The text below is kept for history.
+
 To make key and nonce reuse impossible, every page encryption uses its own
 key, derived from both the page's identity and its **contents** (D-147):
 
@@ -106,6 +108,8 @@ page_key   = KDF(window_key,
   header is AEAD associated data ([10](10-page-format.md) §2.1).
 
 ## 5.0 Two layers: entries and pages (D-144)
+
+> **Superseded.** Replaced by [14](14-entry-encryption-and-provenance.md) §2 (D-163).
 
 Each row entry is encrypted under a key derived from the **window key it was
 written in**; the page is an outer AEAD wrapper over those entries. Rebuilds

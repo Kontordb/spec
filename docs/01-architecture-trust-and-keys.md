@@ -122,7 +122,8 @@ Properties:
   delegation certificate. The audit log records who acted on whose behalf.
 - **Optional enclave binding**: when available, the delegation key is sealed
   to attested code.
-- **Windows are real (D-126).**
+- **Windows are real (D-126).** *Deferred (D-177): M1 delegates per epoch; see
+  [14](14-entry-encryption-and-provenance.md) §2.*
   - Page keys mix in an hourly **window key** derived from the epoch key
     ([09](09-cipher-suites.md) §5). Delegates receive only the window keys
     they are granted, never the epoch key.
