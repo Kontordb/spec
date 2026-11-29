@@ -99,7 +99,7 @@ spec; external review of consensus integration.
 |------|----------|
 | Placement | Domain homing and residency constraints (D-58) |
 | Commits | Cross-home-region deterministic ordering (D-157) |
-| Privacy | Oblivious-read keyspaces via PIR (D-158); MVP-ORAM evaluation for large keyspaces |
+| Privacy | Oblivious reads, designed and reviewed from scratch (D-172); PIR and MVP-ORAM as candidates |
 
 **Exit:** region-loss and partition scenarios in simulation; latency budget
 met for home-region commits.
