@@ -177,12 +177,16 @@ keyspace declares one of two modes:
 
 - Each domain is **homed** in a region with its own ordering layer, so commits
   within the home region avoid cross-region latency.
-- Transactions spanning domains homed in different regions are coordinated
-  across ordering layers; they are slower but remain strictly serializable.
+- **Cross-region transactions (D-157).** A transaction spanning domains
+  homed in different regions is appended to every involved region's
+  ordering log. Each region applies it at a position derived
+  deterministically from all involved logs (Calvin-style), so every region
+  reaches the same commit-or-abort decision without a blocking two-phase
+  commit. Cost: one cross-region round trip; the transaction remains
+  strictly serializable. The protocol is specified in TLA+ before M4.
 - Residency constraints (which regions may store a domain's pages) are part
   of domain policy and inherit through policy floors (D-23).
 
 ## 7. Open questions
 
-- Q-4.5: Cross-home-region commit protocol (deterministic ordering across
-  ordering layers versus two-phase commit between them).
+None outstanding.
