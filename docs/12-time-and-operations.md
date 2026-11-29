@@ -35,3 +35,18 @@ need time, but wall clocks are untrusted (11 §2.1).
 - **Old signatures (D-135).** Signatures made before a key's logged
   revocation remain valid, because the log proves when they were made.
   Signatures after it are rejected.
+
+## 3. Backup, restore, and upgrades (D-136 to D-138)
+
+- **Restore forward only (D-136).** Restoring a backup appends a signed log
+  entry "restored to root R" after the current head. It is never a rewind,
+  so client rollback protection (D-124, D-125) stays intact. History between
+  R and the restore remains in the audit log, and clients see the restore
+  as a visible event.
+- **Rolling upgrades (D-137).** Nodes run mixed versions during a rollout;
+  each release speaks the previous wire-protocol version (N-1). New
+  features activate only when a quorum signals readiness through the log.
+- **Verified binaries (D-138).** Releases are reproducible, signed, and
+  published to a transparency log. Operators and nodes verify a binary
+  before running it, and nodes announce their verified version when
+  joining.
