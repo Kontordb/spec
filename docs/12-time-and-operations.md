@@ -68,10 +68,12 @@ need time, but wall clocks are untrusted (11 §2.1).
   identities, inside each domain's quota (D-49). Repeated aborts or invalid
   signatures trigger backoff and are audited, and domain admins can suspend
   a principal's write capability.
-- **Anonymous read sessions (D-153).** Members obtain unlinkable,
-  domain-issued session credentials (blind-signed tokens) for reads and for
-  rate limiting. Identity signatures are used only on writes, so storage
-  nodes cannot link read receipts to principals.
+- **Traceable read credentials (D-174, revises D-153).** Members obtain
+  group-signature-style session credentials: unlinkable to storage nodes,
+  but a domain-held trapdoor, opened only by a threshold of domain admins
+  and audited, can attribute a session to its principal for read audit
+  (D-15). Issuance is limited per principal, and a reader's credentials can
+  be revoked, which also lets admins suspend a reader (D-141).
 
 ## 5. Open questions
 
