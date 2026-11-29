@@ -32,7 +32,7 @@ Storage nodes must detect conflicts without plaintext.
 
 - The **committed log is authoritative.** Tree pages are a derived,
   verifiable cache of it.
-- **Rebuild.** Any member or delegate holding the partition's write keys may
+- **Rebuild.** Any member (never a delegate, D-145) holding the partition's write keys may
   fold a span of the committed log into new tree pages. Folding is
   deterministic: the same tree plus the same log span produces bit-identical
   pages and root hash. Per-write salts and page keys for rebuilt pages are

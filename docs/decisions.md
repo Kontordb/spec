@@ -122,7 +122,7 @@ recommended during design discussion and awaiting confirmation.
 | D-113 | Capabilities do not implement `Clone`; sharing authority uses an explicit `share()` method. (was P-13) | [11](11-capabilities.md) |
 | D-114 | Thread-per-core executor: one single-threaded deterministic executor per core; work sharded; cross-core messages explicit. (was Q-11.1) | [11](11-capabilities.md) |
 | D-115 | Transactions commit encrypted logical write records to an authoritative committed log; tree pages are rebuilt from the log deterministically. Fixes root contention (review finding 1). | [04](04-transactions-consistency-and-sync.md) |
-| D-116 | Any member or delegate with write keys may rebuild; a new root is accepted only when a second independent rebuilder produces the same hash; readers can always fall back to log replay. | [04](04-transactions-consistency-and-sync.md) |
+| D-116 | Any member with write keys may rebuild (delegates excluded by D-145); a new root is accepted only when a second independent rebuilder produces the same hash; readers can always fall back to log replay. | [04](04-transactions-consistency-and-sync.md) |
 | D-117 | One tree, key set, log, blinding key, and write capability per sealed partition; cross-partition queries merge client-side (review finding 2). | [01](01-architecture-trust-and-keys.md) |
 | D-118 | The deletion root is never wrapped under a persistent key; deletions are batched into deletion epochs (default daily) and are "pending" until devices drop the old root and recovery rotates, then "complete"; both audited (review finding 3). | [03](03-storage-integrity-and-resilience.md) |
 | D-119 | Devices compromised before a deletion may retain the old root; documented as an "already read" limit. | [00](00-vision-and-threat-model.md) |
@@ -150,6 +150,8 @@ recommended during design discussion and awaiting confirmation.
 | D-141 | Per-principal rate and size limits within domain quotas; backoff and audit on repeated aborts or invalid signatures; admins can suspend write capability. | [12](12-time-and-operations.md) |
 | D-142 | Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
 | D-143 | Re-certification records require a threshold of domain admins (default 2-of-3). | [03](03-storage-integrity-and-resilience.md) |
+| D-144 | Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
+| D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
 
 ## Proposed
 
