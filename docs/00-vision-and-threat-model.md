@@ -55,7 +55,9 @@ Stating these plainly is part of the security design.
 - **Data already read** by a principal or delegate whose access is later
   revoked cannot be "un-read". Likewise, a device compromised **before** a
   crypto-shredding deletion may hold keys that still open the deleted data
-  from archived ciphertext (D-119).
+  from archived ciphertext (D-119). The same holds for a printed recovery
+  code combined with an old recovery slot archived by a malicious storage
+  node (D-152).
 - **A compromised client device** holding keys exposes whatever those keys
   protect. Kontor limits the blast radius (scoped keys, epochs, recovery
   policy) but cannot protect plaintext on an endpoint the attacker owns.

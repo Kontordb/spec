@@ -158,6 +158,7 @@ recommended during design discussion and awaiting confirmation.
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
 | D-151 | In tables with a declared subject, log record payloads and inner commitments are under the subject key, so shredding reaches the log (second review finding 7). | [03](03-storage-integrity-and-resilience.md) |
+| D-152 | With static recovery codes, the recovery slot is rewritten and tombstoned each deletion epoch and deletion completes when online devices rotate; residual risk (code plus an archived old slot) documented (second review finding 8). | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
