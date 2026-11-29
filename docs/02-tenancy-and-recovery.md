@@ -86,8 +86,19 @@ Supported methods:
 - **Trustee replacement (D-50)** uses proactive re-sharing: trustees meeting
   the threshold re-share to the new set without ever reconstructing the key,
   and old shares become useless.
-- **Changing the policy requires satisfying the current policy.** This
-  prevents an attacker who compromised one device from weakening recovery.
+- **Changing the policy is harder than recovering (D-128).** A policy change
+  needs a stricter threshold than recovery itself (for example two devices,
+  or a device plus a recovery code), so one compromised device cannot weaken
+  recovery.
+- **Change delay and alerts (D-128).** Policy changes take effect only after
+  a delay (default 72 hours) with alerts to every enrolled device and
+  trustee, so a thief can be stopped in time.
+- **No escrow to the parent (D-128).** A policy floor may require escrow, but
+  never to the parent domain itself or to its operator. This keeps D-22 and
+  the SaaS "never the vendor" default intact.
+- **Root rotation (D-128).** After any recovery or suspected compromise the
+  domain root key rotates, re-wrapping downstream keys, and old copies stop
+  being valid.
 - **Defaults per domain kind (D-25):**
 
   | Domain kind | Default recovery policy |
