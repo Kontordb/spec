@@ -35,8 +35,8 @@ Storage nodes must detect conflicts without plaintext.
 - **Rebuild.** Any member (never a delegate, D-145) holding the partition's write keys may
   fold a span of the committed log into new tree pages. Folding is
   deterministic: the same tree plus the same log span produces bit-identical
-  pages and root hash. Per-write salts and page keys for rebuilt pages are
-  derived deterministically from the log span, so independent rebuilders
+  pages and root hash. Salts for rebuilt pages are derived deterministically
+  from the log span and page keys mix in the plaintext hash (D-147), so independent rebuilders
   agree byte for byte.
 - **Per-entry provenance (D-142).** Every leaf entry carries the log
   position of the record that produced it and the hash of its author's

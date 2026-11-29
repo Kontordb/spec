@@ -81,22 +81,29 @@ signature    = suite_id || ed25519(signed_bytes) || ml_dsa_65(signed_bytes)
 
 ## 5. Page encryption keys and nonces
 
-To make nonce reuse impossible, including after a crash and retry, every
-page write uses a fresh key:
+To make key and nonce reuse impossible, every page encryption uses its own
+key, derived from both the page's identity and its **contents** (D-147):
 
 ```
 window_key = KDF(epoch_key, "kontor/v1/window" || window_index)   -- hourly (D-126)
 page_key   = KDF(window_key,
                  "kontor/v1/page" || domain_id || keyspace_id
-                 || page_no || version || salt)     -- salt: 32 random bytes
+                 || page_no || version || salt
+                 || H(plaintext))                   -- SIV-style
 ```
 
-- The salt is stored in the page header and drawn from the `Entropy`
-  capability.
-- Each key encrypts exactly one page, so a fixed nonce is safe in every
-  suite, including AES-256-GCM, which is the least forgiving of nonce reuse.
-- The AEAD associated data binds suite ID, domain, keyspace, page number,
-  version, and epoch ([01](01-architecture-trust-and-keys.md) §3).
+- **Fresh writes** (log records) use a 32-byte random salt from the
+  `Entropy` capability.
+- **Rebuilt pages** use a salt derived deterministically from the log span
+  (04 §2.1), so identical rebuilds are byte-identical.
+- Because the plaintext hash is mixed in, two encryptions under the same
+  identity and salt but with **different contents** always get different
+  keys. Divergent rebuilds (bugs, mixed versions during upgrades) therefore
+  never reuse a key with a fixed nonce, even under AES-256-GCM.
+- The plaintext hash is not stored; it is recomputed after decryption and
+  checked, so it reveals nothing.
+- The salt and window index are stored in the page header, and the whole
+  header is AEAD associated data ([10](10-page-format.md) §2.1).
 
 ## 5.0 Two layers: entries and pages (D-144)
 
