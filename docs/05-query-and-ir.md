@@ -110,7 +110,7 @@ CREATE KEYSPACE billing
 
 CREATE KEYSPACE medical
   MODE SERIALIZABLE
-  ACCESS OBLIVIOUS;          -- ORAM for the whole keyspace (D-80)
+  ACCESS OBLIVIOUS;          -- oblivious reads (PIR) for the whole keyspace (D-80, D-158)
 ```
 
 ### 6.2 Sealing: inline or separate (D-78)

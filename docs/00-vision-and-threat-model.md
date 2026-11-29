@@ -48,7 +48,7 @@ Stating these plainly is part of the security design.
 - **Denial of service by an operator** cannot be prevented. It is mitigated by
   replicating across independent operators.
 - **Metadata leakage** to storage nodes: number of domains, approximate data
-  sizes, timing of activity, and (unless ORAM is enabled) which pages are
+  sizes, timing of activity, and (unless oblivious reads are enabled, D-158) which pages are
   accessed. See [03](03-storage-integrity-and-resilience.md).
 - **Per-session access patterns** are visible to storage nodes through read
   receipts (D-127), linked by session pseudonym rather than identity.

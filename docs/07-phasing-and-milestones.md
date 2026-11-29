@@ -99,7 +99,7 @@ spec; external review of consensus integration.
 |------|----------|
 | Placement | Domain homing and residency constraints (D-58) |
 | Commits | Cross-home-region deterministic ordering (D-157) |
-| Privacy | ORAM keyspaces (03 §6) |
+| Privacy | Oblivious-read keyspaces via PIR (D-158); MVP-ORAM evaluation for large keyspaces |
 
 **Exit:** region-loss and partition scenarios in simulation; latency budget
 met for home-region commits.
@@ -109,4 +109,3 @@ met for home-region commits.
 | Question | Must be resolved by |
 |----------|---------------------|
 | Q-10.1 Leaf encoding (benchmarked) | M0 |
-| Q-3.5 ORAM design | M4 |
