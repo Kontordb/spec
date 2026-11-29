@@ -125,6 +125,11 @@ keyspace declares one of two modes:
 | `serializable` | Writes are queued as **tentative**. On reconnect they go through normal validation and may abort. The application is notified. After a configurable window (default 7 days, D-56) they are no longer auto-submitted and are surfaced to the application for explicit resolution. | Strict serializability for everything committed. |
 | `mergeable` | Writes use mergeable data types (CRDTs: counters, sets, registers, sequences, maps) and always merge. | Convergence; no cross-row invariants (no uniqueness, no balance checks). |
 
+- **Bounded causal clocks (D-130).** Mergeable writes carry hybrid logical
+  clock timestamps that are checked against the signed causal history. A
+  timestamp too far ahead of its causal predecessors is rejected, so a
+  member cannot win every last-writer-wins merge with a future timestamp,
+  and every write remains attributable to its author.
 - Mixing modes in one transaction is not allowed; a transaction is in exactly
   one mode.
 - Mergeable keyspaces still use signed writes, encryption, and Merkle

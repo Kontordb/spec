@@ -136,6 +136,7 @@ recommended during design discussion and awaiting confirmation.
 | D-127 | Read audit uses node-signed fetch receipts keyed by session pseudonyms that only the domain can resolve; per-session patterns added to documented leakage (review finding 9). | [03](03-storage-integrity-and-resilience.md) |
 | D-128 | Recovery hardening: policy changes need a stricter threshold than recovery, take effect after a delay (default 72 h) with alerts, cannot escrow to the parent or operator, and the root rotates after recovery or suspected compromise (review finding 10). | [02](02-tenancy-and-recovery.md) |
 | D-129 | ORAM claims only hidden reads; writes use one keyspace-wide conflict ID; ORAM is a mutable physical layer beneath versioned logical pages; design due before M4 (review finding 11). | [03](03-storage-integrity-and-resilience.md) |
+| D-130 | Mergeable keyspaces use bounded hybrid logical clocks checked against signed causal history (review finding 12). | [04](04-transactions-consistency-and-sync.md) |
 
 ## Proposed
 
