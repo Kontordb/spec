@@ -166,7 +166,7 @@ signed roots, manifests, and anchors.
   re-encryption, so authorship of historical data remains provable to key
   holders after any rewrite.
 - **Re-certification.** A rewrite produces a signed **re-certification
-  record** mapping each old root to its new root, cross-checked by a second
+  record** mapping each old root to its new root, signed by a threshold of domain admins (D-143, default 2-of-3) and cross-checked by a second
   independent rebuilder like any rebuild (D-116). Chaining through these
   records keeps old quorum-signed roots and external anchors valid.
 - **Signed tombstones (D-121).** Reclaiming a page (retention, shredding, or

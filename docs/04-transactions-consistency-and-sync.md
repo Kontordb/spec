@@ -38,6 +38,11 @@ Storage nodes must detect conflicts without plaintext.
   pages and root hash. Per-write salts and page keys for rebuilt pages are
   derived deterministically from the log span, so independent rebuilders
   agree byte for byte.
+- **Per-entry provenance (D-142).** Every leaf entry carries the log
+  position of the record that produced it and the hash of its author's
+  inner signature (D-120). Readers verify each row they use against the
+  signed log record, so rebuilders cannot forge or alter rows. They can only
+  omit them, which replay and spot checks detect.
 - **Cross-check (D-116).** A new materialized root is accepted only when a
   second, independent rebuilder produces the same root hash and both sign it.
   Until then, readers use the previous tree plus a longer log tail.
