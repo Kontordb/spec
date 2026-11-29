@@ -64,6 +64,9 @@ Ordered by dependency. Each item ends in one or more reviewable PRs.
 | W7 | Specifications | `tla/SingleNodeCommit.tla`, `tla/PageVersioning.tla`, `tla/Rebuild.tla`; trace export from `kontor-sim` | W3 (traces), otherwise parallel |
 | W8 | Benchmarks | Leaf encoding experiments; settles Q-10.1 | W6 |
 
+**Blocked pending doc 14:** W4 (cryptography: page-key derivation), W5
+(page format), and W6 (engine). W1–W3 and W7 can proceed.
+
 ## 5. First PRs
 
 1. Empty workspace, pinned toolchain, `[workspace.lints]`, `clippy.toml`,

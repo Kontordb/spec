@@ -148,12 +148,12 @@ recommended during design discussion and awaiting confirmation.
 | D-139 | Replica-set and f changes use logged joint consensus (old and new quorums agree); TLA+ before M3. | [12](12-time-and-operations.md) |
 | D-140 | Versioned online schema migrations: additive changes immediate, rewrites in background; mode changes migrate to a new keyspace. | [12](12-time-and-operations.md) |
 | D-141 | Per-principal rate and size limits within domain quotas; backoff and audit on repeated aborts or invalid signatures; admins can suspend write capability. | [12](12-time-and-operations.md) |
-| D-142 | Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
+| D-142 | **Under revision (doc 14).** Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
 | D-143 | Re-certification records require a threshold of domain admins (default 2-of-3). | [03](03-storage-integrity-and-resilience.md) |
-| D-144 | Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
+| D-144 | **SUPERSEDED, under redesign (doc 14): entry/page layering unsound (third review).** Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
 | D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
-| D-146 | Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
-| D-147 | Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
+| D-146 | **Under revision (doc 14).** Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
+| D-147 | **SUPERSEDED, under redesign (doc 14): page key underivable by readers (third review, critical).** Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
 | D-148 | Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
@@ -164,11 +164,18 @@ recommended during design discussion and awaiting confirmation.
 | D-155 | Signature validity after revocation is decided by order in the control log, not claimed time; a TrustedTime capability exposes log time (finding 12). | [12](12-time-and-operations.md) |
 | D-156 | Range conflicts across leaf splits and merges use blinded leaf-lineage mappings published in rebuild manifests; the resolver maps read sets forward; TLA+ before M1 exits. (was Q-4.6) | [04](04-transactions-consistency-and-sync.md) |
 | D-157 | Cross-region transactions are appended to every involved region's ordering log and applied at a deterministically derived position (Calvin-style), without blocking two-phase commit; TLA+ before M4. (was Q-4.5) | [04](04-transactions-consistency-and-sync.md) |
-| D-158 | Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
+| D-158 | **Under revision (doc 14).** Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
 | D-159 | Oblivious keyspaces have a soft size limit: tooling warns above a configurable size (default 10 GB) and shows per-read server cost. | [03](03-storage-integrity-and-resilience.md) |
 | D-160 | Code lives in a separate repository (proposed `Kontordb/kontor`); this repository remains the spec. | [13](13-m0-plan.md) |
 | D-161 | Toolchain pinned to an exact stable Rust version via `rust-toolchain.toml`. | [13](13-m0-plan.md) |
 | D-162 | CI on GitHub Actions: Defended Rust checks, no_std target builds, supply-chain checks, tests, and simulation smoke runs per PR; long runs nightly. | [13](13-m0-plan.md) |
+
+## Under redesign
+
+The entry and page encryption, re-keying, provenance, and oblivious-read
+encryption subsystem is being redesigned as one document (doc 14) after the
+third review. D-144 and D-147 are superseded; D-142, D-146, and D-158 are
+under revision. Do not implement these until doc 14 is decided.
 
 ## Proposed
 
