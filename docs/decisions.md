@@ -157,6 +157,7 @@ recommended during design discussion and awaiting confirmation.
 | D-148 | Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
+| D-151 | In tables with a declared subject, log record payloads and inner commitments are under the subject key, so shredding reaches the log (second review finding 7). | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
