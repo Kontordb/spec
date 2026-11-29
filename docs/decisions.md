@@ -142,6 +142,9 @@ recommended during design discussion and awaiting confirmation.
 | D-133 | Identity keys rotate yearly and on suspicion; new key signed by old key and a domain admin; logged. | [12](12-time-and-operations.md) |
 | D-134 | Compromised nodes are revoked by a signed log entry (operator plus quorum) and removed from the replica set. | [12](12-time-and-operations.md) |
 | D-135 | Signatures made before a key's logged revocation remain valid; later ones are rejected. | [12](12-time-and-operations.md) |
+| D-136 | Backup restore is forward-only: a signed 'restored to root R' log entry after the current head, never a rewind. | [12](12-time-and-operations.md) |
+| D-137 | Rolling upgrades with N-1 wire compatibility; new features activate on quorum readiness signaled via the log. | [12](12-time-and-operations.md) |
+| D-138 | Node binaries are reproducible, signed, and published to a transparency log; verified before running. | [12](12-time-and-operations.md) |
 
 ## Proposed
 
