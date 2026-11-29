@@ -27,6 +27,7 @@ License: Apache-2.0 / MIT (D-41).
 | [11](docs/11-capabilities.md) | Capability traits |
 | [12](docs/12-time-and-operations.md) | Time and operations |
 | [13](docs/13-m0-plan.md) | M0 implementation plan |
+| [14](docs/14-entry-encryption-and-provenance.md) | Entry encryption, re-keying, and provenance |
 | [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
 
 In one sentence: clients hold the keys and run the queries; storage nodes
