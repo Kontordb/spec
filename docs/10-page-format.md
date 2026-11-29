@@ -7,8 +7,8 @@ D-17, D-51, and cipher suites from [09](09-cipher-suites.md).
 
 Every page in a keyspace has the same fixed size (D-51). The default is
 **16 KiB**, configurable per keyspace from 4 KiB to 64 KiB at keyspace
-creation. Pages are addressed by `(page_no, version)` and are immutable once
-written.
+creation. Tree pages are addressed by `(page_no, version)` and log pages by
+`(author_id, seq, page_index)` (D-178); all pages are immutable once written.
 
 ## 2. Layout
 
