@@ -98,7 +98,7 @@ spec; external review of consensus integration.
 | Area | Contents |
 |------|----------|
 | Placement | Domain homing and residency constraints (D-58) |
-| Commits | Cross-home-region protocol (Q-4.5) |
+| Commits | Cross-home-region deterministic ordering (D-157) |
 | Privacy | ORAM keyspaces (03 §6) |
 
 **Exit:** region-loss and partition scenarios in simulation; latency budget
@@ -110,4 +110,3 @@ met for home-region commits.
 |----------|---------------------|
 | Q-10.1 Leaf encoding (benchmarked) | M0 |
 | Q-3.5 ORAM design | M4 |
-| Q-4.5 Cross-home-region commits | M4 |

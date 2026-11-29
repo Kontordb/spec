@@ -163,6 +163,7 @@ recommended during design discussion and awaiting confirmation.
 | D-154 | Freshness proofs are batched: one signed Merkle root of nonces per interval (default 10 ms) (finding 11). | [03](03-storage-integrity-and-resilience.md) |
 | D-155 | Signature validity after revocation is decided by order in the control log, not claimed time; a TrustedTime capability exposes log time (finding 12). | [12](12-time-and-operations.md) |
 | D-156 | Range conflicts across leaf splits and merges use blinded leaf-lineage mappings published in rebuild manifests; the resolver maps read sets forward; TLA+ before M1 exits. (was Q-4.6) | [04](04-transactions-consistency-and-sync.md) |
+| D-157 | Cross-region transactions are appended to every involved region's ordering log and applied at a deterministically derived position (Calvin-style), without blocking two-phase commit; TLA+ before M4. (was Q-4.5) | [04](04-transactions-consistency-and-sync.md) |
 
 ## Proposed
 
@@ -170,6 +171,5 @@ None outstanding.
 
 ## Open questions
 
-- Q-4.5: Cross-home-region commit protocol ([04](04-transactions-consistency-and-sync.md)).
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
 - Q-3.5: Full ORAM design and TLA+ model, due before M4 ([03](03-storage-integrity-and-resilience.md)).
