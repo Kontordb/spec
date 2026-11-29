@@ -166,6 +166,9 @@ recommended during design discussion and awaiting confirmation.
 | D-157 | Cross-region transactions are appended to every involved region's ordering log and applied at a deterministically derived position (Calvin-style), without blocking two-phase commit; TLA+ before M4. (was Q-4.5) | [04](04-transactions-consistency-and-sync.md) |
 | D-158 | Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
 | D-159 | Oblivious keyspaces have a soft size limit: tooling warns above a configurable size (default 10 GB) and shows per-read server cost. | [03](03-storage-integrity-and-resilience.md) |
+| D-160 | Code lives in a separate repository (proposed `Kontordb/kontor`); this repository remains the spec. | [13](13-m0-plan.md) |
+| D-161 | Toolchain pinned to an exact stable Rust version via `rust-toolchain.toml`. | [13](13-m0-plan.md) |
+| D-162 | CI on GitHub Actions: Defended Rust checks, no_std target builds, supply-chain checks, tests, and simulation smoke runs per PR; long runs nightly. | [13](13-m0-plan.md) |
 
 ## Proposed
 
@@ -174,3 +177,4 @@ None outstanding.
 ## Open questions
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
+- Q-13.1: Confirm the code repository name ([13](13-m0-plan.md)).
