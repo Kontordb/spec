@@ -46,7 +46,7 @@ need time, but wall clocks are untrusted (11 §2.1).
   as a visible event.
 - **Rolling upgrades (D-137).** Nodes run mixed versions during a rollout;
   each release speaks the previous wire-protocol version (N-1). New
-  features activate only when a quorum signals readiness through the log.
+  features activate only when a quorum signals readiness through the control log (D-150).
 - **Verified binaries (D-138).** Releases are reproducible, signed, and
   published to a transparency log. Operators and nodes verify a binary
   before running it, and nodes announce their verified version when
@@ -68,7 +68,6 @@ need time, but wall clocks are untrusted (11 §2.1).
   identities, inside each domain's quota (D-49). Repeated aborts or invalid
   signatures trigger backoff and are audited, and domain admins can suspend
   a principal's write capability.
-
 - **Anonymous read sessions (D-153).** Members obtain unlinkable,
   domain-issued session credentials (blind-signed tokens) for reads and for
   rate limiting. Identity signatures are used only on writes, so storage
