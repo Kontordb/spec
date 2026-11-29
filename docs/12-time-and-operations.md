@@ -21,3 +21,17 @@ need time, but wall clocks are untrusted (11 §2.1).
   rejected then.
 - Log time is monotonic by construction: a new entry's time is at least its
   predecessor's.
+
+## 2. Long-term key rotation and revocation (D-133 to D-135)
+
+- **Identity keys (D-133).** User and device signing keys rotate yearly and
+  immediately on suspicion of compromise. The new key is signed by the old
+  key and by a domain admin, and the change is recorded in the committed
+  log.
+- **Node keys (D-134).** A compromised storage or ordering node is revoked
+  by a signed log entry from the operator plus the quorum, removed from the
+  replica set (§4), and its signatures are accepted only up to the
+  revocation point.
+- **Old signatures (D-135).** Signatures made before a key's logged
+  revocation remain valid, because the log proves when they were made.
+  Signatures after it are rejected.
