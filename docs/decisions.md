@@ -198,6 +198,7 @@ recommended during design discussion and awaiting confirmation.
 | D-189 | A shred's expected write set is its tombstone ID (exempt from row comparison); the mismatch no-op rule applies to every replay, and delegates defer to the next cross-checked tree for subject rows. | [14](14-entry-encryption-and-provenance.md) |
 | D-190 | Leaf entries carry author, seq, page and record indices; log-page layout specified with envelope overflow pages; author statements sign the blinded partition ID; blinded-set sizes added to documented leakage. | [14](14-entry-encryption-and-provenance.md) |
 | D-191 | A (partition, author, seq) counts as used only after shards verify that transaction's author statement, so invalid submissions cannot burn another author's sequence number. | [14](14-entry-encryption-and-provenance.md) |
+| D-192 | Subject key generations: a shred retires the subject's current key generation; later writes for the same subject use a fresh one (found by TLA+ model checking). | [14](14-entry-encryption-and-provenance.md) |
 
 ## Under redesign
 
