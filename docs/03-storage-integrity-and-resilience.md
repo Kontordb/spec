@@ -174,6 +174,13 @@ Storage nodes see which pages are fetched and when.
 - Default: accepted and documented leakage.
 - **Opt-in per keyspace: oblivious access** (Path ORAM or a successor) for
   sensitive keyspaces, at a substantial bandwidth and latency cost.
+- **Scope of the claim (D-129):** ORAM hides **which pages are read**. It does
+  not hide write activity: writes in an ORAM keyspace use a single
+  keyspace-wide conflict identifier, so writes there are effectively
+  serialized. ORAM runs as a mutable physical layer beneath the versioned
+  logical pages, so immutable versions, manifests, and roots are unchanged
+  at the logical level. The full design and its TLA+ model are due before
+  M4 (Q-3.5).
 
 ## 7. Open questions
 

@@ -61,8 +61,9 @@ Notes:
   committed entry has the same HMAC. It learns equality within a keyspace,
   not the value.
 - **Leakage.** Nodes learn how often the same blinded identifier is touched.
-  Accepted by default; ORAM keyspaces avoid it
-  ([03](03-storage-integrity-and-resilience.md) §6).
+  Accepted by default. ORAM keyspaces use one keyspace-wide conflict
+  identifier instead, hiding which rows are written at the cost of
+  serialized writes ([03](03-storage-integrity-and-resilience.md) §6).
 - **Plaintext constraints** such as `CHECK amount > 0` cannot be verified by
   storage nodes. They are enforced by honest client engines and re-checked
   on read. An authorized but malicious writer can violate them within its
