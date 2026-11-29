@@ -193,6 +193,9 @@ signed roots, manifests, and anchors.
 Storage nodes see which pages are fetched and when.
 
 - Default: accepted and documented leakage.
+> **Deferred to M4 (D-172).** Oblivious reads are not part of M1–M3; the
+> design below is a candidate to be redone and reviewed in isolation.
+
 - **Opt-in per keyspace: oblivious reads** (`ACCESS OBLIVIOUS`, D-80) for
   sensitive keyspaces.
 - **Mechanism: single-server PIR (D-158).** Clients fetch pages by private
