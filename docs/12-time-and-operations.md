@@ -50,3 +50,23 @@ need time, but wall clocks are untrusted (11 §2.1).
   published to a transparency log. Operators and nodes verify a binary
   before running it, and nodes announce their verified version when
   joining.
+
+## 4. Cluster and schema operations (D-139 to D-141)
+
+- **Reconfiguration (D-139).** Changing the replica set or the fault budget
+  *f* goes through a logged joint-consensus transition in which both the old
+  and the new quorum must agree, so safety holds throughout. It is specified
+  in TLA+ and trace-validated before M3.
+- **Schema migrations (D-140).** Schema versions are recorded in the log.
+  Additive changes (new columns, new tables) apply immediately; changes that
+  rewrite data run as background migrations, like resealing (D-81).
+  Changing a keyspace's mode (serializable or mergeable) means migrating to
+  a new keyspace.
+- **Abuse by authorized clients (D-141).** Rate and size limits apply per
+  principal, inside each domain's quota (D-49). Repeated aborts or invalid
+  signatures trigger backoff and are audited, and domain admins can suspend
+  a principal's write capability.
+
+## 5. Open questions
+
+None outstanding.
