@@ -132,7 +132,7 @@ recommended during design discussion and awaiting confirmation.
 | D-123 | Ordering-layer authentication uses per-replica session keys and MACs with 2f+1 vouching; signatures bind blinded sets, read version, and manifest; transactions failing signature checks cannot cause aborts (review finding 6; refines D-55). | [04](04-transactions-consistency-and-sync.md) |
 | D-124 | Strict reads carry a client nonce and get a 2f+1 signed 'latest root' freshness proof; snapshot reads are labeled possibly stale (review finding 7). | [03](03-storage-integrity-and-resilience.md) |
 | D-125 | Single-node and crash-only modes have witnesses on by default, plus last-root checkpoints at enrollment and recovery. | [03](03-storage-integrity-and-resilience.md) |
-| D-126 | Delegation windows enforced: hourly window sub-keys (delegates never get epoch keys); nodes reject writes under retired epochs or revoked/expired certificates; no re-encryption into delegate windows; column scope requires sealed column groups (review finding 8). | [01](01-architecture-trust-and-keys.md) |
+| D-126 | **Hourly windows deferred (D-177); M1 delegates per epoch.** Delegation windows enforced: hourly window sub-keys (delegates never get epoch keys); nodes reject writes under retired epochs or revoked/expired certificates; no re-encryption into delegate windows; column scope requires sealed column groups (review finding 8). | [01](01-architecture-trust-and-keys.md) |
 | D-127 | Read audit uses node-signed fetch receipts keyed by session pseudonyms that only the domain can resolve; per-session patterns added to documented leakage (review finding 9). | [03](03-storage-integrity-and-resilience.md) |
 | D-128 | Recovery hardening: policy changes need a stricter threshold than recovery, take effect after a delay (default 72 h) with alerts, cannot escrow to the parent or operator, and the root rotates after recovery or suspected compromise (review finding 10). | [02](02-tenancy-and-recovery.md) |
 | D-129 | Oblivious (formerly "ORAM") keyspaces claim only hidden reads; writes use one keyspace-wide conflict ID; mechanism set by D-158 (review finding 11). | [03](03-storage-integrity-and-resilience.md) |
@@ -148,11 +148,11 @@ recommended during design discussion and awaiting confirmation.
 | D-139 | Replica-set and f changes use logged joint consensus (old and new quorums agree); TLA+ before M3. | [12](12-time-and-operations.md) |
 | D-140 | Versioned online schema migrations: additive changes immediate, rewrites in background; mode changes migrate to a new keyspace. | [12](12-time-and-operations.md) |
 | D-141 | Per-principal rate and size limits within domain quotas; backoff and audit on repeated aborts or invalid signatures; admins can suspend write capability. | [12](12-time-and-operations.md) |
-| D-142 | **Under revision (doc 14).** Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
+| D-142 | **Revised by D-167.** Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
 | D-143 | Re-certification records require a threshold of domain admins (default 2-of-3). | [03](03-storage-integrity-and-resilience.md) |
 | D-144 | **SUPERSEDED, under redesign (doc 14): entry/page layering unsound (third review).** Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
 | D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
-| D-146 | **Under revision (doc 14).** Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
+| D-146 | **Revised by D-170.** Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
 | D-147 | **SUPERSEDED, under redesign (doc 14): page key underivable by readers (third review, critical).** Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
 | D-148 | Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
@@ -164,32 +164,32 @@ recommended during design discussion and awaiting confirmation.
 | D-155 | Signature validity after revocation is decided by order in the control log, not claimed time; a TrustedTime capability exposes log time (finding 12). | [12](12-time-and-operations.md) |
 | D-156 | Range conflicts across leaf splits and merges use blinded leaf-lineage mappings published in rebuild manifests; the resolver maps read sets forward; TLA+ before M1 exits. (was Q-4.6) | [04](04-transactions-consistency-and-sync.md) |
 | D-157 | Cross-region transactions are appended to every involved region's ordering log and applied at a deterministically derived position (Calvin-style), without blocking two-phase commit; TLA+ before M4. (was Q-4.5) | [04](04-transactions-consistency-and-sync.md) |
-| D-158 | **Under revision (doc 14).** Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
+| D-158 | **Deferred to M4 (D-172).** Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
 | D-159 | Oblivious keyspaces have a soft size limit: tooling warns above a configurable size (default 10 GB) and shows per-read server cost. | [03](03-storage-integrity-and-resilience.md) |
 | D-160 | Code lives in a separate repository (proposed `Kontordb/kontor`); this repository remains the spec. | [13](13-m0-plan.md) |
 | D-161 | Toolchain pinned to an exact stable Rust version via `rust-toolchain.toml`. | [13](13-m0-plan.md) |
 | D-162 | CI on GitHub Actions: Defended Rust checks, no_std target builds, supply-chain checks, tests, and simulation smoke runs per PR; long runs nightly. | [13](13-m0-plan.md) |
-| D-163 | Two layers: page wrappers under a per-partition, per-epoch structure key (delegates receive it for granted epochs); entries under submission-window keys combined with subject keys. Replaces D-144. | [14](14-entry-encryption-and-provenance.md) |
-| D-164 | Synthetic-IV encryption at both layers: stored keyed siv, key derived from it, fixed nonce. Replaces D-147. | [14](14-entry-encryption-and-provenance.md) |
-| D-165 | Rebuilds copy entry ciphertext verbatim; per-entry overhead (~100 B) budgeted in M0 benchmarks. | [14](14-entry-encryption-and-provenance.md) |
-| D-166 | Trees are a cache with a tree horizon (default 30 days); older tree pages tombstoned and structure keys destroyed; deep time travel rebuilds from the log. Separators contain key values; subject residue in trees clears within one horizon (revises D-122). | [14](14-entry-encryption-and-provenance.md) |
-| D-167 | Provenance: hiding per-record commitments in a per-transaction Merkle tree with per-subject subtrees; one ciphertext-independent content signature per transaction (revises D-120, D-142). | [14](14-entry-encryption-and-provenance.md) |
-| D-168 | Storage nodes maintain an authenticated last-writer map (blinded row ID to last write position) in the signed commit root; readers check every row is current. | [14](14-entry-encryption-and-provenance.md) |
-| D-169 | Re-keying history is an audited migration into undelegated archive windows; commitments and signatures survive; old window keys destroyed afterwards. | [14](14-entry-encryption-and-provenance.md) |
-| D-170 | Offline and relayed writes are re-encrypted under the current submission window; author content signatures kept; relaying members add a submission signature (revises D-146). | [14](14-entry-encryption-and-provenance.md) |
-| D-171 | Page header v2 (128 B, siv replaces salt, author ID added); log pages identified by partition, author, sequence; separate rebuild capability; new typestate chain ending in Entry<Verified>. | [14](14-entry-encryption-and-provenance.md) |
-| D-172 | Oblivious keyspaces: full replicas; PIR fan-out to f+1 replicas; verification failures cause no client-visible behavior; fixed padded shape (revises D-158). | [14](14-entry-encryption-and-provenance.md) |
+| D-163 | Keys (rev 2): tree pages under a per-partition, per-epoch structure key; entries under the epoch entry key (combined with the subject key for subject rows); log pages unwrapped; delegates get structure and entry keys for granted epochs. Replaces D-144. | [14](14-entry-encryption-and-provenance.md) |
+| D-164 | Synthetic-IV encryption (rev 2): stored keyed siv; key and IV derived from it (deterministic IV per SP 800-38D §8.2.1 in the FIPS suite); PRF and associated data specified per suite. Replaces D-147. | [14](14-entry-encryption-and-provenance.md) |
+| D-165 | Rebuilds copy entry ciphertext; CRDT merged values encrypted under the current epoch; shreds are log events; rebuilders cross-check write sets against records (rev 2). | [14](14-entry-encryption-and-provenance.md) |
+| D-166 | **Withdrawn (rev 2):** no tree horizon in M1; trees kept with path copying; separator residue cleared by rebuilds or explicit deep erasure (see doc 14 §10). | [14](14-entry-encryption-and-provenance.md) |
+| D-167 | Provenance (rev 2): hiding commitments in one per-transaction Merkle tree; ciphertext-independent author content statement; separate submitter statement binds the manifest; CRDT values authenticated by the cross-checked rebuild. | [14](14-entry-encryption-and-provenance.md) |
+| D-168 | Currency (rev 2): last-write positions kept inside the encrypted tree, confirmed by the rebuild cross-check, plus verified log tail; collusion residue documented; no node-side map. | [14](14-entry-encryption-and-provenance.md) |
+| D-169 | Re-keying (rev 2): re-encrypt entries under the current epoch, rebuild or reclaim dependent trees, admin-threshold re-certification, then destroy the old epoch keys themselves. | [14](14-entry-encryption-and-provenance.md) |
+| D-170 | Offline and relayed writes (rev 2): re-encrypted under the current epoch; author content statement kept; new submitter statement; data submitted in an epoch belongs to it. | [14](14-entry-encryption-and-provenance.md) |
+| D-171 | Page header v2 (rev 2, 140 B): log pages identified by partition, author, sequence, page index; siv on tree pages; member-only rebuild capability; typestate ending in Entry<Verified>. | [14](14-entry-encryption-and-provenance.md) |
+| D-172 | **Deferred to M4 (rev 2):** oblivious reads are not part of M1–M3; their design (including D-158) is redone and reviewed in isolation for M4. | [14](14-entry-encryption-and-provenance.md) |
 | D-173 | Every partition-log entry records its control-log position and log time; control log has heartbeat time entries; its head is in freshness proofs and witness co-signatures (third review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-174 | Read sessions use group-signature-style credentials: unlinkable to nodes, openable by a domain admin threshold for audit; per-principal issuance limits; revocable (finding 7; revises D-153). | [12](12-time-and-operations.md) |
 | D-175 | Leaf lineage maps both read-set and write-set leaf IDs to the newest cross-checked generation (finding 8). | [04](04-transactions-consistency-and-sync.md) |
 | D-176 | Freshness batches are ordered through consensus: one quorum certificate over one agreed latest root and control-log head per batch (finding 12; revises D-154). | [03](03-storage-integrity-and-resilience.md) |
+| D-177 | M1 scope narrowed after the doc-14 review: daily per-partition delegation, in-tree currency, no tree horizon, no oblivious reads before M4; deferred guarantees return only as separately reviewed designs. | [14](14-entry-encryption-and-provenance.md) |
 
 ## Under redesign
 
-Doc 14 (D-163 to D-172) is the redesign of entry and page encryption,
-re-keying, provenance, and oblivious reads after the third review. It is
-decided at the level of approach and awaits a focused review before
-implementation (W4–W6 remain blocked until then).
+Doc 14 revision 2 (D-163 to D-172, D-177) narrows M1 scope after its
+focused review. It awaits one more focused review before implementation;
+W4–W6 remain blocked until then.
 
 ## Proposed
 
@@ -199,4 +199,4 @@ None outstanding.
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
 - Q-13.1: Confirm the code repository name ([13](13-m0-plan.md)).
-- Q-14.1 to Q-14.3: tree horizon, last-writer map structure, verifiable-PIR construction ([14](14-entry-encryption-and-provenance.md)).
+- Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)).
