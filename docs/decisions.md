@@ -169,13 +169,23 @@ recommended during design discussion and awaiting confirmation.
 | D-160 | Code lives in a separate repository (proposed `Kontordb/kontor`); this repository remains the spec. | [13](13-m0-plan.md) |
 | D-161 | Toolchain pinned to an exact stable Rust version via `rust-toolchain.toml`. | [13](13-m0-plan.md) |
 | D-162 | CI on GitHub Actions: Defended Rust checks, no_std target builds, supply-chain checks, tests, and simulation smoke runs per PR; long runs nightly. | [13](13-m0-plan.md) |
+| D-163 | Two layers: page wrappers under a per-partition, per-epoch structure key (delegates receive it for granted epochs); entries under submission-window keys combined with subject keys. Replaces D-144. | [14](14-entry-encryption-and-provenance.md) |
+| D-164 | Synthetic-IV encryption at both layers: stored keyed siv, key derived from it, fixed nonce. Replaces D-147. | [14](14-entry-encryption-and-provenance.md) |
+| D-165 | Rebuilds copy entry ciphertext verbatim; per-entry overhead (~100 B) budgeted in M0 benchmarks. | [14](14-entry-encryption-and-provenance.md) |
+| D-166 | Trees are a cache with a tree horizon (default 30 days); older tree pages tombstoned and structure keys destroyed; deep time travel rebuilds from the log. Separators contain key values; subject residue in trees clears within one horizon (revises D-122). | [14](14-entry-encryption-and-provenance.md) |
+| D-167 | Provenance: hiding per-record commitments in a per-transaction Merkle tree with per-subject subtrees; one ciphertext-independent content signature per transaction (revises D-120, D-142). | [14](14-entry-encryption-and-provenance.md) |
+| D-168 | Storage nodes maintain an authenticated last-writer map (blinded row ID to last write position) in the signed commit root; readers check every row is current. | [14](14-entry-encryption-and-provenance.md) |
+| D-169 | Re-keying history is an audited migration into undelegated archive windows; commitments and signatures survive; old window keys destroyed afterwards. | [14](14-entry-encryption-and-provenance.md) |
+| D-170 | Offline and relayed writes are re-encrypted under the current submission window; author content signatures kept; relaying members add a submission signature (revises D-146). | [14](14-entry-encryption-and-provenance.md) |
+| D-171 | Page header v2 (128 B, siv replaces salt, author ID added); log pages identified by partition, author, sequence; separate rebuild capability; new typestate chain ending in Entry<Verified>. | [14](14-entry-encryption-and-provenance.md) |
+| D-172 | Oblivious keyspaces: full replicas; PIR fan-out to f+1 replicas; verification failures cause no client-visible behavior; fixed padded shape (revises D-158). | [14](14-entry-encryption-and-provenance.md) |
 
 ## Under redesign
 
-The entry and page encryption, re-keying, provenance, and oblivious-read
-encryption subsystem is being redesigned as one document (doc 14) after the
-third review. D-144 and D-147 are superseded; D-142, D-146, and D-158 are
-under revision. Do not implement these until doc 14 is decided.
+Doc 14 (D-163 to D-172) is the redesign of entry and page encryption,
+re-keying, provenance, and oblivious reads after the third review. It is
+decided at the level of approach and awaits a focused review before
+implementation (W4–W6 remain blocked until then).
 
 ## Proposed
 
@@ -185,3 +195,4 @@ None outstanding.
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
 - Q-13.1: Confirm the code repository name ([13](13-m0-plan.md)).
+- Q-14.1 to Q-14.3: tree horizon, last-writer map structure, verifiable-PIR construction ([14](14-entry-encryption-and-provenance.md)).

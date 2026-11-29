@@ -157,7 +157,7 @@ A single untrusted node can fork or roll back history. Mitigations:
 | Subject's rows and chunks | Under the subject key |
 | Committed-log record payloads and their inner commitments (D-151) | Under the subject key; only the record's existence and envelope remain |
 | Secondary-index entries for those rows | Under the subject key |
-| B-tree separators | Opaque row IDs, never key values derived from subject data |
+| B-tree separators | Contain key values (needed for ordered scans); subject-derived separators clear within one tree horizon (D-166) |
 | Audit entries about the subject | Name the subject by a pseudonym encrypted under the subject key |
 | Uniqueness and blinded hashes | Tombstoned (D-121) at deletion |
 
