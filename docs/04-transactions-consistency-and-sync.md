@@ -49,8 +49,14 @@ Storage nodes must detect conflicts without plaintext.
 - **Fallback.** Readers can always verify by replaying the log from the last
   accepted tree. A wrong rebuild is detectable by any key holder and is
   attributable, because rebuilds are signed.
-- **Offline writes** are logical records, so on reconnect they are simply
-  ordered and conflict-checked; no tree rebasing is needed.
+- **Offline writes** are logical records, so on reconnect they are ordered
+  and conflict-checked; no tree rebasing is needed.
+- **Re-encryption on reconnect (D-146).** Epochs rotate daily and nodes
+  reject writes under retired epochs (D-126). So on reconnect the client
+  re-encrypts and re-signs queued records under the current epoch, keeping
+  the original inner signature (D-120) and offline timestamp inside. A
+  device removed while offline no longer holds the current epoch key, so
+  its offline writes are rejected.
 - Log records are stored in fixed-size encrypted pages like everything else
   (D-51), and are covered by the write manifest (D-106).
 
