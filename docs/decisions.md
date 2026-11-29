@@ -35,7 +35,7 @@ recommended during design discussion and awaiting confirmation.
 | D-26 | A domain cannot hold data until a verified recovery path exists, unless the owner explicitly chooses "None". | [02](02-tenancy-and-recovery.md) |
 | D-27 | Periodic liveness checks of recovery shares, with warnings when a policy is at risk. | [02](02-tenancy-and-recovery.md) |
 | D-28 | Consensus is pluggable behind an interface; HotStuff-2 is the first implementation. (was P-8) | [04](04-transactions-consistency-and-sync.md) |
-| D-29 | A separate BFT ordering layer orders all transactions (blinded sets and hashes only); storage shards hold pages. | [04](04-transactions-consistency-and-sync.md) |
+| D-29 | A separate BFT ordering layer (one per home region, see D-58) orders all transactions (blinded sets and hashes only); storage shards hold pages. | [04](04-transactions-consistency-and-sync.md) |
 | D-30 | Fault budget *f* is configurable with no default; operators choose at deploy time. | [04](04-transactions-consistency-and-sync.md) |
 | D-31 | Key encapsulation is post-quantum only: ML-KEM, no classical component. (was P-9) | [01](01-architecture-trust-and-keys.md) |
 | D-32 | Every transaction carries a hybrid Ed25519 + ML-DSA signature. | [01](01-architecture-trust-and-keys.md) |

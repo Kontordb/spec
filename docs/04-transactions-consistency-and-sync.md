@@ -81,7 +81,8 @@ Notes:
   HotStuff-2 is the first implementation: simple, well analyzed, low latency
   at 4–7 replicas. A DAG-based protocol (for example Mysticeti) can be added
   later without changing the rest of the system.
-- **Separate ordering layer (D-29).** One BFT group orders all transactions,
+- **Separate ordering layer (D-29).** Within a home region (D-58), one BFT
+  group orders all transactions,
   handling only blinded read/write sets, hashes, and signatures. Storage
   shards hold encrypted pages and replicate them. A single global order makes
   cross-shard transactions strictly serializable without two-phase commit.
