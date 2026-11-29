@@ -128,7 +128,7 @@ Properties:
     they are granted, never the epoch key.
   - Storage nodes reject writes under retired epochs and under revoked or
     expired delegation certificates. Revocations are published to the
-    committed log, so every node learns them.
+    plaintext control log (D-150), so every node learns them.
   - Compaction never re-encrypts history into a window a delegate holds.
   - Column-level delegation is allowed only on separately sealed column
     groups; otherwise the grant's scope is whole rows, and the grant says so.

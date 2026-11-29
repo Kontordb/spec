@@ -8,7 +8,7 @@ Daily and hourly rotations (D-44), delegation windows (D-126), the offline
 window (D-56), liveness checks (D-27), and policy-change delays (D-128) all
 need time, but wall clocks are untrusted (11 §2.1).
 
-- **Log time (D-131).** In clusters, every committed log entry carries the
+- **Log time (D-131).** In clusters, every control-log entry carries the
   median of the clock readings of the 2f + 1 replicas that ordered it. The
   median is robust to up to *f* lying replicas. All expiries, windows, and
   rotations are evaluated against log time, never against a single clock.
@@ -29,7 +29,7 @@ need time, but wall clocks are untrusted (11 §2.1).
   key and by a domain admin, and the change is recorded in the committed
   log.
 - **Node keys (D-134).** A compromised storage or ordering node is revoked
-  by a signed log entry from the operator plus the quorum, removed from the
+  by a signed control-log entry (D-150) from the operator plus the quorum, removed from the
   replica set (§4), and its signatures are accepted only up to the
   revocation point.
 - **Old signatures (D-135).** Signatures made before a key's logged
