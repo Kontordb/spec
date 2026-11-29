@@ -98,7 +98,7 @@ security fixes land once:
 All forms compile to the same IR (D-19). Keywords are illustrative until the
 grammar is written; the structure is decided.
 
-### 7.1 Keyspaces are SQL schemas (D-77)
+### 6.1 Keyspaces are SQL schemas (D-77)
 
 A keyspace is a SQL schema. Tables inside it inherit its mode, retention,
 and access mode.
@@ -113,7 +113,7 @@ CREATE KEYSPACE medical
   ACCESS OBLIVIOUS;          -- ORAM for the whole keyspace (D-80)
 ```
 
-### 7.2 Sealing: inline or separate (D-78)
+### 6.2 Sealing: inline or separate (D-78)
 
 Both forms are supported and are equivalent.
 
@@ -134,7 +134,7 @@ SEAL billing.orders BY (region);
 SEAL billing.orders BY SUBJECT (customer);
 ```
 
-### 7.3 Resealing is a migration (D-81)
+### 6.3 Resealing is a migration (D-81)
 
 Changing sealing on a table that holds data starts a background re-keying:
 pages are re-encrypted under the new partition keys, the old keys are
@@ -144,7 +144,7 @@ shredded when it completes, and the change is recorded in the audit log.
 SEAL billing.orders BY (region, tier);
 ```
 
-### 7.4 Policies that keys cannot enforce (D-79)
+### 6.4 Policies that keys cannot enforce (D-79)
 
 A schema is rejected unless every non-sealed policy is explicitly marked
 `ADVISORY` or `DELEGATED`. There are no silently weak rules.
@@ -157,7 +157,7 @@ CREATE POLICY own_rows
   ADVISORY;
 ```
 
-### 7.5 Retention (D-82)
+### 6.5 Retention (D-82)
 
 The keyspace sets the default. A table may shorten it only if marked
 `NONCRITICAL`.
@@ -173,7 +173,7 @@ CREATE TABLE app.sessions (...)
 Policy floors (D-23) set by a parent domain bound what retention a child may
 choose.
 
-### 7.6 Mergeable keyspaces use CRDT column types (D-83)
+### 6.6 Mergeable keyspaces use CRDT column types (D-83)
 
 In a `MERGEABLE` keyspace, every column must use an explicit merge type;
 plain types are rejected, so merge behavior is always intentional.

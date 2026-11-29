@@ -25,8 +25,8 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   without one. This defeats stale-root, rollback, and fork attacks by up to
   *f* Byzantine nodes.
 - **Signed writes.** Every transaction is signed by its author (or a delegate
-  plus delegation certificate). Nodes verify before ordering; clients verify
-  on read.
+  plus delegation certificate). Storage shards verify signatures after
+  ordering (D-55, D-123); clients verify on read.
 - **Tamper-evident audit log (D-15).** An append-only, hash-chained log of
   **everything**: commits, reads, grants, membership and policy changes.
   Entries are encrypted to the domain, so storage nodes cannot read them.
@@ -41,21 +41,21 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   transparency log with witness co-signing. Domains may use public witnesses
   or run their own.
 
-### 1.9 Quorum certificate size
+### 2.0 Quorum certificate size
 
 Post-quantum signatures cannot be aggregated, so a quorum certificate is
 2f + 1 hybrid signatures (about 10 KB at f = 1 and 17 KB at f = 2). Clients
 verify each root's certificate once and cache the result; per-page proofs
 then chain to the cached root, so the cost is per root, not per read.
 
-### 2.0 Freshness (D-124)
+### 2.1 Freshness (D-124)
 
 A quorum certificate proves a root was committed, not that it is the latest.
 A strictly serializable read therefore includes a client-chosen nonce, and
 2f + 1 replicas sign "the latest root as of this nonce". Snapshot reads
 (D-13) may skip this and are labeled as possibly stale.
 
-### 2.1 Single-node and crash-only modes
+### 2.2 Single-node and crash-only modes
 
 A single untrusted node can fork or roll back history. Mitigations:
 
@@ -90,8 +90,9 @@ A single untrusted node can fork or roll back history. Mitigations:
 
 - **Checksums and hashes on everything.** Hashes cover ciphertext, so
   storage nodes verify integrity **without keys**.
-- **Background scrubbing** on every node compares pages against the Merkle
-  structure.
+- **Background scrubbing** on every node compares pages against the write
+  manifest (D-106), since nodes cannot read the Merkle structure inside
+  encrypted pages.
 - **Repair** from replicas or from erasure-coded parity (Reed–Solomon across
   nodes or failure domains). Code parameters are derived from *f* so data
   survives f Byzantine plus f crashed or corrupted nodes (D-52);

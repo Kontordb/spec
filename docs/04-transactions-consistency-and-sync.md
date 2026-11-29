@@ -58,8 +58,9 @@ Notes:
   conflict detection for ranges, but correct. Exact rules across rebuilds
   that split or merge leaves are Q-4.6.
 - **Uniqueness constraints** use blinded values: the node checks that no
-  committed entry has the same HMAC. It learns equality within a keyspace,
-  not the value.
+  committed entry has the same HMAC. It learns equality within a partition (or
+  across partitions sharing a keyspace-wide blinding key, D-117), not the
+  value.
 - **Leakage.** Nodes learn how often the same blinded identifier is touched.
   Accepted by default. ORAM keyspaces use one keyspace-wide conflict
   identifier instead, hiding which rows are written at the cost of

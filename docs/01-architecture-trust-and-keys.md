@@ -61,9 +61,10 @@ enclave is available. Nothing in the security argument depends on them.
 ```
 Domain root key (never leaves clients; protected by recovery policy, see 02)
  └── Keyspace key
-      └── Epoch key  (rotates; see §5)
-           └── Per-page data keys / AEAD nonces (derived)
- └── Blinding key   (HMAC key for blinded identifiers, per keyspace)
+      └── Epoch key  (rotates daily; see §5)
+           └── Window key  (hourly; delegates receive only these, D-126)
+                └── Per-page data keys (derived)
+ └── Blinding key   (keyed hash for blinded identifiers, per sealed partition, D-117)
  └── Grant keys     (wrap keys for other principals or delegates)
 ```
 

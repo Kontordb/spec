@@ -1,6 +1,6 @@
 # 10 — Page Format
 
-Status: **Draft**. Structure decided (D-102 to D-105). Implements D-14,
+Status: **Draft**. Structure decided (D-102 to D-108, revised by D-115). Implements D-14,
 D-17, D-51, and cipher suites from [09](09-cipher-suites.md).
 
 ## 1. Page size (D-102)
@@ -71,7 +71,7 @@ hash      = suite_hash("kontor/v1/page-hash" || header || ciphertext || tag)
   (D-115, D-117). Partition roots and the committed-log head are combined
   into a **domain commit root**, which is the
   value signed by the quorum (D-14) or, in single-node mode, by the node and
-  gossiped between clients (03 §2.1).
+  gossiped between clients (03 §2.2).
 
 ### 3.1 Write manifest (node-visible integrity, D-106)
 

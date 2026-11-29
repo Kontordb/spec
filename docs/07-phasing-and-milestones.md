@@ -70,7 +70,7 @@ key hierarchy, recovery, and shredding designs.
 | Clients | Python, TypeScript/JS, Swift, Kotlin, Go together (D-61) |
 | Platforms | Linux, macOS, Windows, iOS, Android, WASM browser (D-62) |
 | Offline | Serializable keyspaces with tentative offline writes syncing to a single node (D-12, D-56) |
-| Delegation | Scoped, epoch-bounded delegation keys (D-7, D-8); optional enclave binding |
+| Delegation | Scoped delegation with hourly window keys (D-7, D-8, D-126); optional enclave binding |
 | Extensions | WASM extensions with approval and capabilities (D-34, D-35, D-39) |
 | Audit | Optional external anchoring via C2SP logs (D-16, D-54) |
 | Stability | On-disk format, wire protocol, and IR frozen with compatibility guarantees |
