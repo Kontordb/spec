@@ -98,6 +98,14 @@ page_key   = KDF(window_key,
 - The AEAD associated data binds suite ID, domain, keyspace, page number,
   version, and epoch ([01](01-architecture-trust-and-keys.md) §3).
 
+## 5.0 Two layers: entries and pages (D-144)
+
+Each row entry is encrypted under a key derived from the **window key it was
+written in**; the page is an outer AEAD wrapper over those entries. Rebuilds
+re-wrap pages but never re-key entries, so moving an old row into a new page
+does not move it into a newer window. A delegate can therefore decrypt only
+rows from the windows it was granted, whatever page they sit in.
+
 ## 5.1 Moving between suites (D-98)
 
 An existing domain can move to a different suite as a background migration,
