@@ -48,6 +48,15 @@ pub trait WallClock {
 }
 ```
 
+```rust
+/// Trusted time: log time from the control log (D-131), monotonic and
+/// robust to f lying replicas. The only time used for expiries,
+/// windows, and rotations (D-155).
+pub trait TrustedTime {
+    fn log_time(&self) -> LogTime;
+}
+```
+
 ### 2.2 Randomness
 
 ```rust

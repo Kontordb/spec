@@ -159,6 +159,9 @@ recommended during design discussion and awaiting confirmation.
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
 | D-151 | In tables with a declared subject, log record payloads and inner commitments are under the subject key, so shredding reaches the log (second review finding 7). | [03](03-storage-integrity-and-resilience.md) |
 | D-152 | With static recovery codes, the recovery slot is rewritten and tombstoned each deletion epoch and deletion completes when online devices rotate; residual risk (code plus an archived old slot) documented (second review finding 8). | [03](03-storage-integrity-and-resilience.md) |
+| D-153 | Reads and rate limits use unlinkable domain-issued session credentials; identity signatures only on writes (second review finding 9). | [12](12-time-and-operations.md) |
+| D-154 | Freshness proofs are batched: one signed Merkle root of nonces per interval (default 10 ms) (finding 11). | [03](03-storage-integrity-and-resilience.md) |
+| D-155 | Signature validity after revocation is decided by order in the control log, not claimed time; a TrustedTime capability exposes log time (finding 12). | [12](12-time-and-operations.md) |
 
 ## Proposed
 
