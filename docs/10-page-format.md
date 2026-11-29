@@ -14,8 +14,8 @@ written.
 
 ```
 ┌───────────────────────────── 16 KiB ─────────────────────────────┐
-│ Header (plaintext, 104 B) │ Encrypted body          │ AEAD tag    │
-│                          │ (page_size - 120 B)     │ (16 B)      │
+│ Header (plaintext, 120 B) │ Encrypted body          │ AEAD tag    │
+│                          │ (page_size - 136 B)     │ (16 B)      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -31,12 +31,13 @@ decrypt. The whole header is AEAD associated data, so it cannot be altered.
 | `suite_id` | 2 | D-93 |
 | `domain_id` | 16 | Stable opaque ID (D-47) |
 | `keyspace_id` | 16 | Opaque, random |
+| `partition_id` | 16 | Blinded sealed-partition ID; nodes enforce per-partition write rights (D-117, D-148) |
 | `page_no` | 8 | |
-| `version` | 8 | Commit version that wrote this page |
+| `version` | 8 | For log pages, the author's client sequence number; for rebuilt pages, the log position the rebuild ends at (D-148) |
 | `epoch` | 8 | Epoch key used (D-44) |
 | `window` | 8 | Window index of the page wrapper key (D-126) |
 | `salt` | 32 | Random for fresh writes, log-derived for rebuilds ([09](09-cipher-suites.md) §5, D-147) |
-| **Total** | **104** | |
+| **Total** | **120** | |
 
 All integers are big-endian. Page type, tree level, and entry counts are
 inside the encrypted body, so storage nodes do not learn tree shape from
@@ -74,14 +75,20 @@ hash      = suite_hash("kontor/v1/page-hash" || header || ciphertext || tag)
   value signed by the quorum (D-14) or, in single-node mode, by the node and
   gossiped between clients (03 §2.2).
 
-### 3.1 Write manifest (node-visible integrity, D-106)
+### 3.1 Write manifests (node-visible integrity, D-106, D-148)
 
 Child hashes live inside encrypted parent pages, so storage nodes cannot read
-them. For self-healing without keys (03 §4), each signed transaction also
-carries a plaintext **write manifest**: `(keyspace_id, page_no, version,
-hash)` for every page it writes. Nodes store the manifest and scrub pages
-against it. It reveals nothing nodes do not already see (which pages were
-written, and when).
+them. For self-healing without keys (03 §4), nodes scrub against signed
+plaintext manifests of `(keyspace_id, partition_id, page_no, version, hash)`:
+
+- **Log manifest.** Signed by the transaction's author, covering its log
+  pages. Pages are identified by the author's own sequence number, not by a
+  commit version, since the commit position is assigned only after ordering.
+- **Rebuild manifest.** Signed by the cross-checked rebuilder pair (D-116),
+  covering the tree pages a rebuild produces.
+
+Manifests reveal nothing nodes do not already see: which pages were written,
+in which partition, and when.
 
 ## 4. Writing new versions (D-105, revised by D-115)
 

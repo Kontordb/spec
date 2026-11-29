@@ -154,6 +154,7 @@ recommended during design discussion and awaiting confirmation.
 | D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
 | D-146 | Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
 | D-147 | Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
+| D-148 | Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 
 ## Proposed
 
