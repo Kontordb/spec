@@ -32,6 +32,13 @@ Storage nodes must detect conflicts without plaintext.
 
 - The **committed log is authoritative.** Tree pages are a derived,
   verifiable cache of it.
+- **Log authentication (D-149).** Each partition's log is hash-chained. Its
+  head is included in the domain commit root and in freshness proofs
+  (D-124), so a node that withholds a segment breaks the chain visibly.
+- **Control log (D-150).** Facts storage nodes must act on (revocations,
+  reconfigurations, readiness signals, log time) go in a separate signed,
+  hash-chained, **plaintext** control log, which holds no tenant data.
+  Encrypted partition logs are never used to tell nodes anything.
 - **Rebuild.** Any member (never a delegate, D-145) holding the partition's write keys may
   fold a span of the committed log into new tree pages. Folding is
   deterministic: the same tree plus the same log span produces bit-identical
