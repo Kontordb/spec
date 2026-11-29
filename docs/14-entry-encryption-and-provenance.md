@@ -1,7 +1,7 @@
 # 14 — Entry Encryption, Re-keying, and Provenance (M1 scope)
 
-Status: **Draft, revision 3** (fixes from the revision-2 review, D-178 to
-D-186). Replaces D-144 and D-147 and revises D-120,
+Status: **Draft, revision 4** (fixes from the revision-2 review, D-178 to
+D-186, and the revision-3 confirmation review, D-187 to D-191). Replaces D-144 and D-147 and revises D-120,
 D-122, D-126, D-142, D-146, D-151, and D-158 (decisions D-163 to D-172,
 revised in place, plus D-177). Revision 1 drew two critical findings
 in a focused review. Revision 2 narrows what M1 promises (D-177), keeps the
@@ -37,7 +37,13 @@ subject    entry key for SEALED BY SUBJECT rows:
     pages to the fixed page size, so entry boundaries and exact sizes are
     hidden. Commitments and Merkle paths are inside entries.
   - **Remaining leakage, documented:** number of transactions, their size
-    class, timing, and author ID. So no
+    class, timing, author ID, and the sizes of their blinded read and write
+    sets (how many rows each touches).
+  - **Layout (D-190).** A log page holds the envelope then the padded
+    entries. The envelope (two hybrid signatures, about 6.7 KB, plus
+    blinded sets) may exceed small page sizes; it then continues in
+    overflow log pages with `page_index` continuing, all covered by the
+    submitter's manifest. So no
   log-level key exists that could be destroyed by mistake, which fixes the
   revision-1 finding that destroying tree keys destroyed the log.
 - **Tree pages** are wrapped under `S_e` for the epoch of the **log position
@@ -91,12 +97,14 @@ cipher = AEAD(key, iv, ad, plaintext)
 ## 4. Rebuilds (D-165)
 
 - Rebuilds copy entry ciphertext verbatim. Only tree pages are new, wrapped
-  under the current `S_e`.
+  under `S_e` for the epoch of the rebuild's end position (D-179).
 - **CRDT merged values** cannot be copied, because they are computed. They
   are encrypted under the entry key of the rebuild's end-position epoch,
   combined with the subject key for subject rows, so shredding reaches them
   (D-151). Their `blind` and associated data are derived deterministically
-  from the log span (`KDF(N_e, "kontor/v1/merge-blind" || span)`), so
+  per row (`KDF(N_e, "kontor/v1/merge-blind" || row_id || end_position)`,
+  with associated data `partition_id || row_id || end_position`, D-188), so
+  equal merged values never produce equal ciphertexts and
   rebuilds stay byte-identical (D-179). They are readable by that epoch's
   delegates; grants say so.
 - **Shreds are log events (D-182).** A subject deletion appends a shred
@@ -109,16 +117,23 @@ cipher = AEAD(key, iv, ad, plaintext)
     and the key-destruction conditions of D-118 hold, so no rebuild of an
     earlier span is still outstanding when the subject secret is destroyed.
   - A shred's blinded write set is a single per-subject tombstone ID, not
-    the subject's row IDs, so nodes cannot group a subject's rows.
+    the subject's row IDs, so nodes cannot group a subject's rows. That
+    tombstone ID is the shred's **expected** write set, and the write-set
+    check below exempts shred entries from row comparison (D-189).
 - **Write-set check (D-185).** Rebuilders compare every transaction's
   blinded write set, and its blinded leaf IDs (D-156, D-175), with the rows
   its decrypted records actually touch. This **detects** an authorized
   writer that under- or over-declared; it cannot undo a conflict decision
   already made. Deterministic rule: a mismatched transaction is applied as
-  a no-op by every rebuild, flagged in the rebuild manifest, and attributed
-  to its author.
-- Per-entry overhead (siv 32, tag 16, provenance reference §5) is about
-  80 bytes, and is part of the M0 leaf-encoding benchmarks (Q-10.1).
+  a no-op by every rebuild **and every replay**, including readers applying
+  the log tail, flagged in the rebuild manifest, and attributed to its
+  author. Delegates, who cannot check subject rows, defer to the next
+  cross-checked tree for those rows (D-189).
+- Per-entry overhead: siv 32, tag 16, leaf reference (author ID 16, seq 8,
+  page index 4, record index 2, last-write position 8), plus a Merkle path
+  of 32 bytes × log₂(records per transaction) inside the entry. Roughly
+  120 bytes for small transactions; measured in the M0 leaf-encoding
+  benchmarks (Q-10.1).
 
 ## 5. Provenance (D-167)
 
@@ -130,13 +145,15 @@ cipher = AEAD(key, iv, ad, plaintext)
   rows verifiable after a shred, and the subtrees revealed how many subjects
   a transaction touched.
 - **Author content statement**, which does not depend on any ciphertext:
-  `sign(author, "txn" || partition_id || author_id || seq || R ||
+  `sign(author, "txn" || blinded_partition_id || author_id || seq || R ||
   blinded_read_set || blinded_write_set || V)`.
 - **Submitter statement.** Whoever submits the transaction (the author, or
   a relaying member, §8) signs `H(content statement) || H(manifest)`. This
   keeps the D-123 binding between the transaction and its pages even after
   re-encryption, which fixes the revision-1 manifest finding.
-- **Leaf entries** carry `(log position, record index)`. A reader fetches
+- **Leaf entries** carry `(author_id, seq, page_index, record_index)` and the
+  log position, so readers can rebuild the entry's associated data without
+  fetching the log (D-190). A reader fetches
   the transaction's statement once, verifies it, and caches it. It then
   checks `c_i` against `R` using the record's Merkle path, which is stored
   **inside** the encrypted entry, so nodes cannot see which record's path a
@@ -163,14 +180,20 @@ cipher = AEAD(key, iv, ad, plaintext)
 Used for forward secrecy, member removal, resealing (D-81), and suite
 migration (D-98):
 
-1. Members re-encrypt each log entry under a **fresh key for its original
-   epoch**: `N'_e = KDF(new_epoch_secret, "kontor/v1/rekey" || partition_id
-   || e)`. Delegation scope therefore survives re-keying: a delegate of the
-   current epoch still reads only the current epoch (D-184). `blind_i`, the
-   commitments, and the author content statements are unchanged, so they
-   still verify.
+1. Members derive, **for each re-keyed epoch e**, a fresh entry key `N'_e`
+   and structure key `S'_e` from a one-time `rekey_secret`:
+   `N'_e = KDF(rekey_secret, "kontor/v1/rekey-entry" || partition_id || e)`,
+   `S'_e = KDF(rekey_secret, "kontor/v1/rekey-structure" || partition_id || e)`.
+   Each is stored as its **own deletion-tree leaf** (step 5), and
+   `rekey_secret` is destroyed immediately after derivation, so it never
+   becomes a long-lived key and each epoch can later be destroyed on its own
+   (D-187). Entries are re-encrypted under `N'_e` for their original epoch,
+   so delegation scope survives re-keying: a delegate of the current epoch
+   still reads only the current epoch (D-184). `blind_i`, the commitments,
+   and the author content statements are unchanged, so they still verify.
 2. Members rebuild every retained tree version that references old entries,
-   or mark it for reclamation, so that no live tree depends on keys about
+   wrapping each under `S'_e` for its end-position epoch, or mark it for
+   reclamation, so that no live tree depends on keys about
    to be destroyed.
 3. An admin-threshold re-certification record (D-143) maps the old log
    segments and manifests to the new ones. It is cross-checked by an
@@ -182,7 +205,13 @@ migration (D-98):
    keys are not wrapped under a long-lived keyspace key, because copies of
    that wrapping would survive in history and backups. They are leaves of a
    key-deletion tree with the same custody rules as the deletion root
-   (D-118), so destroying one really destroys it.
+   (D-118), so destroying one really destroys it. When re-keying follows a
+   member removal, the deletion-tree root is **rotated before** any new
+   leaves are inserted, so the removed member's old root cannot unwrap them
+   (D-187).
+6. **Residue, documented.** The static-recovery-code residue (D-152) applies
+   to re-keying as well: someone holding a printed code and an old recovery
+   slot archived by a malicious node could recover pre-re-key epoch keys.
 
 Resealing moves rows to new partitions, and the migration records each
 moved record's old and new positions. Currency (§6) is rebuilt by the
@@ -195,9 +224,11 @@ post-migration rebuild; no storage-node map needs repopulating.
   submitter statement covers the new manifest (§5).
 - A relaying member may submit on behalf of an absent author in mergeable
   keyspaces, signing the submitter statement itself.
-- **Dedup and pre-check (D-185).** The ordering layer rejects any
-  `(partition_id, author_id, seq)` already ordered, so a relay and a
-  reconnecting author cannot both apply the same transaction. Before a
+- **Dedup and pre-check (D-185, D-191).** A `(partition_id, author_id, seq)`
+  counts as used only once storage shards have verified that transaction's
+  author content statement. An invalid submission under someone else's
+  author ID therefore cannot burn their sequence number, while a relay and a
+  reconnecting author still cannot both apply the same valid transaction. Before a
   transaction's conflict entries count, storage shards must verify both the
   author content statement and the submitter statement, plus the
   submitter's write or relay capability.

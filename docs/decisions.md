@@ -170,12 +170,12 @@ recommended during design discussion and awaiting confirmation.
 | D-161 | Toolchain pinned to an exact stable Rust version via `rust-toolchain.toml`. | [13](13-m0-plan.md) |
 | D-162 | CI on GitHub Actions: Defended Rust checks, no_std target builds, supply-chain checks, tests, and simulation smoke runs per PR; long runs nightly. | [13](13-m0-plan.md) |
 | D-163 | Keys (rev 2): tree pages under a per-partition, per-epoch structure key; entries under the epoch entry key (combined with the subject key for subject rows); log pages unwrapped; delegates get structure and entry keys for granted epochs. Replaces D-144. | [14](14-entry-encryption-and-provenance.md) |
-| D-164 | Synthetic-IV encryption (rev 2): stored keyed siv; key and IV derived from it (deterministic IV per SP 800-38D §8.2.1 in the FIPS suite); PRF and associated data specified per suite. Replaces D-147. | [14](14-entry-encryption-and-provenance.md) |
-| D-165 | Rebuilds copy entry ciphertext; CRDT merged values encrypted under the current epoch; shreds are log events; rebuilders cross-check write sets against records (rev 2). | [14](14-entry-encryption-and-provenance.md) |
+| D-164 | Synthetic-IV encryption (rev 2): stored keyed siv; key and IV derived from it (FIPS status per D-181); PRF and associated data specified per suite. Replaces D-147. | [14](14-entry-encryption-and-provenance.md) |
+| D-165 | Rebuilds copy entry ciphertext; CRDT merged values encrypted under the end-position epoch (D-179); shreds are log events; rebuilders cross-check write sets against records (rev 2). | [14](14-entry-encryption-and-provenance.md) |
 | D-166 | **Withdrawn (rev 2):** no tree horizon in M1; trees kept with path copying; separator residue cleared by rebuilds or explicit deep erasure (see doc 14 §10). | [14](14-entry-encryption-and-provenance.md) |
 | D-167 | Provenance (rev 2): hiding commitments in one per-transaction Merkle tree; ciphertext-independent author content statement; separate submitter statement binds the manifest; CRDT values authenticated by the cross-checked rebuild. | [14](14-entry-encryption-and-provenance.md) |
 | D-168 | Currency (rev 2): last-write positions kept inside the encrypted tree, confirmed by the rebuild cross-check, plus verified log tail; collusion residue documented; no node-side map. | [14](14-entry-encryption-and-provenance.md) |
-| D-169 | Re-keying (rev 2): re-encrypt entries under the current epoch, rebuild or reclaim dependent trees, admin-threshold re-certification, then destroy the old epoch keys themselves. | [14](14-entry-encryption-and-provenance.md) |
+| D-169 | Re-keying (rev 2, refined by D-184 and D-187): re-encrypt entries under fresh per-origin-epoch keys, rebuild or reclaim dependent trees, admin-threshold re-certification, then destroy the old epoch keys themselves. | [14](14-entry-encryption-and-provenance.md) |
 | D-170 | Offline and relayed writes (rev 2): re-encrypted under the current epoch; author content statement kept; new submitter statement; data submitted in an epoch belongs to it. | [14](14-entry-encryption-and-provenance.md) |
 | D-171 | Page header v2 (rev 2, 140 B): log pages identified by partition, author, sequence, page index; siv on tree pages; member-only rebuild capability; typestate ending in Entry<Verified>. | [14](14-entry-encryption-and-provenance.md) |
 | D-172 | **Deferred to M4 (rev 2):** oblivious reads are not part of M1–M3; their design (including D-158) is redone and reviewed in isolation for M4. | [14](14-entry-encryption-and-provenance.md) |
@@ -193,12 +193,16 @@ recommended during design discussion and awaiting confirmation.
 | D-184 | Re-keying re-encrypts each entry under a fresh key for its original epoch, preserving delegation scope. | [14](14-entry-encryption-and-provenance.md) |
 | D-185 | Ordering rejects repeated (partition, author, seq); both statements and the submitter's capability are verified before conflicts count; write-set checks cover leaf IDs, detect mismatches, and apply mismatched transactions as no-ops. | [14](14-entry-encryption-and-provenance.md) |
 | D-186 | Retained historical epoch keys are leaves of a key-deletion tree with D-118 custody, not wrapped under a long-lived keyspace key. | [14](14-entry-encryption-and-provenance.md) |
+| D-187 | Re-keying derives a fresh entry and structure key per epoch from a one-time secret destroyed immediately; each is its own deletion-tree leaf; the deletion-tree root rotates before new leaves after a member removal; recovery-code residue documented for re-keying. | [14](14-entry-encryption-and-provenance.md) |
+| D-188 | CRDT merged-value blind and associated data are derived per row from (row ID, rebuild end position). | [14](14-entry-encryption-and-provenance.md) |
+| D-189 | A shred's expected write set is its tombstone ID (exempt from row comparison); the mismatch no-op rule applies to every replay, and delegates defer to the next cross-checked tree for subject rows. | [14](14-entry-encryption-and-provenance.md) |
+| D-190 | Leaf entries carry author, seq, page and record indices; log-page layout specified with envelope overflow pages; author statements sign the blinded partition ID; blinded-set sizes added to documented leakage. | [14](14-entry-encryption-and-provenance.md) |
+| D-191 | A (partition, author, seq) counts as used only after shards verify that transaction's author statement, so invalid submissions cannot burn another author's sequence number. | [14](14-entry-encryption-and-provenance.md) |
 
 ## Under redesign
 
-Doc 14 revision 3 (D-163 to D-172, D-177 to D-186). Revision 2's review
-found no critical issues; revision 3 fixes its majors. One confirmation
-review remains before W4–W6 unblock.
+Doc 14 revision 4 (D-163 to D-172, D-177 to D-191). The last two reviews
+found no critical issues; revision 4 fixes the remaining majors.
 
 ## Proposed
 
