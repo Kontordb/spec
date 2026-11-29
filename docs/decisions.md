@@ -200,10 +200,12 @@ recommended during design discussion and awaiting confirmation.
 | D-191 | A (partition, author, seq) counts as used only after shards verify that transaction's author statement, so invalid submissions cannot burn another author's sequence number. | [14](14-entry-encryption-and-provenance.md) |
 | D-192 | Subject key generations: a shred retires the subject's current key generation; later writes for the same subject use a fresh one (found by TLA+ model checking). | [14](14-entry-encryption-and-provenance.md) |
 
-## Under redesign
+## Encryption subsystem status
 
-Doc 14 revision 4 (D-163 to D-172, D-177 to D-191). The last two reviews
-found no critical issues; revision 4 fixes the remaining majors.
+Doc 14 revision 4 (D-163 to D-172, D-177 to D-192). The last two reviews
+found no critical issues; revision 4 fixes the remaining majors. TLA+ models
+of rebuild cross-checking, shreds, dedup, and key custody pass
+([tla/](../tla/README.md)); W4–W6 are unblocked.
 
 ## Proposed
 

@@ -7,7 +7,7 @@ change fixed.
 
 | Model | Checks | Decisions | Result |
 |-------|--------|-----------|--------|
-| `Rebuild.tla` (`MCRebuild.cfg`) | Accepted trees equal the spec fold of the log despite one faulty rebuilder; shreds respected; no rebuild ever needs a destroyed subject secret | D-116, D-182, D-185, D-189, D-192 | See below |
+| `Rebuild.tla` (`MCRebuild.cfg`) | Accepted trees equal the spec fold of the log despite one faulty rebuilder; shreds respected; no rebuild ever needs a destroyed subject secret | D-116, D-182, D-185, D-189, D-192 | Passes (2.1 M distinct states, exhaustive within bounds) after the D-192 fix |
 | `Dedup.tla` (`Dedup_verified.cfg`) | No transaction applied twice; no valid transaction's sequence number burned by forged submissions or relays | D-185, D-191 | Passes |
 | `Dedup.tla` (`Dedup_ordering.cfg`) | Same, under the earlier dedup-at-ordering rule | — | Fails `NoBurn`, as expected |
 | `KeyCustody.tla` (`KeyCustody_TRUE.cfg`) | Destroyed epoch keys stay destroyed against a full archive; removed members cannot read leaves created after removal | D-118, D-186, D-187 | Passes |
