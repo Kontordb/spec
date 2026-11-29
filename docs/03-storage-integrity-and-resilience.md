@@ -41,6 +41,13 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   transparency log with witness co-signing. Domains may use public witnesses
   or run their own.
 
+### 1.9 Quorum certificate size
+
+Post-quantum signatures cannot be aggregated, so a quorum certificate is
+2f + 1 hybrid signatures (about 10 KB at f = 1 and 17 KB at f = 2). Clients
+verify each root's certificate once and cache the result; per-page proofs
+then chain to the cached root, so the cost is per root, not per read.
+
 ### 2.0 Freshness (D-124)
 
 A quorum certificate proves a root was committed, not that it is the latest.
