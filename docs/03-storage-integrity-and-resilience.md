@@ -128,6 +128,12 @@ A single untrusted node can fork or roll back history. Mitigations:
   - Because a long-lived recovery secret that could unwrap an old root would
     let archived ciphertext undo a deletion, **recovery is rotated** as part
     of each deletion epoch (proactive re-sharing, D-50, or device re-wrap).
+  - **Static recovery codes (D-152).** A printed code cannot rotate. The
+    recovery slot it protects is rewritten every deletion epoch and old
+    copies are tombstoned (D-121), and a deletion completes once all online
+    devices have rotated. Residual risk, documented: someone holding the
+    printed code *and* an old recovery slot secretly archived by a storage
+    node could recover a pre-deletion root.
   - **Deletion epochs.** Deletions are batched (default daily). Each epoch
     creates a new deletion root. A deletion is immediately unreadable to
     honest clients and shown as **pending** until all active devices have
