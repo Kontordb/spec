@@ -73,8 +73,16 @@ Notes:
   A range scan adds the blinded identifiers of the materialized leaf pages it
   covered to its read set, and every write record carries the blinded
   identifier of the leaf its key falls in. That is coarser (leaf-level)
-  conflict detection for ranges, but correct. Exact rules across rebuilds
-  that split or merge leaves are Q-4.6.
+  conflict detection for ranges, but correct.
+- **Leaf lineage across rebuilds (D-156).** A rebuild that splits or merges
+  leaves publishes, in its rebuild manifest (D-148), a blinded mapping from
+  each old leaf ID to the new leaf IDs covering the same key range. The
+  resolver maps a transaction's read-set leaf IDs forward through these
+  mappings before checking conflicts, so a write into a leaf that was split
+  or merged after the reader's snapshot is still caught. Storage nodes learn
+  only that splits and merges happened, which they largely see already from
+  page counts. The rule is specified in TLA+ and model-checked before M1
+  exits.
 - **Uniqueness constraints** use blinded values: the node checks that no
   committed entry has the same HMAC. It learns equality within a partition (or
   across partitions sharing a keyspace-wide blinding key, D-117), not the
@@ -176,8 +184,6 @@ keyspace declares one of two modes:
 
 ## 7. Open questions
 
-- Q-4.6: Range-conflict identifiers across rebuilds that split or merge
-  leaves; to be specified and model-checked in TLA+.
 
 - Q-4.5: Cross-home-region commit protocol (deterministic ordering across
   ordering layers versus two-phase commit between them).
