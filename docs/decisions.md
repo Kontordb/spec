@@ -145,6 +145,9 @@ recommended during design discussion and awaiting confirmation.
 | D-136 | Backup restore is forward-only: a signed 'restored to root R' log entry after the current head, never a rewind. | [12](12-time-and-operations.md) |
 | D-137 | Rolling upgrades with N-1 wire compatibility; new features activate on quorum readiness signaled via the log. | [12](12-time-and-operations.md) |
 | D-138 | Node binaries are reproducible, signed, and published to a transparency log; verified before running. | [12](12-time-and-operations.md) |
+| D-139 | Replica-set and f changes use logged joint consensus (old and new quorums agree); TLA+ before M3. | [12](12-time-and-operations.md) |
+| D-140 | Versioned online schema migrations: additive changes immediate, rewrites in background; mode changes migrate to a new keyspace. | [12](12-time-and-operations.md) |
+| D-141 | Per-principal rate and size limits within domain quotas; backoff and audit on repeated aborts or invalid signatures; admins can suspend write capability. | [12](12-time-and-operations.md) |
 
 ## Proposed
 

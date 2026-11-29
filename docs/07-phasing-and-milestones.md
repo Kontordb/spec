@@ -109,4 +109,6 @@ met for home-region commits.
 | Question | Must be resolved by |
 |----------|---------------------|
 | Q-10.1 Leaf encoding (benchmarked) | M0 |
+| Q-4.6 Range conflicts across leaf splits | M1 |
+| Q-3.5 ORAM design | M4 |
 | Q-4.5 Cross-home-region commits | M4 |
