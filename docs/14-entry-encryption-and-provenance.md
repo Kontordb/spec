@@ -116,6 +116,10 @@ cipher = AEAD(key, iv, ad, plaintext)
     **complete** only when cross-checked rebuilds have passed its position
     and the key-destruction conditions of D-118 hold, so no rebuild of an
     earlier span is still outstanding when the subject secret is destroyed.
+  - **Subject key generations (D-192).** A shred retires the subject's
+    current key generation. Writes for the same subject after the shred use
+    a fresh generation, so no rebuild ever needs a destroyed secret. Found
+    by model checking ([`tla/Rebuild.tla`](../tla/Rebuild.tla)).
   - A shred's blinded write set is a single per-subject tombstone ID, not
     the subject's row IDs, so nodes cannot group a subject's rows. That
     tombstone ID is the shred's **expected** write set, and the write-set
