@@ -91,7 +91,7 @@ Domain root key (never leaves clients; protected by recovery policy, see 02)
   safe by a fresh key per page write (09 §5). The suite is chosen per domain
   at creation; suites are never mixed within a keyspace. The associated data
   is the full page header (format version, suite ID, domain, keyspace, page
-  number, version, epoch, salt; [10](10-page-format.md) §2.1), so pages cannot
+  number, version, epoch, siv set to zero; [14](14-entry-encryption-and-provenance.md) §3, §9), so pages cannot
   be swapped, replayed, or moved between domains undetected.
 - **Group key distribution (D-24)** within a domain uses MLS (RFC 9420).
   It handles add/remove at logarithmic cost, gives post-compromise security,
@@ -143,7 +143,7 @@ Epoch keys rotate **frequently and automatically (D-44)**:
 | Key | Default rotation |
 |-----|------------------|
 | Member epoch keys | Daily, and on every membership change |
-| Delegation keys | Hourly |
+| Delegation keys | Per epoch in M1 (D-177); hourly windows deferred |
 | Any key | Immediately on revocation |
 
 Intervals are configurable per keyspace.

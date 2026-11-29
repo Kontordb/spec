@@ -1,6 +1,7 @@
 # 14 — Entry Encryption, Re-keying, and Provenance (M1 scope)
 
-Status: **Draft, revision 2.** Replaces D-144 and D-147 and revises D-120,
+Status: **Draft, revision 3** (fixes from the revision-2 review, D-178 to
+D-186). Replaces D-144 and D-147 and revises D-120,
 D-122, D-126, D-142, D-146, D-151, and D-158 (decisions D-163 to D-172,
 revised in place, plus D-177). Revision 1 drew two critical findings
 in a focused review. Revision 2 narrows what M1 promises (D-177), keeps the
@@ -30,12 +31,18 @@ subject    entry key for SEALED BY SUBJECT rows:
 ```
 
 - **Log pages have no outer wrapper.** Their envelope (author, sequence,
-  blinded sets, hiding commitments, signatures) is data that storage nodes
-  already see and verify. Entries inside them are encrypted. So no
+  blinded sets, signatures) is data that storage nodes verify; entries inside
+  them are encrypted.
+  - **Padding (D-183).** Entries are padded to fixed size classes, and
+    pages to the fixed page size, so entry boundaries and exact sizes are
+    hidden. Commitments and Merkle paths are inside entries.
+  - **Remaining leakage, documented:** number of transactions, their size
+    class, timing, and author ID. So no
   log-level key exists that could be destroyed by mistake, which fixes the
   revision-1 finding that destroying tree keys destroyed the log.
-- **Tree pages** are wrapped under `S_e` for the epoch in which they were
-  built. Structure keys are retained like epoch keys, and are destroyed only
+- **Tree pages** are wrapped under `S_e` for the epoch of the **log position
+  the rebuild ends at**, not the wall-clock epoch of the rebuilder, so
+  rebuilders on either side of a rotation produce identical pages (D-179). Structure keys are retained like epoch keys, and are destroyed only
   by re-key migration (§7).
 - A **delegate** for epochs *e₁…e₂* receives `S_e` and `N_e` for those
   epochs. It can walk trees built in those epochs and see the partition's
@@ -43,6 +50,12 @@ subject    entry key for SEALED BY SUBJECT rows:
   read **values** only for entries submitted in those epochs. Grants state
   this explicitly. Partitions whose key values are themselves sensitive
   should be sealed more finely (D-117).
+- Delegates also see every row's last-write and provenance positions, which
+  form a write-timing history; grants state this too (D-180).
+- **Subject rows (D-180).** By default delegates cannot read subject-sealed
+  rows. A grant may name specific subjects and include their subject
+  secrets; such delegates are a documented shredding residue under the
+  "already read" limit (D-119).
 - An entry belongs to the epoch in which it is **submitted for ordering**.
 
 ## 3. Synthetic-IV encryption (D-164)
@@ -60,13 +73,17 @@ cipher = AEAD(key, iv, ad, plaintext)
   recomputes `siv` and rejects a mismatch. It is keyed, so it does not let
   anyone confirm a guessed plaintext.
 - Per suite: PRF and KDF are BLAKE3 keyed and `derive_key` in `0x0001` and
-  `0x0002`, and HMAC-SHA-384 (truncated) and HKDF-SHA-384 in `0x0003`. The
-  FIPS suite's IV is produced by this deterministic derivation, following
-  the deterministic IV construction of NIST SP 800-38D §8.2.1, rather than
-  a fixed zero IV.
+  `0x0002`, and HMAC-SHA-384 (truncated) and HKDF-SHA-384 in `0x0003`.
+- **FIPS status (D-181).** Safety rests on a unique derived key per message,
+  not on an SP 800-38D IV construction (the derived IV is neither §8.2.1 nor
+  §8.2.2). An IV computed outside the validated module may also not be an
+  approved service. Suite `0x0003` is therefore labeled **FIPS-aligned**
+  until a CMVP testing laboratory has given a position on the construction.
 - **Associated data.**
-  - Tree page: the full header (§9).
-  - Entry: `partition_id || epoch || log position || record index`.
+  - Tree page: the full header (§9), with the `siv` field set to zero.
+  - Entry: `partition_id || epoch || author_id || seq || page_index ||
+    record_index`. All of these are known when the author encrypts, before
+    ordering (D-178).
 - Entries carry a random 32-byte `blind` inside the plaintext (§5), so equal
   row values never produce equal entry ciphertexts. Equal tree-page
   ciphertexts occur only for the same page identity and the same contents.
@@ -76,19 +93,30 @@ cipher = AEAD(key, iv, ad, plaintext)
 - Rebuilds copy entry ciphertext verbatim. Only tree pages are new, wrapped
   under the current `S_e`.
 - **CRDT merged values** cannot be copied, because they are computed. They
-  are encrypted under the current epoch's entry key and are readable by
-  that epoch's delegates. They are current state by nature, and grants say
-  so.
-- **Shreds are log events.** A subject deletion appends an entry to the
-  partition log, and rebuilds exclude a shredded subject's rows at exactly
-  that position. Rebuilders therefore agree regardless of when each one
-  learned of the deletion, which fixes the cross-check divergence from
-  revision 1.
-- **Write-set check.** Rebuilders compare every transaction's blinded write
-  set with the rows its decrypted records actually touch. A mismatch is
-  flagged in the rebuild manifest and attributed to the author. This closes
-  the gap where an authorized writer could under-declare its write set and
-  make a stale row look current.
+  are encrypted under the entry key of the rebuild's end-position epoch,
+  combined with the subject key for subject rows, so shredding reaches them
+  (D-151). Their `blind` and associated data are derived deterministically
+  from the log span (`KDF(N_e, "kontor/v1/merge-blind" || span)`), so
+  rebuilds stay byte-identical (D-179). They are readable by that epoch's
+  delegates; grants say so.
+- **Shreds are log events (D-182).** A subject deletion appends a shred
+  entry to the partition log, and rebuilds exclude a shredded subject's rows
+  from exactly that position.
+  - Only principals holding an admin shred grant may append one; the grant
+    is recorded in the control log so storage nodes can check it.
+  - A shred entry opens a D-118 deletion epoch, as **pending**. It becomes
+    **complete** only when cross-checked rebuilds have passed its position
+    and the key-destruction conditions of D-118 hold, so no rebuild of an
+    earlier span is still outstanding when the subject secret is destroyed.
+  - A shred's blinded write set is a single per-subject tombstone ID, not
+    the subject's row IDs, so nodes cannot group a subject's rows.
+- **Write-set check (D-185).** Rebuilders compare every transaction's
+  blinded write set, and its blinded leaf IDs (D-156, D-175), with the rows
+  its decrypted records actually touch. This **detects** an authorized
+  writer that under- or over-declared; it cannot undo a conflict decision
+  already made. Deterministic rule: a mismatched transaction is applied as
+  a no-op by every rebuild, flagged in the rebuild manifest, and attributed
+  to its author.
 - Per-entry overhead (siv 32, tag 16, provenance reference §5) is about
   80 bytes, and is part of the M0 leaf-encoding benchmarks (Q-10.1).
 
@@ -110,8 +138,9 @@ cipher = AEAD(key, iv, ad, plaintext)
   re-encryption, which fixes the revision-1 manifest finding.
 - **Leaf entries** carry `(log position, record index)`. A reader fetches
   the transaction's statement once, verifies it, and caches it. It then
-  fetches the record's Merkle path from the log envelope and checks
-  `c_i` against `R`.
+  checks `c_i` against `R` using the record's Merkle path, which is stored
+  **inside** the encrypted entry, so nodes cannot see which record's path a
+  reader uses (D-183).
 - **Mergeable keyspaces.** A CRDT merged value is authenticated by the
   cross-checked rebuild (D-116), not per record. This revises D-142 for
   mergeable keyspaces. Full verification by replay remains available.
@@ -134,9 +163,12 @@ cipher = AEAD(key, iv, ad, plaintext)
 Used for forward secrecy, member removal, resealing (D-81), and suite
 migration (D-98):
 
-1. Members re-encrypt log entries under the current epoch's entry key.
-   `blind_i`, the commitments, and the author content statements are
-   unchanged, so they still verify.
+1. Members re-encrypt each log entry under a **fresh key for its original
+   epoch**: `N'_e = KDF(new_epoch_secret, "kontor/v1/rekey" || partition_id
+   || e)`. Delegation scope therefore survives re-keying: a delegate of the
+   current epoch still reads only the current epoch (D-184). `blind_i`, the
+   commitments, and the author content statements are unchanged, so they
+   still verify.
 2. Members rebuild every retained tree version that references old entries,
    or mark it for reclamation, so that no live tree depends on keys about
    to be destroyed.
@@ -146,6 +178,11 @@ migration (D-98):
 4. The **old epoch keys themselves** are destroyed, along with every key
    derived from them. Destroying only derived keys would not give forward
    secrecy.
+5. **Retained epoch keys live in a deletion tree (D-186).** Historical epoch
+   keys are not wrapped under a long-lived keyspace key, because copies of
+   that wrapping would survive in history and backups. They are leaves of a
+   key-deletion tree with the same custody rules as the deletion root
+   (D-118), so destroying one really destroys it.
 
 Resealing moves rows to new partitions, and the migration records each
 moved record's old and new positions. Currency (§6) is rebuilt by the
@@ -158,6 +195,12 @@ post-migration rebuild; no storage-node map needs repopulating.
   submitter statement covers the new manifest (§5).
 - A relaying member may submit on behalf of an absent author in mergeable
   keyspaces, signing the submitter statement itself.
+- **Dedup and pre-check (D-185).** The ordering layer rejects any
+  `(partition_id, author_id, seq)` already ordered, so a relay and a
+  reconnecting author cannot both apply the same transaction. Before a
+  transaction's conflict entries count, storage shards must verify both the
+  author content statement and the submitter statement, plus the
+  submitter's write or relay capability.
 - Under epoch delegation, data submitted in an epoch belongs to that epoch
   (§2). This replaces D-126's "no re-encryption into delegate windows" for
   M1.
@@ -180,6 +223,13 @@ post-migration rebuild; no storage-node map needs repopulating.
 | **Total** | **140** | |
 
 - Log pages are identified by `(partition_id, author_id, seq, page_index)`.
+- **Per-kind manifests and index keys (D-178).** Log manifests and the
+  storage-node segment index key log pages on
+  `(partition_id, author_id, seq, page_index)` and tree pages on
+  `(partition_id, page_no, version)`. Log manifests are signed by the
+  submitter (§5), revising D-148's "author-signed".
+- Tree-page layout: 140-byte header, encrypted body, 16-byte tag, so the
+  body is `page_size − 156` bytes.
 - Rebuild manifests carry a member-only **rebuild capability**, which storage
   nodes check (enforces D-145).
 - **Typestate:** `RawPage → Page<Verified>` (hash against manifest, parent,

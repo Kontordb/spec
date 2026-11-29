@@ -158,7 +158,7 @@ A single untrusted node can fork or roll back history. Mitigations:
 | Subject's rows and chunks | Under the subject key |
 | Committed-log record payloads and their inner commitments (D-151) | Under the subject key; only the record's existence and envelope remain |
 | Secondary-index entries for those rows | Under the subject key |
-| B-tree separators | Contain key values (needed for ordered scans); subject-derived separators clear within one tree horizon (D-166) |
+| B-tree separators | Contain key values (needed for ordered scans); subject-derived separators clear at the next full rebuild, or by deep erasure ([14](14-entry-encryption-and-provenance.md) §10) |
 | Audit entries about the subject | Name the subject by a pseudonym encrypted under the subject key |
 | Uniqueness and blinded hashes | Tombstoned (D-121) at deletion |
 
@@ -172,7 +172,9 @@ Compaction re-encryption (01 §5), resealing (D-81), and suite migration
 (D-98) rewrite old pages, which would otherwise break historical hashes,
 signed roots, manifests, and anchors.
 
-- **Two signatures per write (D-120).** Every transaction's author signs
+- **Two signatures per write (D-120).** *Revised: authors sign one
+  ciphertext-independent content statement and submitters sign the manifest
+  ([14](14-entry-encryption-and-provenance.md) §5, D-167).* Every transaction's author signs
   both the ciphertext-level record (verifiable by storage nodes) and an
   **inner plaintext commitment** (a hash of the logical write records), which
   is stored inside the encryption. The inner signature survives
