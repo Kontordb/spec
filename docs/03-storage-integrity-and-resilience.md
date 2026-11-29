@@ -36,7 +36,7 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
     client cannot skip them. Only the domain can map pseudonyms to principals. A client re-reading data it
     already holds (cache, offline replica, peer sync) leaves no trace; that is
     an inherent limit of client-side execution.
-  - In ORAM keyspaces, read entries record the keyspace, not the page.
+  - In oblivious keyspaces, read entries record the keyspace, not the page.
 - **External anchoring (D-16, D-54).** Optional per domain, off by default:
   the domain periodically publishes its signed log root to a C2SP tiled
   transparency log with witness co-signing. Domains may use public witnesses
@@ -192,15 +192,33 @@ signed roots, manifests, and anchors.
 Storage nodes see which pages are fetched and when.
 
 - Default: accepted and documented leakage.
-- **Opt-in per keyspace: oblivious access** (Path ORAM or a successor) for
-  sensitive keyspaces, at a substantial bandwidth and latency cost.
-- **Scope of the claim (D-129):** ORAM hides **which pages are read**. It does
-  not hide write activity: writes in an ORAM keyspace use a single
-  keyspace-wide conflict identifier, so writes there are effectively
-  serialized. ORAM runs as a mutable physical layer beneath the versioned
-  logical pages, so immutable versions, manifests, and roots are unchanged
-  at the logical level. The full design and its TLA+ model are due before
-  M4 (Q-3.5).
+- **Opt-in per keyspace: oblivious reads** (`ACCESS OBLIVIOUS`, D-80) for
+  sensitive keyspaces.
+- **Mechanism: single-server PIR (D-158).** Clients fetch pages by private
+  information retrieval (a lattice-based scheme from the YPIR/Spiral family)
+  from any one storage node, over the immutable versioned pages. Each fetched
+  page is still verified against its parent's hash up to a signed root
+  (D-103). No mutable physical ORAM layer is needed, so versions, manifests,
+  and roots are unchanged. Cost: the node scans the whole keyspace for every
+  page read (on the order of 5 GB/s per core at survey time).
+- **Fixed-shape reads (D-158).** Every query in an oblivious keyspace fetches
+  a fixed, padded number of pages, so tree depth and query shape do not leak.
+  A page that fails verification is handled silently (the node is marked
+  Byzantine and the read goes elsewhere) with no visible abort or retry
+  pattern, which would otherwise reveal which page was read.
+- **Size limit (D-159).** Tooling warns when an oblivious keyspace exceeds a
+  configurable size (default 10 GB) and shows the expected per-read server
+  cost. There is no hard limit.
+- **Claim.** Against up to *f* Byzantine nodes, a read in an oblivious
+  keyspace reveals nothing about which page was read beyond its keyspace,
+  its (padded) count, and its timing. Writes, commit timing, and keyspace
+  size remain visible. Writes use a single keyspace-wide conflict identifier
+  (D-129), so they are effectively serialized.
+- **Research track (D-158).** MVP-ORAM (NDSS'26), a multi-version Path ORAM
+  over Byzantine-replicated servers, is evaluated before M4 for keyspaces
+  too large for PIR. Its conditions (honest, mutually trusting clients;
+  per-access consensus; synchrony for its strong variant) must be resolved
+  before it can be adopted.
 
 ## 7. Open questions
 

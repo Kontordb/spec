@@ -135,7 +135,7 @@ recommended during design discussion and awaiting confirmation.
 | D-126 | Delegation windows enforced: hourly window sub-keys (delegates never get epoch keys); nodes reject writes under retired epochs or revoked/expired certificates; no re-encryption into delegate windows; column scope requires sealed column groups (review finding 8). | [01](01-architecture-trust-and-keys.md) |
 | D-127 | Read audit uses node-signed fetch receipts keyed by session pseudonyms that only the domain can resolve; per-session patterns added to documented leakage (review finding 9). | [03](03-storage-integrity-and-resilience.md) |
 | D-128 | Recovery hardening: policy changes need a stricter threshold than recovery, take effect after a delay (default 72 h) with alerts, cannot escrow to the parent or operator, and the root rotates after recovery or suspected compromise (review finding 10). | [02](02-tenancy-and-recovery.md) |
-| D-129 | ORAM claims only hidden reads; writes use one keyspace-wide conflict ID; ORAM is a mutable physical layer beneath versioned logical pages; design due before M4 (review finding 11). | [03](03-storage-integrity-and-resilience.md) |
+| D-129 | Oblivious (formerly "ORAM") keyspaces claim only hidden reads; writes use one keyspace-wide conflict ID; mechanism set by D-158 (review finding 11). | [03](03-storage-integrity-and-resilience.md) |
 | D-130 | Mergeable keyspaces use bounded hybrid logical clocks checked against signed causal history (review finding 12). | [04](04-transactions-consistency-and-sync.md) |
 | D-131 | Trusted time is log time: median of 2f+1 replica clocks per log entry; single-node and crash-only modes cross-check against Roughtime servers or witnesses. | [12](12-time-and-operations.md) |
 | D-132 | Offline devices use the last seen log time as a floor; expiries are re-checked against log time on reconnect. | [12](12-time-and-operations.md) |
@@ -164,6 +164,8 @@ recommended during design discussion and awaiting confirmation.
 | D-155 | Signature validity after revocation is decided by order in the control log, not claimed time; a TrustedTime capability exposes log time (finding 12). | [12](12-time-and-operations.md) |
 | D-156 | Range conflicts across leaf splits and merges use blinded leaf-lineage mappings published in rebuild manifests; the resolver maps read sets forward; TLA+ before M1 exits. (was Q-4.6) | [04](04-transactions-consistency-and-sync.md) |
 | D-157 | Cross-region transactions are appended to every involved region's ordering log and applied at a deterministically derived position (Calvin-style), without blocking two-phase commit; TLA+ before M4. (was Q-4.5) | [04](04-transactions-consistency-and-sync.md) |
+| D-158 | Oblivious reads use single-server lattice PIR over immutable pages, with fixed-shape padded reads and silent handling of failed verification; MVP-ORAM is an M4 research track for large keyspaces. (was Q-3.5) | [03](03-storage-integrity-and-resilience.md) |
+| D-159 | Oblivious keyspaces have a soft size limit: tooling warns above a configurable size (default 10 GB) and shows per-read server cost. | [03](03-storage-integrity-and-resilience.md) |
 
 ## Proposed
 
@@ -172,4 +174,3 @@ None outstanding.
 ## Open questions
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
-- Q-3.5: Full ORAM design and TLA+ model, due before M4 ([03](03-storage-integrity-and-resilience.md)).

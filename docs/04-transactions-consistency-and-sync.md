@@ -88,7 +88,7 @@ Notes:
   across partitions sharing a keyspace-wide blinding key, D-117), not the
   value.
 - **Leakage.** Nodes learn how often the same blinded identifier is touched.
-  Accepted by default. ORAM keyspaces use one keyspace-wide conflict
+  Accepted by default. Oblivious keyspaces use one keyspace-wide conflict
   identifier instead, hiding which rows are written at the cost of
   serialized writes ([03](03-storage-integrity-and-resilience.md) §6).
 - **Plaintext constraints** such as `CHECK amount > 0` cannot be verified by
