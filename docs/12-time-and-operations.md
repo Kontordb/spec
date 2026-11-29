@@ -32,9 +32,10 @@ need time, but wall clocks are untrusted (11 §2.1).
   by a signed control-log entry (D-150) from the operator plus the quorum, removed from the
   replica set (§4), and its signatures are accepted only up to the
   revocation point.
-- **Old signatures (D-135).** Signatures made before a key's logged
-  revocation remain valid, because the log proves when they were made.
-  Signatures after it are rejected.
+- **Old signatures (D-135, D-155).** Validity is decided by **order**, not by
+  claimed time: anything ordered before a key's revocation in the control
+  log stays valid; anything ordered after it is rejected, whatever time it
+  claims. Offline writes therefore cannot be backdated past a revocation.
 
 ## 3. Backup, restore, and upgrades (D-136 to D-138)
 
@@ -63,9 +64,15 @@ need time, but wall clocks are untrusted (11 §2.1).
   Changing a keyspace's mode (serializable or mergeable) means migrating to
   a new keyspace.
 - **Abuse by authorized clients (D-141).** Rate and size limits apply per
-  principal, inside each domain's quota (D-49). Repeated aborts or invalid
+  session credential (D-153), so nodes enforce them without learning
+  identities, inside each domain's quota (D-49). Repeated aborts or invalid
   signatures trigger backoff and are audited, and domain admins can suspend
   a principal's write capability.
+
+- **Anonymous read sessions (D-153).** Members obtain unlinkable,
+  domain-issued session credentials (blind-signed tokens) for reads and for
+  rate limiting. Identity signatures are used only on writes, so storage
+  nodes cannot link read receipts to principals.
 
 ## 5. Open questions
 
