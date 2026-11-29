@@ -154,7 +154,7 @@ recommended during design discussion and awaiting confirmation.
 | D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
 | D-146 | **Revised by D-170.** Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
 | D-147 | **SUPERSEDED, under redesign (doc 14): page key underivable by readers (third review, critical).** Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
-| D-148 | Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
+| D-148 | **Revised by D-178 (submitter-signed log manifests).** Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
 | D-151 | In tables with a declared subject, log record payloads and inner commitments are under the subject key, so shredding reaches the log (second review finding 7). | [03](03-storage-integrity-and-resilience.md) |
@@ -184,12 +184,21 @@ recommended during design discussion and awaiting confirmation.
 | D-175 | Leaf lineage maps both read-set and write-set leaf IDs to the newest cross-checked generation (finding 8). | [04](04-transactions-consistency-and-sync.md) |
 | D-176 | Freshness batches are ordered through consensus: one quorum certificate over one agreed latest root and control-log head per batch (finding 12; revises D-154). | [03](03-storage-integrity-and-resilience.md) |
 | D-177 | M1 scope narrowed after the doc-14 review: daily per-partition delegation, in-tree currency, no tree horizon, no oblivious reads before M4; deferred guarantees return only as separately reviewed designs. | [14](14-entry-encryption-and-provenance.md) |
+| D-178 | Entry associated data uses author, sequence, page and record indices (known before ordering); manifests and node index keyed per page kind; log manifests submitter-signed; tree-page AD zeroes the siv field. | [14](14-entry-encryption-and-provenance.md) |
+| D-179 | Tree pages and CRDT merged values use the epoch of the rebuild's end log position; merged-value blind and AD derived from the log span; merged values of subject rows use subject keys. | [14](14-entry-encryption-and-provenance.md) |
+| D-180 | Delegates cannot read subject-sealed rows unless a grant names subjects and includes their secrets (documented residue); grants state that positions reveal write timing. | [14](14-entry-encryption-and-provenance.md) |
+| D-181 | The FIPS suite is labeled FIPS-aligned (unique derived key per message) until a CMVP lab position is obtained; no SP 800-38D IV claim. | [14](14-entry-encryption-and-provenance.md) |
+| D-182 | Shreds are appended only under an admin shred grant checked via the control log; a shred opens a pending deletion epoch that completes after cross-checked rebuilds pass it; its write set is one per-subject tombstone ID. | [14](14-entry-encryption-and-provenance.md) |
+| D-183 | Log entries padded to fixed size classes; Merkle paths stored inside encrypted entries; remaining log leakage (transaction count, size class, timing, author) documented. | [14](14-entry-encryption-and-provenance.md) |
+| D-184 | Re-keying re-encrypts each entry under a fresh key for its original epoch, preserving delegation scope. | [14](14-entry-encryption-and-provenance.md) |
+| D-185 | Ordering rejects repeated (partition, author, seq); both statements and the submitter's capability are verified before conflicts count; write-set checks cover leaf IDs, detect mismatches, and apply mismatched transactions as no-ops. | [14](14-entry-encryption-and-provenance.md) |
+| D-186 | Retained historical epoch keys are leaves of a key-deletion tree with D-118 custody, not wrapped under a long-lived keyspace key. | [14](14-entry-encryption-and-provenance.md) |
 
 ## Under redesign
 
-Doc 14 revision 2 (D-163 to D-172, D-177) narrows M1 scope after its
-focused review. It awaits one more focused review before implementation;
-W4–W6 remain blocked until then.
+Doc 14 revision 3 (D-163 to D-172, D-177 to D-186). Revision 2's review
+found no critical issues; revision 3 fixes its majors. One confirmation
+review remains before W4–W6 unblock.
 
 ## Proposed
 

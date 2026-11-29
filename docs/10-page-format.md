@@ -14,8 +14,8 @@ written.
 
 ```
 ┌───────────────────────────── 16 KiB ─────────────────────────────┐
-│ Header (plaintext, 120 B) │ Encrypted body          │ AEAD tag    │
-│                          │ (page_size - 136 B)     │ (16 B)      │
+│ Header (plaintext, 140 B) │ Encrypted body          │ AEAD tag    │
+│                          │ (page_size - 156 B)     │ (16 B)      │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -78,6 +78,9 @@ hash      = suite_hash("kontor/v1/page-hash" || header || ciphertext || tag)
   gossiped between clients (03 §2.2).
 
 ### 3.1 Write manifests (node-visible integrity, D-106, D-148)
+
+> **Revised.** Manifest keys per page kind and submitter-signed log
+> manifests: see [14](14-entry-encryption-and-provenance.md) §9 (D-178).
 
 Child hashes live inside encrypted parent pages, so storage nodes cannot read
 them. For self-healing without keys (03 §4), nodes scrub against signed

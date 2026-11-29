@@ -48,10 +48,10 @@ Storage nodes must detect conflicts without plaintext.
 - **Rebuild.** Any member (never a delegate, D-145) holding the partition's write keys may
   fold a span of the committed log into new tree pages. Folding is
   deterministic: the same tree plus the same log span produces bit-identical
-  pages and root hash. Salts for rebuilt pages are derived deterministically
-  from the log span and page keys mix in the plaintext hash (D-147), so independent rebuilders
-  agree byte for byte.
-- **Per-entry provenance (D-142).** Every leaf entry carries the log
+  pages and root hash. Tree pages use the synthetic-IV construction keyed by
+  the epoch of the rebuild's end position ([14](14-entry-encryption-and-provenance.md) §3, §4), so independent
+  rebuilders agree byte for byte.
+- **Per-entry provenance (D-142, revised by D-167; see [14](14-entry-encryption-and-provenance.md) §5).** Every leaf entry carries the log
   position of the record that produced it and the hash of its author's
   inner signature (D-120). Readers verify each row they use against the
   signed log record, so rebuilders cannot forge or alter rows. They can only
@@ -64,7 +64,7 @@ Storage nodes must detect conflicts without plaintext.
   attributable, because rebuilds are signed.
 - **Offline writes** are logical records, so on reconnect they are ordered
   and conflict-checked; no tree rebasing is needed.
-- **Re-encryption on reconnect (D-146).** Epochs rotate daily and nodes
+- **Re-encryption on reconnect (D-146, revised by D-170; see [14](14-entry-encryption-and-provenance.md) §8).** Epochs rotate daily and nodes
   reject writes under retired epochs (D-126). So on reconnect the client
   re-encrypts and re-signs queued records under the current epoch, keeping
   the original inner signature (D-120) and offline timestamp inside. A
@@ -135,11 +135,14 @@ Notes:
     MAC per replica. A transaction is ordered only if 2f + 1 replicas vouch
     for their own MAC and a cached write capability for the blinded
     partition, so no single replica can forge one.
-  - **Binding.** The author's signature covers the blinded read and write
-    sets, the read version V, and the write manifest, so they cannot be
-    altered after signing.
+  - **Binding.** The author's content statement covers the blinded read and
+    write sets and the read version V; the submitter statement covers the
+    content statement and the manifest ([14](14-entry-encryption-and-provenance.md) §5). Both must verify,
+    along with the submitter's capability, before conflict entries count
+    (D-185). The ordering layer rejects a repeated
+    `(partition, author, seq)`.
   - **Invalid transactions do not count.** Conflict resolution for a
-    transaction is final only once storage shards attest its signature is
+    transaction is final only once storage shards attest both statements are
     valid; entries from a transaction that fails verification are discarded
     and cannot abort others.
   - **Lying authorized clients.** A client could still sign a blinded write
