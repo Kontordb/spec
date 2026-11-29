@@ -184,6 +184,5 @@ keyspace declares one of two modes:
 
 ## 7. Open questions
 
-
 - Q-4.5: Cross-home-region commit protocol (deterministic ordering across
   ordering layers versus two-phase commit between them).
