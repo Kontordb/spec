@@ -31,8 +31,8 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   **everything**: commits, reads, grants, membership and policy changes.
   Entries are encrypted to the domain, so storage nodes cannot read them.
   - Reads are logged as **page fetches from storage nodes**. Nodes append
-    signed **fetch receipts** (D-127) keyed by an unlinkable session
-    credential (D-153), so a
+    signed **fetch receipts** (D-127) keyed by a traceable session
+    credential (D-174), so a
     client cannot skip them. Only the domain can map pseudonyms to principals. A client re-reading data it
     already holds (cache, offline replica, peer sync) leaves no trace; that is
     an inherent limit of client-side execution.
@@ -55,10 +55,11 @@ A quorum certificate proves a root was committed, not that it is the latest.
 A strictly serializable read therefore includes a client-chosen nonce, and
 2f + 1 replicas sign "the latest root as of this nonce". Snapshot reads
 (D-13) may skip this and are labeled as possibly stale.
-- **Batched (D-154).** Replicas collect nonces over a short interval
-  (default 10 ms), build a Merkle tree of them, and sign its root once. Each
-  read receives an inclusion proof, so the signature cost is per interval,
-  not per read.
+- **Consensus batches (D-176, revises D-154).** Nonces are batched and the
+  batch is ordered through consensus: one quorum certificate over one agreed
+  latest root (and control-log head, D-173) per batch. Every reader in the
+  batch verifies that one certificate, cached, so the per-read cost is an
+  inclusion proof plus up to one batch interval (default 10 ms) of latency.
 
 ### 2.2 Single-node and crash-only modes
 

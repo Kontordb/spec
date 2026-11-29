@@ -39,6 +39,12 @@ Storage nodes must detect conflicts without plaintext.
   reconfigurations, readiness signals, log time) go in a separate signed,
   hash-chained, **plaintext** control log, which holds no tenant data.
   Encrypted partition logs are never used to tell nodes anything.
+- **Tying logs together (D-173).** Every partition-log entry records the
+  control-log position and log time at which it was ordered, so "ordered
+  before a revocation" (D-155) is well defined across logs and regions. The
+  control log carries periodic time entries (heartbeats) so log time keeps
+  advancing, and its head is included in freshness proofs (D-124) and in
+  witness co-signatures (D-125).
 - **Rebuild.** Any member (never a delegate, D-145) holding the partition's write keys may
   fold a span of the committed log into new tree pages. Folding is
   deterministic: the same tree plus the same log span produces bit-identical
@@ -83,6 +89,10 @@ Notes:
   only that splits and merges happened, which they largely see already from
   page counts. The rule is specified in TLA+ and model-checked before M1
   exits.
+- **Both sides mapped (D-175).** The resolver maps **both** read-set and
+  write-set leaf IDs forward to the newest cross-checked tree generation
+  before comparing, so a writer working from an older tree cannot miss a
+  conflict with a reader on a newer one.
 - **Uniqueness constraints** use blinded values: the node checks that no
   committed entry has the same HMAC. It learns equality within a partition (or
   across partitions sharing a keyspace-wide blinding key, D-117), not the

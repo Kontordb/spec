@@ -179,6 +179,10 @@ recommended during design discussion and awaiting confirmation.
 | D-170 | Offline and relayed writes are re-encrypted under the current submission window; author content signatures kept; relaying members add a submission signature (revises D-146). | [14](14-entry-encryption-and-provenance.md) |
 | D-171 | Page header v2 (128 B, siv replaces salt, author ID added); log pages identified by partition, author, sequence; separate rebuild capability; new typestate chain ending in Entry<Verified>. | [14](14-entry-encryption-and-provenance.md) |
 | D-172 | Oblivious keyspaces: full replicas; PIR fan-out to f+1 replicas; verification failures cause no client-visible behavior; fixed padded shape (revises D-158). | [14](14-entry-encryption-and-provenance.md) |
+| D-173 | Every partition-log entry records its control-log position and log time; control log has heartbeat time entries; its head is in freshness proofs and witness co-signatures (third review finding 6). | [04](04-transactions-consistency-and-sync.md) |
+| D-174 | Read sessions use group-signature-style credentials: unlinkable to nodes, openable by a domain admin threshold for audit; per-principal issuance limits; revocable (finding 7; revises D-153). | [12](12-time-and-operations.md) |
+| D-175 | Leaf lineage maps both read-set and write-set leaf IDs to the newest cross-checked generation (finding 8). | [04](04-transactions-consistency-and-sync.md) |
+| D-176 | Freshness batches are ordered through consensus: one quorum certificate over one agreed latest root and control-log head per batch (finding 12; revises D-154). | [03](03-storage-integrity-and-resilience.md) |
 
 ## Under redesign
 
