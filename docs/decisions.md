@@ -200,6 +200,9 @@ recommended during design discussion and awaiting confirmation.
 | D-191 | A (partition, author, seq) counts as used only after shards verify that transaction's author statement, so invalid submissions cannot burn another author's sequence number. | [14](14-entry-encryption-and-provenance.md) |
 | D-192 | Subject key generations: a shred retires the subject's current key generation; later writes for the same subject use a fresh one (found by TLA+ model checking). | [14](14-entry-encryption-and-provenance.md) |
 | D-193 | The code repository is `Kontordb/kontor`, private like this one; work lands on `master`. (was Q-13.1) | [13](13-m0-plan.md) |
+| D-194 | Log time is milliseconds since the Unix epoch (UTC), encoded as a big-endian `u64`; `kontor-types` defines it as `LogTime`. (was Q-12.1) | [12](12-time-and-operations.md) |
+| D-195 | Replay across a completed shred: every rebuild manifest records a per-transaction write-set verdict (applied or no-op). A replayer checks every row it can decrypt and takes the recorded, cross-checked verdict for transactions with rows it cannot decrypt; any contradiction is flagged as rebuilder misbehaviour. A shred completes only after cross-checked rebuilds pass it (D-182), so every such transaction has a verdict. Residual trust is two colluding rebuilders, as in D-168. (was Q-14.2) | [14](14-entry-encryption-and-provenance.md) |
+| D-196 | The M0 single-process engine implements all of doc 14 (keys, synthetic IV, rebuilds with merged values and shreds, provenance, currency, re-keying, offline and relayed writes, page format) in single-process form; multi-party parts (MLS, quorum, storage shards) are simulated in-process. | [13](13-m0-plan.md) |
 
 ## Encryption subsystem status
 
@@ -223,6 +226,4 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 ## Open questions
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
-- Q-12.1: Unit and encoding of log time, needed for the `LogTime` type in `kontor-types` ([12](12-time-and-operations.md)).
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)).
-- Q-14.2: Write-set checks when replaying across a completed shred ([14](14-entry-encryption-and-provenance.md)).

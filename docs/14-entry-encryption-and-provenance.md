@@ -133,6 +133,13 @@ cipher = AEAD(key, iv, ad, plaintext)
   the log tail, flagged in the rebuild manifest, and attributed to its
   author. Delegates, who cannot check subject rows, defer to the next
   cross-checked tree for those rows (D-189).
+- **Replay across a completed shred (D-195).** Every rebuild manifest
+  records a per-transaction verdict (applied or no-op). A replayer that
+  cannot decrypt a shredded subject's records checks every row it can and
+  takes the recorded, cross-checked verdict for the rest; a contradiction is
+  flagged as rebuilder misbehaviour. Since a shred completes only once
+  cross-checked rebuilds pass it (D-182), every affected transaction has a
+  verdict. Residual trust: two colluding rebuilders, as in §6.
 - Per-entry overhead: siv 32, tag 16, leaf reference (author ID 16, seq 8,
   page index 4, record index 2, last-write position 8), plus a Merkle path
   of 32 bytes × log₂(records per transaction) inside the entry. Roughly
@@ -288,10 +295,3 @@ post-migration rebuild; no storage-node map needs repopulating.
 
 - Q-14.1: Full-rebuild and deep-erasure cadence and cost, from M0
   benchmarks.
-- Q-14.2: Replay across a completed shred. A member replaying from the start
-  of the log (a new member, full verification by replay, or deep erasure)
-  cannot decrypt a shredded subject's records, so it cannot run the write-set
-  check (§4, D-185) on transactions that contain them. Decide whether such a
-  replay trusts the mismatch flags in cross-checked rebuild manifests for
-  those transactions, and model it: `tla/Rebuild.tla` assumes rebuilders only
-  move forward and does not cover this case or repeated shreds of one subject.

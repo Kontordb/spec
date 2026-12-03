@@ -22,7 +22,7 @@ from [07](07-phasing-and-milestones.md) §4.
 | `kontor-exec` | `no_std` | Deterministic single-threaded executor, one per core | D-38, D-114 |
 | `kontor-crypto` | `no_std` | `CipherSuite` trait; suites `0x0001`, `0x0002`; FIPS-aligned `0x0003` algorithms (validated provider comes later, D-100); hybrid signatures; label registry; synthetic-IV encryption and key derivation ([14](14-entry-encryption-and-provenance.md) §2–§3) | D-93–D-99, D-163, D-164 |
 | `kontor-page` | `no_std` | Page header and body codec; typestate `RawPage → Page<Verified> → Page<Opened> → Entry<Sealed> → Entry<Opened> → Entry<Verified>` ([14](14-entry-encryption-and-provenance.md) §9); child references | D-102–D-108, D-148, D-171 |
-| `kontor-kv` | `no_std` | Single-process engine: committed log, deterministic rebuild, Merkle-ized B-tree, verified reads | D-115, D-142, D-149 |
+| `kontor-kv` | `no_std` | Single-process engine: committed log, deterministic rebuild, Merkle-ized B-tree, verified reads; all of doc 14 in single-process form | D-115, D-142, D-149, D-196 |
 | `kontor-sim` | `std` | Seeded simulator; fault-injecting `BlockStore`, clocks, entropy | D-36 |
 | `kontor-host-std` | `std` | Linux and macOS capability implementations; composition root | D-67 |
 | `kontor-lints` | `std` | `dylint` lint for interior-mutable statics and `thread_local!` | D-75 |

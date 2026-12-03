@@ -21,6 +21,8 @@ need time, but wall clocks are untrusted (11 §2.1).
   rejected then.
 - Log time is monotonic by construction: a new entry's time is at least its
   predecessor's.
+- **Encoding (D-194).** Log time is milliseconds since the Unix epoch (UTC),
+  as a big-endian `u64`.
 
 ## 2. Long-term key rotation and revocation (D-133 to D-135)
 
@@ -77,6 +79,4 @@ need time, but wall clocks are untrusted (11 §2.1).
 
 ## 5. Open questions
 
-- Q-12.1: The unit and encoding of log time (for example, milliseconds since
-  the Unix epoch as a big-endian `u64`). `kontor-types` defines `LogTime`
-  once this is settled.
+None outstanding. Q-12.1 (log time unit) was settled by D-194.
