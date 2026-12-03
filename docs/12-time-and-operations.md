@@ -77,4 +77,6 @@ need time, but wall clocks are untrusted (11 §2.1).
 
 ## 5. Open questions
 
-None outstanding.
+- Q-12.1: The unit and encoding of log time (for example, milliseconds since
+  the Unix epoch as a big-endian `u64`). `kontor-types` defines `LogTime`
+  once this is settled.

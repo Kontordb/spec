@@ -1,13 +1,13 @@
 # 13 — M0 Implementation Plan
 
-Status: **Draft**. Setup decided (D-160 to D-162). Implements milestone M0
+Status: **Draft**. Setup decided (D-160 to D-162, D-193). Implements milestone M0
 from [07](07-phasing-and-milestones.md) §4.
 
 ## 1. Setup
 
-- **Repository (D-160).** Code lives in a separate repository (proposed
-  name `Kontordb/kontor`). This repository remains the specification; code
-  PRs reference decision IDs.
+- **Repository (D-160, D-193).** Code lives in a separate repository,
+  [`Kontordb/kontor`](https://github.com/Kontordb/kontor). This repository
+  remains the specification; code commits reference decision IDs.
 - **Toolchain (D-161).** `rust-toolchain.toml` pins an exact stable Rust
   version, bumped deliberately in its own PR (reproducible builds, D-138).
 - **CI (D-162).** GitHub Actions. Every PR runs the checks in §3; longer
@@ -108,4 +108,4 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
 
 ## 8. Open questions
 
-- Q-13.1: Confirm the code repository name once it exists.
+None outstanding.

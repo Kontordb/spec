@@ -199,6 +199,7 @@ recommended during design discussion and awaiting confirmation.
 | D-190 | Leaf entries carry author, seq, page and record indices; log-page layout specified with envelope overflow pages; author statements sign the blinded partition ID; blinded-set sizes added to documented leakage. | [14](14-entry-encryption-and-provenance.md) |
 | D-191 | A (partition, author, seq) counts as used only after shards verify that transaction's author statement, so invalid submissions cannot burn another author's sequence number. | [14](14-entry-encryption-and-provenance.md) |
 | D-192 | Subject key generations: a shred retires the subject's current key generation; later writes for the same subject use a fresh one (found by TLA+ model checking). | [14](14-entry-encryption-and-provenance.md) |
+| D-193 | The code repository is `Kontordb/kontor`, private like this one; work lands on `master`. (was Q-13.1) | [13](13-m0-plan.md) |
 
 ## Encryption subsystem status
 
@@ -214,6 +215,6 @@ None outstanding.
 ## Open questions
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
-- Q-13.1: Confirm the code repository name ([13](13-m0-plan.md)).
+- Q-12.1: Unit and encoding of log time, needed for the `LogTime` type in `kontor-types` ([12](12-time-and-operations.md)).
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)).
 - Q-14.2: Write-set checks when replaying across a completed shred ([14](14-entry-encryption-and-provenance.md)).
