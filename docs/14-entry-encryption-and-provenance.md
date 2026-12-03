@@ -162,6 +162,11 @@ cipher = AEAD(key, iv, ad, plaintext)
   a relaying member, §8) signs `H(content statement) || H(manifest)`. This
   keeps the D-123 binding between the transaction and its pages even after
   re-encryption, which fixes the revision-1 manifest finding.
+- **Self-submitted transactions (proposed, P-39).** An author submitting
+  its own transaction leaves the content statement unsigned: its submitter
+  statement covers it, saving one signature per transaction. Re-encryption
+  by anyone else carries the author's original submitter statement in the
+  new manifest as proof of authorship.
 - **Leaf entries** carry `(author_id, seq, page_index, record_index)` and the
   log position, so readers can rebuild the entry's associated data without
   fetching the log (D-190). A reader fetches
