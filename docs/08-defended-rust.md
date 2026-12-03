@@ -158,9 +158,9 @@ let receipt             = ordering.submit(txn)?;    // takes Txn<Signed> by valu
 
 The same pattern applies to key lifecycle (`EpochKey<Active>` →
 `EpochKey<Retired>` → destroyed), delegation, recovery, and page
-verification (`RawPage` → `Page<Hashed>` → `Page<Verified>`, see
-[10](10-page-format.md) §5; only verified pages
-can be decrypted).
+verification (`RawPage` → `Page<Verified>` → `Page<Opened>` →
+`Entry<Verified>`, see [14](14-entry-encryption-and-provenance.md) §9; only
+verified pages can be opened).
 
 ### 5.4 Secrets
 

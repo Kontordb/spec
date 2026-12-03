@@ -32,7 +32,9 @@ subject    entry key for SEALED BY SUBJECT rows:
 
 - **Log pages have no outer wrapper.** Their envelope (author, sequence,
   blinded sets, signatures) is data that storage nodes verify; entries inside
-  them are encrypted.
+  them are encrypted. So no log-level key exists that could be destroyed by
+  mistake, which fixes the revision-1 finding that destroying tree keys
+  destroyed the log.
   - **Padding (D-183).** Entries are padded to fixed size classes, and
     pages to the fixed page size, so entry boundaries and exact sizes are
     hidden. Commitments and Merkle paths are inside entries.
@@ -43,9 +45,7 @@ subject    entry key for SEALED BY SUBJECT rows:
     entries. The envelope (two hybrid signatures, about 6.7 KB, plus
     blinded sets) may exceed small page sizes; it then continues in
     overflow log pages with `page_index` continuing, all covered by the
-    submitter's manifest. So no
-  log-level key exists that could be destroyed by mistake, which fixes the
-  revision-1 finding that destroying tree keys destroyed the log.
+    submitter's manifest.
 - **Tree pages** are wrapped under `S_e` for the epoch of the **log position
   the rebuild ends at**, not the wall-clock epoch of the rebuilder, so
   rebuilders on either side of a rotation produce identical pages (D-179). Structure keys are retained like epoch keys, and are destroyed only
@@ -288,3 +288,10 @@ post-migration rebuild; no storage-node map needs repopulating.
 
 - Q-14.1: Full-rebuild and deep-erasure cadence and cost, from M0
   benchmarks.
+- Q-14.2: Replay across a completed shred. A member replaying from the start
+  of the log (a new member, full verification by replay, or deep erasure)
+  cannot decrypt a shredded subject's records, so it cannot run the write-set
+  check (§4, D-185) on transactions that contain them. Decide whether such a
+  replay trusts the mismatch flags in cross-checked rebuild manifests for
+  those transactions, and model it: `tla/Rebuild.tla` assumes rebuilders only
+  move forward and does not cover this case or repeated shreds of one subject.

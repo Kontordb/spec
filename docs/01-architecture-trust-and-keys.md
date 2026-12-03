@@ -58,6 +58,10 @@ enclave is available. Nothing in the security argument depends on them.
 
 ## 3. Key hierarchy
 
+> **Superseded below the epoch key.** Window and per-page keys are replaced
+> by per-epoch structure and entry keys; see
+> [14](14-entry-encryption-and-provenance.md) §2 (D-163, D-177).
+
 ```
 Domain root key (never leaves clients; protected by recovery policy, see 02)
  └── Keyspace key

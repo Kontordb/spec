@@ -150,10 +150,10 @@ recommended during design discussion and awaiting confirmation.
 | D-141 | Per-principal rate and size limits within domain quotas; backoff and audit on repeated aborts or invalid signatures; admins can suspend write capability. | [12](12-time-and-operations.md) |
 | D-142 | **Revised by D-167.** Every leaf entry carries its source log position and author inner-signature hash; readers verify rows against signed log records (second review finding 1). | [04](04-transactions-consistency-and-sync.md) |
 | D-143 | Re-certification records require a threshold of domain admins (default 2-of-3). | [03](03-storage-integrity-and-resilience.md) |
-| D-144 | **SUPERSEDED, under redesign (doc 14): entry/page layering unsound (third review).** Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
+| D-144 | **SUPERSEDED by D-163 (doc 14): entry/page layering unsound (third review).** Two-layer encryption: row entries keep the key of the window they were written in; pages are an outer wrapper; rebuilds re-wrap pages but never re-key entries (second review finding 2). | [09](09-cipher-suites.md) |
 | D-145 | Only members with full partition keys rebuild trees; delegates never rebuild. | [04](04-transactions-consistency-and-sync.md) |
 | D-146 | **Revised by D-170.** Offline records are re-encrypted and re-signed under the current epoch on reconnect, keeping the original inner signature; devices removed meanwhile cannot submit (second review finding 3). | [04](04-transactions-consistency-and-sync.md) |
-| D-147 | **SUPERSEDED, under redesign (doc 14): page key underivable by readers (third review, critical).** Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
+| D-147 | **SUPERSEDED by D-164 (doc 14): page key underivable by readers (third review, critical).** Page keys mix in a hash of the page plaintext (SIV-style); fresh writes use random salts, rebuilds log-derived salts; the window index is in the page header (second review findings 4 and 10). | [09](09-cipher-suites.md) |
 | D-148 | **Revised by D-178 (submitter-signed log manifests).** Two manifests: author-signed log manifests keyed by client sequence number, and rebuilder-pair-signed rebuild manifests; headers carry a blinded partition ID (second review finding 5). | [10](10-page-format.md) |
 | D-149 | Each partition log is hash-chained; its head is in the domain commit root and freshness proofs (second review finding 6). | [04](04-transactions-consistency-and-sync.md) |
 | D-150 | A separate signed, hash-chained plaintext control log carries node-actionable facts (revocations, reconfiguration, readiness, log time) and no tenant data. | [04](04-transactions-consistency-and-sync.md) |
@@ -216,3 +216,4 @@ None outstanding.
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
 - Q-13.1: Confirm the code repository name ([13](13-m0-plan.md)).
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)).
+- Q-14.2: Write-set checks when replaying across a completed shred ([14](14-entry-encryption-and-provenance.md)).
