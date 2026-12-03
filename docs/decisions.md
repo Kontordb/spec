@@ -210,7 +210,15 @@ of rebuild cross-checking, shreds, dedup, and key custody pass
 
 ## Proposed
 
-None outstanding.
+Choices made while implementing M0 that the specification did not settle.
+Each is implemented in `Kontordb/kontor` and awaits confirmation.
+
+| ID | Proposal | Where |
+|----|----------|-------|
+| P-14 | Labelled inputs are encoded injectively: the label and each part as a `u64` big-endian length followed by the bytes. KDF key material is a `u64` count followed by the 32-byte keys. This defines `\|\|` in docs 09 and 14 wherever a part has variable length. | [09](09-cipher-suites.md) §6 |
+| P-15 | Per-suite mapping. BLAKE3 suites: KDF is `derive_key` with the label as context string over key material then encoded parts; PRF is keyed BLAKE3 over the encoding. FIPS suite: PRF is HMAC-SHA-384 over the encoding, truncated to 32 bytes; KDF is HKDF-SHA-384 with no salt, key material as IKM, and the encoding as info. | [14](14-entry-encryption-and-provenance.md) §3 |
+| P-16 | Signature contexts: add `submit` for submitter statements (doc 14 §5). ML-DSA's FIPS 204 context string is empty, because domain separation is inside the signed bytes. | [09](09-cipher-suites.md) §3 |
+| P-17 | Page sizes are powers of two from 4 KiB to 64 KiB (4, 8, 16, 32, 64 KiB). | [10](10-page-format.md) §1 |
 
 ## Open questions
 
