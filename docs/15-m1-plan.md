@@ -122,3 +122,73 @@ M1 starts with W1, which changes no spec decision and adds no dependency
   can operate. Needed by W6.
 
 Settled: transport (D-197), MLS implementation (D-198), SQL parser (D-199).
+
+## 9. W1 design: the role split
+
+### 9.1 Which state goes where
+
+**Storage node** (holds no keys; checks only what it can without them):
+
+- The mirrors: frames, pages, scrubbing, crash recovery and its void
+  markers (doc 03 §4, P-36, P-37).
+- The control log, verified: principals and their public keys and roles,
+  partitions, epochs, heartbeats and log time (D-150, D-173).
+- Per partition: the hash-chained log (links and signed manifests), used
+  `(author, seq)` pairs, the resolver over blinded read and write sets with
+  leaf lineage (D-156, D-175), accepted roots with their rebuild manifests
+  (the cross-check of D-116 compares two signed roots, which needs no
+  keys), shred records and their completion entries, and rebuild progress.
+- The ordering checks before an append, as `check_tx` does today: page
+  hashes against the manifest, signatures, epoch, roles, conflicts
+  (D-185, D-191).
+
+**Client**:
+
+- Key custody and the key tree (D-163), entropy, sequence numbers, the
+  offline queue (D-170).
+- Everything that needs keys: encryption, decryption, write sets, rebuilds
+  and the verdicts they record, re-keying, shred completion.
+- A verified replica of what it reads from the node: the log chain up to
+  the head it has seen, accepted roots, the control log. It never trusts
+  the node's copy; it verifies what it fetches, as recovery does today.
+- Caches: opened tree pages, verified transactions and statements, verdicts.
+- Its own local storage for the key tree and its checkpoint. Today the
+  key-tree frames share the mirrors with the log; a storage node must
+  never hold them, even encrypted under custody, because it would then
+  hold everything an offline attack on the custody root needs.
+
+### 9.2 The node's API
+
+Requests a client sends, each answered with data the client verifies:
+
+| Request | Answer | The client verifies |
+|---------|--------|---------------------|
+| `Order(built transaction)` | acknowledgement: position, chain head | the chain head against its replica |
+| `AppendControl(signed entry)` | control position | the control chain |
+| `Log(partition, from, to)` | links and signed manifests | the hash chain and every signature |
+| `Pages(hashes)` | page bytes | each page's hash; then decryption and the Merkle checks it does today |
+| `PublishRebuild(manifest, pages)` | acknowledgement | — |
+| `Accepted(partition)` | accepted roots and rebuild manifests | both rebuilders' signatures and equal roots |
+| `Control(from)` | control entries | the control chain and admin signatures |
+| `Head(partition)` | head position, chain head, control head | against its replica (freshness and witnesses come with W3) |
+
+Re-keying (doc 14 §7) and shred completion add requests of the same
+shape: the client computes, signs and submits; the node checks what it
+can and orders.
+
+### 9.3 Stages
+
+Each stage is one or more PRs, and every M0 test, regression seed, the
+P-40 seed targets and trace validation pass after each.
+
+1. **State.** Inside `kontor-kv`, the engine's state is grouped into a
+   `Node` and a `Client` value, and the engine holds one of each. No
+   behaviour changes.
+2. **API.** Every interaction from client to node goes through the
+   requests of §9.2, as calls on an in-process node. The client stops
+   reading node state directly.
+3. **Client storage.** The key tree and the client's checkpoint move to the
+   client's own `BlockStore`, which the simulator also faults.
+4. **Crates.** `kontor-node` and `kontor-client` are extracted;
+   `kontor-kv` composes them. Requests and answers are encoded as
+   messages, so W2 can put the simulated network between them.
