@@ -20,8 +20,8 @@ from [07](07-phasing-and-milestones.md) §4.
 | `kontor-types` | `no_std` | Newtypes: `DomainId`, `KeyspaceId`, `PartitionId`, `PageNo`, `Version`, `Epoch`, `Window`, `Bytes`, `LogTime` | D-71 |
 | `kontor-caps` | `no_std` | Capability traits ([11](11-capabilities.md)), `Revocable`, attenuations | D-66, D-109–D-114 |
 | `kontor-exec` | `no_std` | Deterministic single-threaded executor, one per core | D-38, D-114 |
-| `kontor-crypto` | `no_std` | `CipherSuite` trait; suites `0x0001`, `0x0002`; FIPS-aligned `0x0003` algorithms (validated provider comes later, D-100); hybrid signatures; label registry; page-key derivation | D-93–D-99, D-147 |
-| `kontor-page` | `no_std` | Page header and body codec; typestate `RawPage → Page<Hashed> → Page<Verified> → Page<Decrypted>`; child references | D-102–D-108, D-144, D-148 |
+| `kontor-crypto` | `no_std` | `CipherSuite` trait; suites `0x0001`, `0x0002`; FIPS-aligned `0x0003` algorithms (validated provider comes later, D-100); hybrid signatures; label registry; synthetic-IV encryption and key derivation ([14](14-entry-encryption-and-provenance.md) §2–§3) | D-93–D-99, D-163, D-164 |
+| `kontor-page` | `no_std` | Page header and body codec; typestate `RawPage → Page<Verified> → Page<Opened> → Entry<Sealed> → Entry<Opened> → Entry<Verified>` ([14](14-entry-encryption-and-provenance.md) §9); child references | D-102–D-108, D-148, D-171 |
 | `kontor-kv` | `no_std` | Single-process engine: committed log, deterministic rebuild, Merkle-ized B-tree, verified reads | D-115, D-142, D-149 |
 | `kontor-sim` | `std` | Seeded simulator; fault-injecting `BlockStore`, clocks, entropy | D-36 |
 | `kontor-host-std` | `std` | Linux and macOS capability implementations; composition root | D-67 |
@@ -87,8 +87,8 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
   simulation with disk faults (crashes, torn and misdirected writes,
   bitrot, lying `fsync`), with no safety violation across a target number
   of seeds (to be set once throughput is known).
-- Every page read in tests goes through `Page<Verified>`; there is no other
-  decrypt path (checked by API design and review).
+- Every page read in tests goes through `Page<Verified>`, and only
+  `Entry<Verified>` reaches query execution; there is no other decrypt path (checked by API design and review).
 - All suite known-answer tests pass; the page format and suite identifiers
   pass review.
 - CI enforces all Defended Rust rules (§3).
