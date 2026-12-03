@@ -46,8 +46,9 @@ authority" criterion, D-69), and `clippy.toml` plus `[workspace.lints]`
    its seed for exact replay.
 8. Short fuzzing runs on the page codec and suite decoders.
 
-Nightly: long simulation runs, long fuzzing runs, and Miri on any crate
-listed in `UNSAFE.md`.
+Nightly: long simulation runs, long fuzzing runs, Miri on any crate
+listed in `UNSAFE.md`, TLA+ model checking, and validation of simulator
+traces against the TLA+ commit model (D-37).
 
 ## 4. Workstreams
 
@@ -63,6 +64,15 @@ Ordered by dependency. Each item ends in one or more reviewable PRs.
 | W6 | Engine | `kontor-kv`: committed log, deterministic rebuild, verified reads, crash recovery | W3, W5 |
 | W7 | Specifications | `tla/SingleNodeCommit.tla`, `tla/PageVersioning.tla`, `tla/Rebuild.tla`; trace export from `kontor-sim` | W3 (traces), otherwise parallel |
 | W8 | Benchmarks | Leaf encoding experiments; settles Q-10.1 | W6 |
+
+**Progress (December 2026).** W1–W7 are implemented in `Kontordb/kontor`:
+all crates of §2 including `kontor-host-std` and the `dylint` statics
+lint, the CI of §3 with a nightly workflow, and the W7 models
+(`SingleNodeCommit`, `PageVersioning`, `Rebuild`), each also run with a
+rejected rule that must fail, plus frame-level trace validation of the
+engine against `SingleNodeCommit`. Choices the spec left open are
+proposals P-14 to P-37 in [decisions](decisions.md). W8 (benchmarks) is
+next.
 
 **Unblocked:** doc 14 revision 4 passed review and its TLA+ models
 ([tla/](../tla/README.md)) pass, so W4–W6 may proceed alongside W1–W3 and
