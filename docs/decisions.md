@@ -250,3 +250,7 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 
 - Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)). Benchmarked; resolution proposed as P-38.
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)). M0 measured the costs (`kontor-bench/BENCHMARKS.md`): a full rebuild is about 25 s per million rows per member, an incremental one about 60 us per new row, and reads slow by about 2 us per unrebuilt transaction; the cadence is for M1.
+- Q-15.1: Transport between client, storage node and witnesses: TLS 1.3 with a hybrid post-quantum key exchange, or Noise with a hybrid handshake ([15](15-m1-plan.md) §8).
+- Q-15.2: Which MLS (RFC 9420) implementation, with which cipher suites, and whether it runs in `no_std` ([15](15-m1-plan.md) §8).
+- Q-15.3: Threshold scheme for recovery shares and proactive re-sharing (D-50) ([15](15-m1-plan.md) §8).
+- Q-15.4: Write a parser for the M1 SQL subset or adopt one behind the IR ([15](15-m1-plan.md) §8).
