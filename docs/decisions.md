@@ -222,6 +222,17 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-15 | Per-suite mapping. BLAKE3 suites: KDF is `derive_key` with the label as context string over key material then encoded parts; PRF is keyed BLAKE3 over the encoding. FIPS suite: PRF is HMAC-SHA-384 over the encoding, truncated to 32 bytes; KDF is HKDF-SHA-384 with no salt, key material as IKM, and the encoding as info. | [14](14-entry-encryption-and-provenance.md) §3 |
 | P-16 | Signature contexts: add `submit` for submitter statements (doc 14 §5). ML-DSA's FIPS 204 context string is empty, because domain separation is inside the signed bytes. | [09](09-cipher-suites.md) §3 |
 | P-17 | Page sizes are powers of two from 4 KiB to 64 KiB (4, 8, 16, 32, 64 KiB). | [10](10-page-format.md) §1 |
+| P-18 | Page format version 1 is the doc 14 §9 header. Log and tree pages are told apart by the author ID: the all-zero author is reserved, so a non-zero author marks a log page; fields a page kind does not use must be zero. | [14](14-entry-encryption-and-provenance.md) §9 |
+| P-19 | Keys and separators are at most 512 bytes, so internal pages keep a fan-out of at least six at 4 KiB. | [10](10-page-format.md) §2.2 |
+| P-20 | A record leaf entry also carries the epoch the record was submitted in, because the entry key and associated data depend on it (8 bytes on top of the doc 14 §4 overhead). | [14](14-entry-encryption-and-provenance.md) §4 |
+| P-21 | Record operations: put, delete, counter add (the first CRDT), and shred. A shred record names the subject by its blinded tag and generation, never by the subject identifier. | [14](14-entry-encryption-and-provenance.md) §4 |
+| P-22 | Record entries have two layers: an outer layer under `N_e` holding the subject tag and generation, the Merkle path, and the payload; for subject rows the payload (record and blind) is sealed again under `N_e,s` with the same associated data. Readers learn which subject key to use without it being visible to storage nodes. | [14](14-entry-encryption-and-provenance.md) §2–§3 |
+| P-23 | `record_index` counts records across the whole transaction, so it is also the record's Merkle leaf index. | [14](14-entry-encryption-and-provenance.md) §3 |
+| P-24 | Entry size classes are powers of two from 128 bytes, capped at the largest outer plaintext a leaf holds next to a maximum-length key; values larger than that wait for chunk pages (D-51). | [14](14-entry-encryption-and-provenance.md) §2 |
+| P-25 | Log page layout: the envelope fills pages first; each entry goes on the current page if it fits, otherwise the next; entries never straddle pages. Readers reject any other layout. | [14](14-entry-encryption-and-provenance.md) §2 |
+| P-26 | The author content statement also signs the transaction kind (serializable, mergeable, shred) and the record count. | [14](14-entry-encryption-and-provenance.md) §5 |
+| P-27 | The commitment tree has RFC 9162 shape, with interior nodes `H("kontor/v1/merkle-node" || left || right)` over leaves `c_i`. | [14](14-entry-encryption-and-provenance.md) §5 |
+| P-28 | The submitter statement is stored in the log manifest, not in the log pages, because the manifest lists the pages' hashes; a transaction still carries two hybrid signatures. | [14](14-entry-encryption-and-provenance.md) §5 |
 
 ## Open questions
 
