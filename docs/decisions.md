@@ -242,8 +242,9 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-35 | Tombstone IDs take the input `tag ‖ generation`. | [14](14-entry-encryption-and-provenance.md) §6 |
 | P-36 | Recovery scrubs every frame slot it relies on and every page the recovered state references onto each mirror lacking a valid copy; scrub and read-repair copies are synced, since a repair lost in a crash leaves one copy. | [03](03-storage-integrity-and-resilience.md) §4 |
 | P-37 | Read faults can be transient, so before declaring a page lost the engine re-reads its copies, and before voiding frames recovery re-reads the mirrors. The checkpoint is checked before recovery writes anything, so a recovery that falls short never voids what it could not read; callers reopen a few times before treating `Rollback` as an attack. Found by the engine simulation (a stale read on one mirror and bit rot on the other made recovery void an acknowledged commit). | [03](03-storage-integrity-and-resilience.md) §4 |
+| P-38 | Settles Q-10.1 from the M0 benchmarks: leaf entries keep full keys (no prefix compression, which saved 0–13% of leaf pages and only for structured keys with small values), and values are inline up to the leaf limit (P-24), with chunk pages (D-51) only for values a leaf cannot hold. Packed value pages are a later option for large-value workloads. | [10](10-page-format.md) §7; `kontor-bench/BENCHMARKS.md` |
 
 ## Open questions
 
-- Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)).
-- Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)).
+- Q-10.1: Leaf entry encoding, to be settled in M0 from benchmarks ([10](10-page-format.md)). Benchmarked; resolution proposed as P-38.
+- Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)). M0 measured the costs (`kontor-bench/BENCHMARKS.md`): a full rebuild is about 25 s per million rows per member, an incremental one about 60 us per new row, and reads slow by about 2 us per unrebuilt transaction; the cadence is for M1.

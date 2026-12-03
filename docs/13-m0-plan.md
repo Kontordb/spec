@@ -71,8 +71,9 @@ lint, the CI of §3 with a nightly workflow, and the W7 models
 (`SingleNodeCommit`, `PageVersioning`, `Rebuild`), each also run with a
 rejected rule that must fail, plus frame-level trace validation of the
 engine against `SingleNodeCommit`. Choices the spec left open are
-proposals P-14 to P-37 in [decisions](decisions.md). W8 (benchmarks) is
-next.
+proposals P-14 to P-38 in [decisions](decisions.md). W8 measured leaf
+encodings (proposed resolution of Q-10.1: P-38) and rebuild costs, which
+inform Q-14.1 (`kontor-bench/BENCHMARKS.md`).
 
 **Unblocked:** doc 14 revision 4 passed review and its TLA+ models
 ([tla/](../tla/README.md)) pass, so W4–W6 may proceed alongside W1–W3 and
