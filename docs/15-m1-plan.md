@@ -203,12 +203,10 @@ Found on the way, for W1 to finish or W3 to take up:
 
 - **Checkpoint storage.** The caller still keeps the client's checkpoint
   and may open without one. It moves to the client's storage.
-- **Re-keys and checkpoints.** A re-key rewrites the log's hash chain, so a
-  checkpoint from before it looks like a rollback. The re-certification
-  maps old manifests to new ones; checking a checkpoint should use it.
-- **Keys destroyed on the node's word.** A client refuses a log older than
-  its keys when the old keys are gone. Between a re-key taking effect and
-  its old keys being destroyed it holds both, and a node that hides the
-  re-key in that window still makes it destroy the new ones. A stored
-  checkpoint closes this.
-- **Simulation of re-keys.** The fault simulation never re-keys.
+- **Re-keys on a hidden log.** Recovery no longer destroys keys because the
+  node's log omits a re-key. But a client that opens without a checkpoint
+  against such a log, and then re-keys again, still replaces them. A stored
+  checkpoint closes this too.
+
+Fixed since: a checkpoint from before a re-key no longer looks like a
+rollback, and the fault simulation now re-keys.
