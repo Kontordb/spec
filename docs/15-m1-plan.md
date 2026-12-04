@@ -211,7 +211,7 @@ from where it left off, verifies every frame, and confirms that what it sent
 is there. That replaces the separate `Log`, `Accepted`, `Control` and `Head`
 requests of §9.2.
 
-For W2:
+For W2, still open:
 
 - **Recovery without a client.** In one process the client checks the
   recovered log before the node voids frames it could not read. A node that
@@ -219,11 +219,28 @@ For W2:
   one lost an acknowledged commit: both copies of the newest frame had
   rotted. Nothing on disk can show that. A client that saw the commit
   notices on its next write; otherwise it takes a witness (W3).
-- **Who may ask.** The node authenticates signed content, not the sender.
-  Reading frames and pages, and reclaiming unused pages, need an
-  authenticated connection.
 - **Reading the log from the start** costs a signature check per
   transaction. Clients need to resume from stored state.
+
+### 9.5 W2: wire and network
+
+| Crate | Adds |
+|-------|------|
+| `kontor-caps` | `PeerLink` and `Dialer` ([11](11-capabilities.md) §2.4) |
+| `kontor-sim` | A network link that delays messages and breaks |
+| `kontor-host-std` | Links over TLS 1.3 (D-197) |
+| `kontor-server` | The storage node as a program |
+
+- **Identity.** Each machine has an Ed25519 transport key, shown as a raw
+  public key (RFC 7250); there are no certificates. A client accepts only
+  the node it dials. A node accepts only the clients it was started with.
+  W4 and W5 should move that list into the domain's control log.
+- **Lost answers.** When a connection breaks, the client sends the request
+  again. It does not trust the answer to the repeat: it reads the log to
+  see whether the first one was carried out.
+- **Testing.** The fault simulation also runs over a breaking link, with
+  disk faults, crashes and re-keys. Randomly damaged messages are tested on
+  every run and fuzzed nightly.
 
 For later workstreams:
 
