@@ -432,9 +432,9 @@ dependencies that `cargo vet` only records reasons for.
 
 ### 9.14 The preview
 
-`kontor` is a client for one person: it sets up a domain with a printed recovery
-code, runs SQL, erases data subjects, does the daily upkeep, and recovers on a
-new device. The README of the code repository shows how to try it.
+`kontor` is a client program: it sets up a domain with a printed recovery
+code, runs SQL, erases data subjects, does the daily upkeep, adds and removes
+devices and people, and recovers on a new device. The README of the code repository shows how to try it.
 
 **Found on the way.** A storage node that restarted no longer found the pages
 that a domain's keys are recovered from. No test had restarted the node before
@@ -442,8 +442,6 @@ a recovery.
 
 ### 9.15 For later
 
-- **More devices and people.** `kontor` has no command for adding them yet. The
-  library can do it (§9.8).
 - **Opening a domain** reads and checks its whole log each time.
 - **Retention (D-82)** is not enforced.
 - **Recovery without a client.** A node that restarts alone cannot tell that
