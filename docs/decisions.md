@@ -256,6 +256,8 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-44 | Keys shared with another domain are wrapped with ML-KEM-1024 and the suite's KDF and synthetic-IV encryption, instead of HPKE ([09](09-cipher-suites.md) §4): both ends are Kontor, and no HPKE suite has Kontor's KDF. The control log records each share, and never holds the wrapped keys. | [15](15-m1-plan.md) §9.7 |
 | P-45 | A domain has one MLS group, with the suite `MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87`. OpenMLS runs on Kontor's own primitives instead of its bundled ones. MLS signs with ML-DSA-87 alone; the control-log entry around each message carries the hybrid signature (D-97). | [15](15-m1-plan.md) §9.8 |
 | P-46 | Epoch keys are random and sent to the group, instead of derived from MLS secrets. New members need the old keys sent to them anyway, so all keys travel one way. | [15](15-m1-plan.md) §9.8 |
+| P-47 | Changing the recovery plan takes an admin and the holders it takes to recover. Only admins replace the recovery key. | [15](15-m1-plan.md) §9.9 |
+| P-48 | Storage nodes refuse control entries dated later than their own log time. Otherwise an admin could skip the delay on recovery changes (D-128). | [15](15-m1-plan.md) §9.9 |
 
 ## Open questions
 

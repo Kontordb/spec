@@ -303,6 +303,38 @@ Not done yet:
   audience, or a child domain. This belongs with the schema, in W8.
 - **Hourly delegation keys** stay deferred (D-177).
 
+### 9.9 W6: recovery
+
+A **recovery key** wraps every key of the domain. It is split by a rule such
+as "any 2 of 3", which can nest, and each share is sealed to its **holder**: a
+device, a printed code, a trustee, an escrow party, or the parent domain.
+
+- **Where it is.** The shares and wrapped keys are in pages on the storage
+  node, not in the log, so they can be erased. Keys made later are in the
+  log, sealed to the recovery key.
+- **Deletion (D-118).** Completing a shred or a re-key makes a new recovery
+  key and erases the old pages. Programs also call `renew_recovery` daily.
+- **No data without recovery (D-26).** A new domain refuses partitions until
+  enough holders have shown that they can open their shares. An admin can
+  choose to do without by setting a policy that does not ask for recovery.
+- **Changing the plan (D-128)** takes an admin, the holders it takes to
+  recover, and 72 hours. Any admin can cancel it (P-47).
+- **Recovering.** Holders check whose device is asking, then approve it. It
+  gets the keys, becomes an admin, and rotates every epoch.
+
+Limits, for the external review:
+
+- The domain needs a group (§9.8), which may have one member.
+- After a recovery there is a new group. Devices of the old one that are
+  still in use have to apply again.
+- A compromised admin device can store a recovery copy that does not work.
+  Holders only notice if their own share does not open. Practise a recovery
+  from time to time.
+- The 72 hours rely on the storage node's clock (P-48). A node that works
+  with a thief can skip them.
+- Programs have to show plan changes and missing holders to people. Kontor
+  records both, but has no way to notify anyone.
+
 For later workstreams:
 
 - **Recovery without a client.** A node that restarts alone cannot tell that
