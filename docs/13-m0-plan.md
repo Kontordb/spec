@@ -71,12 +71,12 @@ lint, the CI of §3 with a nightly workflow, and the W7 models
 (`SingleNodeCommit`, `PageVersioning`, `Rebuild`), each also run with a
 rejected rule that must fail, plus frame-level trace validation of the
 engine against `SingleNodeCommit`. Choices the spec left open are
-proposals P-14 to P-40 in [decisions](decisions.md). W8 measured leaf
-encodings (proposed resolution of Q-10.1: P-38) and rebuild costs, which
+decisions D-201 to D-227 in [decisions](decisions.md). W8 measured leaf
+encodings (settling Q-10.1: D-225) and rebuild costs, which
 inform Q-14.1 (`kontor-bench/BENCHMARKS.md`). A baseline against SQLite,
 RocksDB, LMDB, redb, PostgreSQL and a three-node etcd cluster
 (`bench/baseline/BASELINE.md`) led to caches of opened tree pages and
-verified statements, and to P-39 (one signature for self-submitted
+verified statements, and to D-226 (one signature for self-submitted
 transactions), with the log pages embedded in the commit frame. On a cloud machine, Kontor's durable commits (0.74 to 1.04 ms) and
 point reads (10 to 36 us) come out ahead of PostgreSQL and etcd, though
 Kontor has no network hop yet. Two gaps remain and are accepted for M0
@@ -84,7 +84,7 @@ rather than changed in the spec. Scans cost 4 to 5 times PostgreSQL's
 per row, nearly all of it the per-row decryption and commitment check of
 doc 14 §5. Space is 6 to 11 times the others', because each transaction
 takes a 16 KiB slot for its signed manifest and log page. The seed
-target for the first exit criterion is proposed as P-40.
+target for the first exit criterion is set by D-227.
 
 **Unblocked:** doc 14 revision 4 passed review and its TLA+ models
 ([tla/](../tla/README.md)) pass, so W4–W6 may proceed alongside W1–W3 and
@@ -108,7 +108,7 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
 - The single-process encrypted, verified store passes continuous
   simulation with disk faults (crashes, torn and misdirected writes,
   bitrot, lying `fsync`), with no safety violation across a target number
-  of seeds (proposed: 9,000 per change and 3,000 fresh nightly, P-40).
+  of seeds (9,000 per change and 3,000 fresh nightly, D-227).
 - Every page read in tests goes through `Page<Verified>`, and only
   `Entry<Verified>` reaches query execution; there is no other decrypt path (checked by API design and review).
 - All suite known-answer tests pass; the page format and suite identifiers

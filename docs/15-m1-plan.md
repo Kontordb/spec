@@ -45,7 +45,7 @@ composition of client and node, for tests and benchmarks.
 1. macOS joins the test matrix (M1 platform).
 2. The simulation smoke run and the nightly run cover the networked
    composition as well as the single-process one, with the seed targets
-   of P-40.
+   of D-227.
 3. The Byzantine scenarios of §5 run on every PR (they are deterministic
    tests, not random seeds).
 4. Fuzzing covers `kontor-wire` and `kontor-ir` decoders.
@@ -87,7 +87,7 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
   - **forking:** different histories to different clients (detected
     through witnesses or gossip, D-125);
   - **rolling back:** a root older than one the client has seen.
-- The networked composition passes the P-40 seed targets, with network
+- The networked composition passes the D-227 seed targets, with network
   faults added to disk faults.
 - The client–node TLA+ model checks, and networked simulation traces
   validate against it.
@@ -100,7 +100,7 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
 M1 starts with W1, which changes no spec decision and adds no dependency
 (D-200). Alongside it:
 
-- The M0 proposals P-14 to P-40 are confirmed or revised.
+- The M0 proposals D-201 to D-227 are confirmed (now D-201 to D-227).
 - The `cargo-vet` exemptions left from M0 are audited or justified before
   W2 adds the network, MLS and transport dependencies.
 
@@ -130,7 +130,7 @@ Settled: transport (D-197), MLS implementation (D-198), SQL parser (D-199).
 **Storage node** (holds no keys; checks only what it can without them):
 
 - The mirrors: frames, pages, scrubbing, crash recovery and its void
-  markers (doc 03 §4, P-36, P-37).
+  markers (doc 03 §4, D-223, D-224).
 - The control log, verified: principals and their public keys and roles,
   partitions, epochs, heartbeats and log time (D-150, D-173).
 - Per partition: the hash-chained log (links and signed manifests), used
@@ -179,7 +179,7 @@ can and orders.
 ### 9.3 Stages
 
 Each stage is one or more PRs, and every M0 test, regression seed, the
-P-40 seed targets and trace validation pass after each.
+D-227 seed targets and trace validation pass after each.
 
 1. **State.** Inside `kontor-kv`, the engine's state is grouped into a
    `Node` and a `Client` value, and the engine holds one of each. No

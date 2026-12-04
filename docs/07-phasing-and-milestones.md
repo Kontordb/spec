@@ -108,4 +108,3 @@ met for home-region commits.
 
 | Question | Must be resolved by |
 |----------|---------------------|
-| Q-10.1 Leaf encoding (benchmarked) | M0 |

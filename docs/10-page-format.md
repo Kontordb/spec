@@ -132,6 +132,5 @@ are checksummed and erasure-coded across nodes (D-52).
 
 ## 7. Open questions
 
-- Q-10.1: Leaf entry encoding (key prefix compression, value inlining
-  threshold). Decided during M0 from simulation and benchmark data
-  (D-108); the `format_version` header field allows later changes.
+None. Q-10.1 (leaf entry encoding) is settled by D-225: leaf entries keep
+full keys. The `format_version` header field allows later changes (D-108).
