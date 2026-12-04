@@ -278,6 +278,33 @@ the control log from the state it defines.
   required, and how long history is kept. W6, W7 and retention
   ([05](05-query-and-ir.md)) have to act on it.
 
+### 9.8 W5: group keys
+
+Each device has its own key tree. `kontor-mls` keeps the domain's devices in
+one MLS group (P-45). Both the group's changes and new keys go into the
+control log, encrypted to the group, so every device sees them in one order
+(P-46).
+
+- **Races.** Two devices can make the same key at once. The first in the log
+  counts, or the newest if the key is not in use yet. Only the device that
+  announced a re-key's keys last can finish that re-key.
+- **Removal (D-44).** Removing a member starts a new epoch in every
+  partition. `Client::refresh` does the same for epochs older than a day,
+  and the program has to call it daily.
+- **Bad messages.** Members ignore what they cannot open or verify, and any
+  change that brings in someone who is not a principal of the domain. A
+  malicious admin can still send a change that only some members can follow;
+  those have to join again.
+- **Stored secrets.** The group's state is stored encrypted under the key
+  tree's root, which rotates each time.
+
+Not done yet:
+
+- **Partitions for some members only.** Every member gets every partition's
+  keys. `SEALED BY` with a narrower audience (D-46) needs a group per
+  audience, or a child domain. This belongs with the schema, in W8.
+- **Hourly delegation keys** stay deferred (D-177).
+
 For later workstreams:
 
 - **Recovery without a client.** A node that restarts alone cannot tell that

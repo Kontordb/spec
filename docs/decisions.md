@@ -253,6 +253,8 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-42 | Clients, not the storage node, sign the log heads that witnesses cosign (D-54, D-125), with an Ed25519 key all of the domain's clients hold. Each has verified the history it signs, so a node can advance no witness. The tree's leaves are the log's frames in order. ML-DSA-44 cosignatures, which C2SP recommends, come later. | [15](15-m1-plan.md) §9.6 |
 | P-43 | A parent's floor is a signed offer that one admin of the child adds to the child's control log, like any other entry. The stricter thresholds of D-128 apply to recovery policies (W6). Ending the relationship also takes the parent's signature, so a child cannot leave to get below its floor. | [15](15-m1-plan.md) §9.7 |
 | P-44 | Keys shared with another domain are wrapped with ML-KEM-1024 and the suite's KDF and synthetic-IV encryption, instead of HPKE ([09](09-cipher-suites.md) §4): both ends are Kontor, and no HPKE suite has Kontor's KDF. The control log records each share, and never holds the wrapped keys. | [15](15-m1-plan.md) §9.7 |
+| P-45 | A domain has one MLS group, with the suite `MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87`. OpenMLS runs on Kontor's own primitives instead of its bundled ones. MLS signs with ML-DSA-87 alone; the control-log entry around each message carries the hybrid signature (D-97). | [15](15-m1-plan.md) §9.8 |
+| P-46 | Epoch keys are random and sent to the group, instead of derived from MLS secrets. New members need the old keys sent to them anyway, so all keys travel one way. | [15](15-m1-plan.md) §9.8 |
 
 ## Open questions
 
