@@ -101,7 +101,7 @@ Known limits:
 - A partition's blinding key never changes. A former member who sees the node's
   data can tell whether a key it can guess was written.
 - Every member's device holds every key of the domain. Narrower access needs a
-  child domain (P-51).
+  child domain (D-240).
 - Devices that stay offline keep old keys until they follow the log.
 
 ## 5. Recovery
@@ -136,7 +136,7 @@ Known limits:
 - Shares are not verifiable. An admin's device can store a slot that does not
   work. Holders notice only if their own share fails to open.
 - The delay is counted by the storage node's clock, checked against what it
-  signed before (P-48).
+  signed before (D-237).
 - The plan and the holders' public keys are in the clear in the control log.
 
 ## 6. Shredding
@@ -165,8 +165,8 @@ What can still bring shredded data back:
 - D-152 names printed codes as the one kind of holder that cannot rotate. In
   the code **no holder rotates**, so the first row applies to all of them. Only
   a new plan with new holder keys ends it, for slots made from then on.
-- D-118 calls a deletion complete once *all active devices* have dropped the
-  key. The log says so once one has (P-53).
+- A deletion is logged as complete once one admin's device has dropped the key
+  (D-242). Others may not have followed yet.
 
 ## 7. Questions for the reviewers
 

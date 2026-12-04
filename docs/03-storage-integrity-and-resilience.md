@@ -141,8 +141,9 @@ A single untrusted node can fork or roll back history. Mitigations:
     node could recover a pre-deletion root.
   - **Deletion epochs.** Deletions are batched (default daily). Each epoch
     creates a new deletion root. A deletion is immediately unreadable to
-    honest clients and shown as **pending** until all active devices have
-    dropped the old root and recovery has rotated; then it is **complete**.
+    honest clients and shown as **pending** until an admin's device has dropped
+    the old root and recovery has rotated; then it is **complete** (D-242).
+    Other devices drop it when they follow the log.
     Both transitions are in the audit log, and status is visible to the
     domain.
   - **Devices compromised before a deletion** may still hold the old root.

@@ -237,7 +237,7 @@ For W2, still open:
 ### 9.6 W3: freshness and forks
 
 `kontor-witness` implements the C2SP witness protocol. After following the
-log, a client signs its head and asks the witness to cosign it (P-42):
+log, a client signs its head and asks the witness to cosign it (D-231):
 
 | The witness answers | So the node |
 |---------------------|-------------|
@@ -267,10 +267,10 @@ the control log from the state it defines.
 
 - **Floors (D-23, D-48).** The parent signs terms for the child, numbered so
   that they count once. They take effect when an admin of the child accepts
-  them, and only if the child's policy meets them already (P-43).
+  them, and only if the child's policy meets them already (D-232).
 - **Parent access (D-22).** A parent has no special access. Like any other
   domain, it reads a partition after an admin shares that partition's keys
-  with it (P-44). It sees what the keys open now: later epochs and data
+  with it (D-233). It sees what the keys open now: later epochs and data
   subjects need another share.
 - **Not enforced yet.** A policy says whether recovery, escrow and audit are
   required, and how long history is kept. W6 acts on recovery and escrow.
@@ -280,9 +280,9 @@ the control log from the state it defines.
 ### 9.8 W5: group keys
 
 Each device has its own key tree. `kontor-mls` keeps the domain's devices in
-one MLS group (P-45). Both the group's changes and new keys go into the
+one MLS group (D-234). Both the group's changes and new keys go into the
 control log, encrypted to the group, so every device sees them in one order
-(P-46).
+(D-235).
 
 - **Races.** Two devices can make the same key at once. The first in the log
   counts, or the newest if the key is not in use yet. Only the device that
@@ -319,7 +319,7 @@ device, a printed code, a trustee, an escrow party, or the parent domain.
   enough holders have shown that they can open their shares. An admin can
   choose to do without by setting a policy that does not ask for recovery.
 - **Changing the plan (D-128)** takes an admin, the holders it takes to
-  recover, and 72 hours. Any admin can cancel it (P-47).
+  recover, and 72 hours. Any admin can cancel it (D-236).
 - **Recovering.** Holders check whose device is asking, then approve it. It
   gets the keys, becomes an admin, and rotates every epoch.
 
@@ -331,7 +331,7 @@ Limits, for the external review:
 - A compromised admin device can store a recovery copy that does not work.
   Holders only notice if their own share does not open. Practise a recovery
   from time to time.
-- The 72 hours rely on the storage node's clock (P-48). A node that works
+- The 72 hours rely on the storage node's clock (D-237). A node that works
   with a thief can skip them.
 - Programs have to show plan changes and missing holders to people. Kontor
   records both, but has no way to notify anyone.
@@ -343,13 +343,13 @@ happened: control entries, transactions and reads. It fails if the node shows
 anything other than what the client saw before.
 
 - **Reads (D-15).** The node logs a receipt for every page and log frame it
-  serves, in batches (P-49).
+  serves, in batches (D-238).
 - **Passes (D-229).** A member asks for 32 passes, sealed to the domain's
   auditor. An admin with the auditor's key issues all waiting requests at
   once, sorted, so the node cannot tell whose each pass is.
 - **Who may connect.** The node serves the devices its operator named, and
   with `--passes`, anyone with a valid pass. This is also how members can be
-  admitted without the operator (P-41).
+  admitted without the operator (D-230).
 - **Anchoring (D-16)** stays off by default. `Client::gossip` gives the signed
   log head to publish.
 
@@ -381,14 +381,14 @@ and checks, policies, `SEALED BY` and `SEALED BY SUBJECT`. Types are booleans,
 
 - *Keys:* each value of the sealed columns has its own partition, made with
   `CREATE PARTITION OF t FOR (...)`. With `IN DOMAIN`, its keys belong to a
-  child domain (P-51). Whoever is not a member does not see its rows.
-- *Signatures:* an admin signs the tables (P-50).
+  child domain (D-240). Whoever is not a member does not see its rows.
+- *Signatures:* an admin signs the tables (D-239).
 - *Honest clients:* policies marked `ADVISORY` or `DELEGATED`, primary keys and
   checks. There are no delegates yet, so clients apply both kinds.
 
 Limits:
 
-- A transaction uses one partition (P-52). Tables that are not sealed share
+- A transaction uses one partition (D-241). Tables that are not sealed share
   their keyspace's partition, so this matters for sealed ones.
 - A sealed table's primary key is only unique within each partition.
 - All rows a query needs are in memory at once, and only conditions on the

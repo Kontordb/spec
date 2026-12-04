@@ -236,6 +236,19 @@ recommended during design discussion and awaiting confirmation.
 | D-227 | Sets the M0 exit criterion's seed target from measured throughput (about five minutes per 3,000 seeds on one machine): every change to the engine or the simulator passes 9,000 seeds (three ranges of 3,000, starting at 0, 1,000,000 and 2,000,000) and the regression seeds; the nightly workflow runs 3,000 fresh seeds in its own range and validates 8 traces against the TLA+ model. Every seed that ever failed joins the regression seeds, with what it found. (was P-40) | [13](13-m0-plan.md) §6 |
 | D-228 | The recovery key is split with plain Shamir sharing. When trustees or the policy change, a member's device makes a new recovery key and sends out new shares, so nothing is re-shared or reconstructed. Replaces the re-sharing of D-50. (was Q-15.3) | [15](15-m1-plan.md) |
 | D-229 | Read sessions use one-time passes that an admin issues in batches. Nodes check that a pass is valid but not whose it is; admins can look that up. Replaces the group signatures of D-174, for which there is no production-ready post-quantum scheme. | [12](12-time-and-operations.md) |
+| D-230 | Machines identify themselves on links (D-197) with Ed25519 keys as raw public keys (RFC 7250), without certificates. The key exchange is X25519MLKEM768 only. A client accepts only the node it dials; a node only the clients it was started with, until W4 and W5 put them in the control log. | [15](15-m1-plan.md) §9.5 |
+| D-231 | Clients, not the storage node, sign the log heads that witnesses cosign (D-54, D-125), with an Ed25519 key all of the domain's clients hold. Each has verified the history it signs, so a node can advance no witness. The tree's leaves are the log's frames in order. ML-DSA-44 cosignatures, which C2SP recommends, come later. | [15](15-m1-plan.md) §9.6 |
+| D-232 | A parent's floor is a signed offer that one admin of the child adds to the child's control log, like any other entry. The stricter thresholds of D-128 apply to recovery policies (W6). Ending the relationship also takes the parent's signature, so a child cannot leave to get below its floor. | [15](15-m1-plan.md) §9.7 |
+| D-233 | Keys shared with another domain are wrapped with ML-KEM-1024 and the suite's KDF and synthetic-IV encryption, instead of HPKE ([09](09-cipher-suites.md) §4): both ends are Kontor, and no HPKE suite has Kontor's KDF. The control log records each share, but not the wrapped keys: the key that opens them is kept. | [15](15-m1-plan.md) §9.7 |
+| D-234 | A domain has one MLS group, with the suite `MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87`. OpenMLS runs on Kontor's own primitives instead of its bundled ones. MLS signs with ML-DSA-87 alone; the control-log entry around each message carries the hybrid signature (D-97). | [15](15-m1-plan.md) §9.8 |
+| D-235 | Epoch keys are random and sent to the group, instead of derived from MLS secrets. New members need the old keys sent to them anyway, so all keys travel one way. | [15](15-m1-plan.md) §9.8 |
+| D-236 | Changing the recovery plan takes an admin and the holders it takes to recover. Only admins replace the recovery key. | [15](15-m1-plan.md) §9.9 |
+| D-237 | Storage nodes refuse control entries dated later than their own log time. Otherwise an admin could skip the delay on recovery changes (D-128). | [15](15-m1-plan.md) §9.9 |
+| D-238 | Read receipts are batched into the log, which witnesses cosign, instead of being signed one by one (D-127). A crash can lose up to a minute of them. | [15](15-m1-plan.md) §9.10 |
+| D-239 | The statements that define a domain's tables are rows of their own partition. The control log holds an admin's signature on which version counts, so members can read them but not change them. | [15](15-m1-plan.md) §9.11 |
+| D-240 | Partitions for some members only (D-46) belong to a child domain, which has its own group, keys and recovery. | [15](15-m1-plan.md) §9.11 |
+| D-241 | A transaction uses one partition. Reads outside of one can use all, as of one moment. | [15](15-m1-plan.md) §9.11 |
+| D-242 | A shred is complete once an admin's device has destroyed the key and replaced the recovery slot. Other devices destroy it when they follow the log. Replaces that part of D-118, where one offline device could hold a deletion up forever. | [16](16-review-package.md) §6 |
 
 ## Encryption subsystem status
 
@@ -246,24 +259,7 @@ of rebuild cross-checking, shreds, dedup, and key custody pass
 
 ## Proposed
 
-Choices made while implementing M1 that the specification did not settle.
-Each is implemented in `Kontordb/kontor` and awaits confirmation.
-
-| ID | Proposal | Where |
-|----|----------|-------|
-| P-41 | Machines identify themselves on links (D-197) with Ed25519 keys as raw public keys (RFC 7250), without certificates. The key exchange is X25519MLKEM768 only. A client accepts only the node it dials; a node only the clients it was started with, until W4 and W5 put them in the control log. | [15](15-m1-plan.md) §9.5 |
-| P-42 | Clients, not the storage node, sign the log heads that witnesses cosign (D-54, D-125), with an Ed25519 key all of the domain's clients hold. Each has verified the history it signs, so a node can advance no witness. The tree's leaves are the log's frames in order. ML-DSA-44 cosignatures, which C2SP recommends, come later. | [15](15-m1-plan.md) §9.6 |
-| P-43 | A parent's floor is a signed offer that one admin of the child adds to the child's control log, like any other entry. The stricter thresholds of D-128 apply to recovery policies (W6). Ending the relationship also takes the parent's signature, so a child cannot leave to get below its floor. | [15](15-m1-plan.md) §9.7 |
-| P-44 | Keys shared with another domain are wrapped with ML-KEM-1024 and the suite's KDF and synthetic-IV encryption, instead of HPKE ([09](09-cipher-suites.md) §4): both ends are Kontor, and no HPKE suite has Kontor's KDF. The control log records each share, but not the wrapped keys: the key that opens them is kept. | [15](15-m1-plan.md) §9.7 |
-| P-45 | A domain has one MLS group, with the suite `MLS_256_MLKEM1024_AES256GCM_SHA384_MLDSA87`. OpenMLS runs on Kontor's own primitives instead of its bundled ones. MLS signs with ML-DSA-87 alone; the control-log entry around each message carries the hybrid signature (D-97). | [15](15-m1-plan.md) §9.8 |
-| P-46 | Epoch keys are random and sent to the group, instead of derived from MLS secrets. New members need the old keys sent to them anyway, so all keys travel one way. | [15](15-m1-plan.md) §9.8 |
-| P-47 | Changing the recovery plan takes an admin and the holders it takes to recover. Only admins replace the recovery key. | [15](15-m1-plan.md) §9.9 |
-| P-48 | Storage nodes refuse control entries dated later than their own log time. Otherwise an admin could skip the delay on recovery changes (D-128). | [15](15-m1-plan.md) §9.9 |
-| P-49 | Read receipts are batched into the log, which witnesses cosign, instead of being signed one by one (D-127). A crash can lose up to a minute of them. | [15](15-m1-plan.md) §9.10 |
-| P-50 | The statements that define a domain's tables are rows of their own partition. The control log holds an admin's signature on which version counts, so members can read them but not change them. | [15](15-m1-plan.md) §9.11 |
-| P-51 | Partitions for some members only (D-46) belong to a child domain, which has its own group, keys and recovery. | [15](15-m1-plan.md) §9.11 |
-| P-52 | A transaction uses one partition. Reads outside of one can use all, as of one moment. | [15](15-m1-plan.md) §9.11 |
-| P-53 | A shred is complete once an admin's device has destroyed the key and replaced the recovery slot. Other devices destroy it when they follow the log. D-118 waits for all active devices, which one offline device could hold up forever. | [16](16-review-package.md) §6 |
+None outstanding.
 
 ## Open questions
 
