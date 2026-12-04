@@ -31,9 +31,8 @@ Since storage nodes are untrusted, these are mandatory, with no opt-out:
   **everything**: commits, reads, grants, membership and policy changes.
   Entries are encrypted to the domain, so storage nodes cannot read them.
   - Reads are logged as **page fetches from storage nodes**. Nodes append
-    signed **fetch receipts** (D-127) keyed by a traceable session
-    credential (D-174), so a
-    client cannot skip them. Only the domain can map pseudonyms to principals. A client re-reading data it
+    signed **fetch receipts** (D-127) keyed by the reader's one-time pass
+    (D-229), so a client cannot skip them. Only the domain can map pseudonyms to principals. A client re-reading data it
     already holds (cache, offline replica, peer sync) leaves no trace; that is
     an inherent limit of client-side execution.
   - In oblivious keyspaces, read entries record the keyspace, not the page.
