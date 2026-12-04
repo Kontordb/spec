@@ -193,11 +193,35 @@ P-40 seed targets and trace validation pass after each.
    `kontor-kv` composes them. Requests and answers are encoded as
    messages, so W2 can put the simulated network between them.
 
-### 9.4 Progress and what is left
+### 9.4 Result
 
-Stages 1 to 3 are done: the node holds no keys and recovers on its own, the
-client follows the log itself and asks for pages, and the key tree and the
-client's checkpoint live on the client's own storage. Stage 4 follows.
+All four stages are done.
+
+| Crate | Holds |
+|-------|-------|
+| `kontor-log` | What both sides share, without keys: log state, frames, mirrored storage, verification, and the messages |
+| `kontor-node` | The storage node |
+| `kontor-client` | The client, against any implementation of the node interface |
+| `kontor-kv` | Both in one process, with the M0 engine's API |
+
+In one process the node hands each appended entry to the client, already
+checked. Over messages it only acknowledges. The client then reads the log
+from where it left off, verifies every frame, and confirms that what it sent
+is there. That replaces the separate `Log`, `Accepted`, `Control` and `Head`
+requests of §9.2.
+
+For W2:
+
+- **Recovery without a client.** In one process the client checks the
+  recovered log before the node voids frames it could not read. A node that
+  restarts alone has no such check, and a transient read fault could make it
+  void acknowledged commits. It needs its own durable record of how far it
+  acknowledged.
+- **Who may ask.** The node authenticates signed content, not the sender.
+  Reading frames and pages, and reclaiming unused pages, need an
+  authenticated connection.
+- **Reading the log from the start** costs a signature check per
+  transaction. Clients need to resume from stored state.
 
 For later workstreams:
 
