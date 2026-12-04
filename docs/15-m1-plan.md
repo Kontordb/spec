@@ -199,7 +199,8 @@ All four stages are done.
 
 | Crate | Holds |
 |-------|-------|
-| `kontor-log` | What both sides share, without keys: log state, frames, mirrored storage, verification, and the messages |
+| `kontor-log` | What both sides share, without keys: log state, frames, mirrored storage and verification |
+| `kontor-wire` | The messages, and both ends of the exchange |
 | `kontor-node` | The storage node |
 | `kontor-client` | The client, against any implementation of the node interface |
 | `kontor-kv` | Both in one process, with the M0 engine's API |
@@ -214,9 +215,10 @@ For W2:
 
 - **Recovery without a client.** In one process the client checks the
   recovered log before the node voids frames it could not read. A node that
-  restarts alone has no such check, and a transient read fault could make it
-  void acknowledged commits. It needs its own durable record of how far it
-  acknowledged.
+  restarts alone has no such check. In 1,500 simulated histories without it,
+  one lost an acknowledged commit: both copies of the newest frame had
+  rotted. Nothing on disk can show that. A client that saw the commit
+  notices on its next write; otherwise it takes a witness (W3).
 - **Who may ask.** The node authenticates signed content, not the sender.
   Reading frames and pages, and reclaiming unused pages, need an
   authenticated connection.
