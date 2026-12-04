@@ -301,7 +301,7 @@ Not done yet:
 
 - **Partitions for some members only.** Every member gets every partition's
   keys. `SEALED BY` with a narrower audience (D-46) needs a group per
-  audience, or a child domain. This belongs with the schema, in W8.
+  audience, or a child domain. W8 chose the child domain (§9.11).
 - **Hourly delegation keys** stay deferred (D-177).
 
 ### 9.9 W6: recovery
@@ -362,6 +362,46 @@ Limits:
 - One auditor can trace a pass. A threshold of admins (as D-174 asked for)
   would need the auditor's key to be shared.
 - A node can leave out receipts. It cannot change them afterwards.
+
+### 9.11 W8: queries
+
+| Crate | Does |
+|-------|------|
+| `kontor-ir` | The public query representation (a draft), with one binary form (`ir.cddl`) and a text form |
+| `kontor-sql` | Parses SQL into it. What it does not support is refused |
+| `kontor-query` | Adds the tables' policies to a query, finds which rows it needs, and runs it on them |
+| `kontor-client` | `Database`: tables, transactions, and what rows are encrypted with |
+
+**SQL so far:** `SELECT` with joins, subqueries, grouping, `UNION`, ordering
+and limits; `INSERT`, `UPDATE`, `DELETE`; keyspaces, tables with a primary key
+and checks, policies, `SEALED BY` and `SEALED BY SUBJECT`. Types are booleans,
+64-bit numbers, text, bytes and UUIDs.
+
+**Where rules are enforced** ([05](05-query-and-ir.md) §3):
+
+- *Keys:* each value of the sealed columns has its own partition, made with
+  `CREATE PARTITION OF t FOR (...)`. With `IN DOMAIN`, its keys belong to a
+  child domain (P-51). Whoever is not a member does not see its rows.
+- *Signatures:* an admin signs the tables (P-50).
+- *Honest clients:* policies marked `ADVISORY` or `DELEGATED`, primary keys and
+  checks. There are no delegates yet, so clients apply both kinds.
+
+Limits:
+
+- A transaction uses one partition (P-52). Tables that are not sealed share
+  their keyspace's partition, so this matters for sealed ones.
+- A sealed table's primary key is only unique within each partition.
+- All rows a query needs are in memory at once, and only conditions on the
+  primary key and the sealed columns narrow them down. There are no secondary
+  indexes.
+- Not yet: resealing (D-81), retention (D-82), mergeable and oblivious
+  keyspaces, decimals, times, recursive queries, window functions, and signed
+  queries for delegates (D-86).
+
+**Found on the way.** The simulation found that a node which had lost a page of
+an old tree discarded every later frame when it restarted, acknowledged commits
+included. Clients reported a rollback. Recovery now goes on without old trees'
+lost pages.
 
 For later workstreams:
 
