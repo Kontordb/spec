@@ -274,7 +274,7 @@ the control log from the state it defines.
   subjects need another share.
 - **Not enforced yet.** A policy says whether recovery, escrow and audit are
   required, and how long history is kept. W6 acts on recovery and escrow.
-  Retention ([05](05-query-and-ir.md)) is still to come. Auditing is always
+  §9.15 acts on retention. Auditing is always
   on (D-15), so W7 removed its setting.
 
 ### 9.8 W5: group keys
@@ -394,7 +394,7 @@ Limits:
 - All rows a query needs are in memory at once, and only conditions on the
   primary key and the sealed columns narrow them down. There are no secondary
   indexes.
-- Not yet: resealing (D-81), retention (D-82), mergeable and oblivious
+- Not yet: resealing (D-81), mergeable and oblivious
   keyspaces, decimals, times, recursive queries, window functions, and signed
   queries for delegates (D-86).
 
@@ -440,12 +440,23 @@ devices and people, and recovers on a new device. The README of the code reposit
 that a domain's keys are recovered from. No test had restarted the node before
 a recovery.
 
-### 9.15 For later
+### 9.15 Retention
+
+Nothing is forgotten by default (D-17). The rows of a table with
+`NONCRITICAL RETENTION n DAYS` are sealed for the period of *n* days they were
+written in, as if it were a data subject (D-18). Once a period ended *n* days
+ago, an admin's client writes what is still current again, for the present
+period, and shreds the old one. So history is kept for *n* to 2*n* days, plus the
+time until somebody runs the daily upkeep. A domain whose policy asks for more
+(D-23) keeps it for longer.
+
+### 9.16 For later
 
 - **Opening a domain** checks its whole log each time, at about 0.14 ms for each
   commit. The log itself is read from the node once: `kontor` keeps a copy, and
   refuses a node whose log does not continue it.
-- **Retention (D-82)** is not enforced.
+- **Retention with data subjects.** A table can have either (§9.15): both choose
+  the key that a row is sealed with.
 - **Recovery without a client.** A node that restarts alone cannot tell that
   its newest commits are missing if every copy rotted: one of 1,500 simulated
   histories. A witness tells its clients.
