@@ -252,9 +252,9 @@ back.
 
 Not done yet:
 
-- **On by default (D-125).** Clients ask a witness only when the program
-  using them says so. A program that sets up a client should do it on
-  opening and after commits.
+- **On by default (D-125).** The `kontor` program asks a witness when it opens
+  and when it is done, unless told not to (§9.14). Other programs have to do so
+  themselves.
 - **Public witnesses.** Requests and answers have the C2SP formats, but
   travel over Kontor's own links rather than HTTP.
 
@@ -430,8 +430,22 @@ implemented, with known limits and questions for the reviewers.
 **Still open for the M1 exit:** choosing a reviewer, and auditing the
 dependencies that `cargo vet` only records reasons for.
 
-### 9.14 For later
+### 9.14 The preview
 
+`kontor` is a client for one person: it sets up a domain with a printed recovery
+code, runs SQL, erases data subjects, does the daily upkeep, and recovers on a
+new device. The README of the code repository shows how to try it.
+
+**Found on the way.** A storage node that restarted no longer found the pages
+that a domain's keys are recovered from. No test had restarted the node before
+a recovery.
+
+### 9.15 For later
+
+- **More devices and people.** `kontor` has no command for adding them yet. The
+  library can do it (§9.8).
+- **Opening a domain** reads and checks its whole log each time.
+- **Retention (D-82)** is not enforced.
 - **Recovery without a client.** A node that restarts alone cannot tell that
   its newest commits are missing if every copy rotted: one of 1,500 simulated
   histories. A witness tells its clients.
