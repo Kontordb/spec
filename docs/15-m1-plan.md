@@ -213,12 +213,6 @@ requests of §9.2.
 
 For W2, still open:
 
-- **Recovery without a client.** In one process the client checks the
-  recovered log before the node voids frames it could not read. A node that
-  restarts alone has no such check. In 1,500 simulated histories without it,
-  one lost an acknowledged commit: both copies of the newest frame had
-  rotted. Nothing on disk can show that. A client that saw the commit
-  notices on its next write; otherwise it takes a witness (W3).
 - **Reading the log from the start** costs a signature check per
   transaction. Clients need to resume from stored state.
 
@@ -244,6 +238,12 @@ For W2, still open:
 
 For later workstreams:
 
+- **Recovery without a client (W3).** In one process the client checks the
+  recovered log before the node voids frames it could not read. A node that
+  restarts alone has no such check. In 1,500 simulated histories without it,
+  one lost an acknowledged commit: both copies of the newest frame had
+  rotted. Nothing on disk can show that. A client that saw the commit
+  notices on its next write; otherwise it takes a witness (W3).
 - **Freshness of the last commits (W3).** The client stores its checkpoint
   with its keys and with each accepted tree, not on every commit. A node can
   still hide commits made since, unless the caller keeps a newer checkpoint.
