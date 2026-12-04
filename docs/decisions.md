@@ -242,6 +242,16 @@ found no critical issues; revision 4 fixes the remaining majors. TLA+ models
 of rebuild cross-checking, shreds, dedup, and key custody pass
 ([tla/](../tla/README.md)); W4–W6 are unblocked.
 
+## Proposed
+
+Choices made while implementing M1 that the specification did not settle.
+Each is implemented in `Kontordb/kontor` and awaits confirmation.
+
+| ID | Proposal | Where |
+|----|----------|-------|
+| P-41 | Machines identify themselves on links (D-197) with Ed25519 keys as raw public keys (RFC 7250), without certificates. The key exchange is X25519MLKEM768 only. A client accepts only the node it dials; a node only the clients it was started with, until W4 and W5 put them in the control log. | [15](15-m1-plan.md) §9.5 |
+| P-42 | Clients, not the storage node, sign the log heads that witnesses cosign (D-54, D-125), with an Ed25519 key all of the domain's clients hold. Each has verified the history it signs, so a node can advance no witness. The tree's leaves are the log's frames in order. ML-DSA-44 cosignatures, which C2SP recommends, come later. | [15](15-m1-plan.md) §9.6 |
+
 ## Open questions
 
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)). M0 measured the costs (`kontor-bench/BENCHMARKS.md`): a full rebuild is about 25 s per million rows per member, an incremental one about 60 us per new row, and reads slow by about 2 us per unrebuilt transaction; the cadence is for M1.

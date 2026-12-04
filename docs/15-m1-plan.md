@@ -236,17 +236,35 @@ For W2, still open:
   disk faults, crashes and re-keys. Randomly damaged messages are tested on
   every run and fuzzed nightly.
 
+### 9.6 W3: freshness and forks
+
+`kontor-witness` implements the C2SP witness protocol. After following the
+log, a client signs its head and asks the witness to cosign it (P-42):
+
+| The witness answers | So the node |
+|---------------------|-------------|
+| with its signature | shows the newest history known |
+| that it knows a longer log | withholds commits or rolled back |
+| that the histories differ | shows this client a fork |
+
+Clients can also compare signed heads directly. `kontor-server --witness`
+runs a witness that keeps its memory across restarts. A test per exit
+criterion (§5) covers forging, withholding, replaying, forking and rolling
+back.
+
+Not done yet:
+
+- **On by default (D-125).** Clients ask a witness only when the program
+  using them says so. A program that sets up a client should do it on
+  opening and after commits.
+- **Public witnesses.** Requests and answers have the C2SP formats, but
+  travel over Kontor's own links rather than HTTP.
+
 For later workstreams:
 
-- **Recovery without a client (W3).** In one process the client checks the
-  recovered log before the node voids frames it could not read. A node that
-  restarts alone has no such check. In 1,500 simulated histories without it,
-  one lost an acknowledged commit: both copies of the newest frame had
-  rotted. Nothing on disk can show that. A client that saw the commit
-  notices on its next write; otherwise it takes a witness (W3).
-- **Freshness of the last commits (W3).** The client stores its checkpoint
-  with its keys and with each accepted tree, not on every commit. A node can
-  still hide commits made since, unless the caller keeps a newer checkpoint.
+- **Recovery without a client.** A node that restarts alone cannot tell that
+  its newest commits are missing if every copy rotted: one of 1,500 simulated
+  histories. A witness tells its clients.
 - **Accepting a loss.** A log that lost acknowledged data is always refused.
   Opening one deliberately needs the restore path of
   [12](12-time-and-operations.md).
