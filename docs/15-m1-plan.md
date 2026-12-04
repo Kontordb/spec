@@ -195,18 +195,15 @@ P-40 seed targets and trace validation pass after each.
 
 ### 9.4 Progress and what is left
 
-Stages 1 and 2 are done: the node holds no keys, the client follows the
-log itself and asks for pages, and the node recovers on its own. Stage 3
-is done for the key tree, not for the checkpoint. Stage 4 follows.
+Stages 1 to 3 are done: the node holds no keys and recovers on its own, the
+client follows the log itself and asks for pages, and the key tree and the
+client's checkpoint live on the client's own storage. Stage 4 follows.
 
-Found on the way, for W1 to finish or W3 to take up:
+For later workstreams:
 
-- **Checkpoint storage.** The caller still keeps the client's checkpoint
-  and may open without one. It moves to the client's storage.
-- **Re-keys on a hidden log.** Recovery no longer destroys keys because the
-  node's log omits a re-key. But a client that opens without a checkpoint
-  against such a log, and then re-keys again, still replaces them. A stored
-  checkpoint closes this too.
-
-Fixed since: a checkpoint from before a re-key no longer looks like a
-rollback, and the fault simulation now re-keys.
+- **Freshness of the last commits (W3).** The client stores its checkpoint
+  with its keys and with each accepted tree, not on every commit. A node can
+  still hide commits made since, unless the caller keeps a newer checkpoint.
+- **Accepting a loss.** A log that lost acknowledged data is always refused.
+  Opening one deliberately needs the restore path of
+  [12](12-time-and-operations.md).
