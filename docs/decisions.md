@@ -251,6 +251,8 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 |----|----------|-------|
 | P-41 | Machines identify themselves on links (D-197) with Ed25519 keys as raw public keys (RFC 7250), without certificates. The key exchange is X25519MLKEM768 only. A client accepts only the node it dials; a node only the clients it was started with, until W4 and W5 put them in the control log. | [15](15-m1-plan.md) §9.5 |
 | P-42 | Clients, not the storage node, sign the log heads that witnesses cosign (D-54, D-125), with an Ed25519 key all of the domain's clients hold. Each has verified the history it signs, so a node can advance no witness. The tree's leaves are the log's frames in order. ML-DSA-44 cosignatures, which C2SP recommends, come later. | [15](15-m1-plan.md) §9.6 |
+| P-43 | A parent's floor is a signed offer that one admin of the child adds to the child's control log, like any other entry. The stricter thresholds of D-128 apply to recovery policies (W6). Ending the relationship also takes the parent's signature, so a child cannot leave to get below its floor. | [15](15-m1-plan.md) §9.7 |
+| P-44 | Keys shared with another domain are wrapped with ML-KEM-1024 and the suite's KDF and synthetic-IV encryption, instead of HPKE ([09](09-cipher-suites.md) §4): both ends are Kontor, and no HPKE suite has Kontor's KDF. The control log records each share, and never holds the wrapped keys. | [15](15-m1-plan.md) §9.7 |
 
 ## Open questions
 

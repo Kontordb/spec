@@ -260,6 +260,24 @@ Not done yet:
 - **Public witnesses.** Requests and answers have the C2SP formats, but
   travel over Kontor's own links rather than HTTP.
 
+### 9.7 W4: domains
+
+Each domain has its own control log, which now also holds its policy, its
+parent's floor and a record of the keys it shared. This is part of
+`kontor-log`: a separate `kontor-domain` crate (§2) would only have split
+the control log from the state it defines.
+
+- **Floors (D-23, D-48).** The parent signs terms for the child, numbered so
+  that they count once. They take effect when an admin of the child accepts
+  them, and only if the child's policy meets them already (P-43).
+- **Parent access (D-22).** A parent has no special access. Like any other
+  domain, it reads a partition after an admin shares that partition's keys
+  with it (P-44). It sees what the keys open now: later epochs and data
+  subjects need another share.
+- **Not enforced yet.** A policy says whether recovery, escrow and audit are
+  required, and how long history is kept. W6, W7 and retention
+  ([05](05-query-and-ir.md)) have to act on it.
+
 For later workstreams:
 
 - **Recovery without a client.** A node that restarts alone cannot tell that

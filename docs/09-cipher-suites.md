@@ -76,6 +76,7 @@ signature    = suite_id || ed25519(signed_bytes) || ml_dsa_65(signed_bytes)
 - Keys are wrapped to principals with HPKE (RFC 9180) using ML-KEM-1024 and
   the suite's KDF and AEAD. This tracks the IETF post-quantum HPKE drafts;
   the pinned draft is part of the suite definition.
+- Keys shared between domains do not use HPKE (P-44, proposed).
 - MLS (D-24) uses the corresponding ML-KEM MLS cipher suite once
   registered. Until then the draft is pinned the same way.
 
