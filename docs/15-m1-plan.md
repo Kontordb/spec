@@ -273,8 +273,9 @@ the control log from the state it defines.
   with it (P-44). It sees what the keys open now: later epochs and data
   subjects need another share.
 - **Not enforced yet.** A policy says whether recovery, escrow and audit are
-  required, and how long history is kept. W6, W7 and retention
-  ([05](05-query-and-ir.md)) have to act on it.
+  required, and how long history is kept. W6 acts on recovery and escrow.
+  Retention ([05](05-query-and-ir.md)) is still to come. Auditing is always
+  on (D-15), so W7 removed its setting.
 
 ### 9.8 W5: group keys
 
@@ -334,6 +335,33 @@ Limits, for the external review:
   with a thief can skip them.
 - Programs have to show plan changes and missing holders to people. Kontor
   records both, but has no way to notify anyone.
+
+### 9.10 W7: audit
+
+`Client::audit` reads the log again from the start and lists everything that
+happened: control entries, transactions and reads. It fails if the node shows
+anything other than what the client saw before.
+
+- **Reads (D-15).** The node logs a receipt for every page and log frame it
+  serves, in batches (P-49).
+- **Passes (D-229).** A member asks for 32 passes, sealed to the domain's
+  auditor. An admin with the auditor's key issues all waiting requests at
+  once, sorted, so the node cannot tell whose each pass is.
+- **Who may connect.** The node serves the devices its operator named, and
+  with `--passes`, anyone with a valid pass. This is also how members can be
+  admitted without the operator (P-41).
+- **Anchoring (D-16)** stays off by default. `Client::gossip` gives the signed
+  log head to publish.
+
+Limits:
+
+- A program has to use `Split`, with a separate connection for writes:
+  writes are signed, and would show the node who holds the pass.
+- If only one member asks for passes before an admin issues them, the node can
+  tell whose they are.
+- One auditor can trace a pass. A threshold of admins (as D-174 asked for)
+  would need the auditor's key to be shared.
+- A node can leave out receipts. It cannot change them afterwards.
 
 For later workstreams:
 

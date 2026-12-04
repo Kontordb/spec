@@ -259,6 +259,7 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-46 | Epoch keys are random and sent to the group, instead of derived from MLS secrets. New members need the old keys sent to them anyway, so all keys travel one way. | [15](15-m1-plan.md) §9.8 |
 | P-47 | Changing the recovery plan takes an admin and the holders it takes to recover. Only admins replace the recovery key. | [15](15-m1-plan.md) §9.9 |
 | P-48 | Storage nodes refuse control entries dated later than their own log time. Otherwise an admin could skip the delay on recovery changes (D-128). | [15](15-m1-plan.md) §9.9 |
+| P-49 | Read receipts are batched into the log, which witnesses cosign, instead of being signed one by one (D-127). A crash can lose up to a minute of them. | [15](15-m1-plan.md) §9.10 |
 
 ## Open questions
 
