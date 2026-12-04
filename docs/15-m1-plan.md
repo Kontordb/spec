@@ -192,3 +192,23 @@ P-40 seed targets and trace validation pass after each.
 4. **Crates.** `kontor-node` and `kontor-client` are extracted;
    `kontor-kv` composes them. Requests and answers are encoded as
    messages, so W2 can put the simulated network between them.
+
+### 9.4 Progress and what is left
+
+Stages 1 and 2 are done: the node holds no keys, the client follows the
+log itself and asks for pages, and the node recovers on its own. Stage 3
+is done for the key tree, not for the checkpoint. Stage 4 follows.
+
+Found on the way, for W1 to finish or W3 to take up:
+
+- **Checkpoint storage.** The caller still keeps the client's checkpoint
+  and may open without one. It moves to the client's storage.
+- **Re-keys and checkpoints.** A re-key rewrites the log's hash chain, so a
+  checkpoint from before it looks like a rollback. The re-certification
+  maps old manifests to new ones; checking a checkpoint should use it.
+- **Keys destroyed on the node's word.** A client refuses a log older than
+  its keys when the old keys are gone. Between a re-key taking effect and
+  its old keys being destroyed it holds both, and a node that hides the
+  re-key in that window still makes it destroy the new ones. A stored
+  checkpoint closes this.
+- **Simulation of re-keys.** The fault simulation never re-keys.
