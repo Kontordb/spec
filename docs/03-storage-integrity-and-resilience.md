@@ -133,7 +133,7 @@ A single untrusted node can fork or roll back history. Mitigations:
     memory and secure local storage, and in the recovery mechanism.
   - Because a long-lived recovery secret that could unwrap an old root would
     let archived ciphertext undo a deletion, **recovery is rotated** as part
-    of each deletion epoch (proactive re-sharing, D-50, or device re-wrap).
+    of each deletion epoch (new recovery shares, D-228, or device re-wrap).
   - **Static recovery codes (D-152).** A printed code cannot rotate. The
     recovery slot it protects is rewritten every deletion epoch and old
     copies are tombstoned (D-121), and a deletion completes once all online

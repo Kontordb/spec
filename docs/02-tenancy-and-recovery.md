@@ -83,9 +83,9 @@ Supported methods:
 - **Enforced by cryptography, not servers.** The policy compiles to a secret
   sharing scheme over its access structure. Storage nodes hold only
   encrypted shares, if anything.
-- **Trustee replacement (D-50)** uses proactive re-sharing: trustees meeting
-  the threshold re-share to the new set without ever reconstructing the key,
-  and old shares become useless.
+- **Trustee replacement (D-228).** When trustees or the policy change, a
+  member's device makes a new recovery key and sends out new shares. The old
+  shares become useless, and no key is ever reconstructed for it.
 - **Changing the policy is harder than recovering (D-128).** A policy change
   needs a stricter threshold than recovery itself (for example two devices,
   or a device plus a recovery code), so one compromised device cannot weaken

@@ -29,7 +29,7 @@ Byzantine storage node is detected.
 | `kontor-wire` | `no_std` | Client–node protocol messages and their codec; versioned, length-framed, fuzzed like the page codec | D-6, D-84 |
 | `kontor-node` | `no_std` | The untrusted storage node: ordering checks, conflict detection over blinded identifiers, the committed log on its mirrors, serving pages and proofs. Holds no keys | D-6, D-13, D-115 |
 | `kontor-client` | `no_std` | The client engine: keys, encryption, signing, verification, rebuilds, query execution. What `kontor-kv` is today, minus ordering and storage | D-6, D-14 |
-| `kontor-domain` | `no_std` | Domains, nesting, floors, membership, recovery policies; the control log moves here | D-21–D-27, D-48, D-50 |
+| `kontor-domain` | `no_std` | Domains, nesting, floors, membership, recovery policies; now part of `kontor-log` (§9.7) | D-21–D-27, D-48, D-228 |
 | `kontor-mls` | `std` | Group key management: OpenMLS behind a narrow trait, so the implementation can be replaced | D-24, D-44, D-198 |
 | `kontor-ir` | `no_std` | The public query IR (draft) and its encoding | D-60, D-84–D-87 |
 | `kontor-sql` | `no_std` | Key-value and core relational SQL front-end to the IR, with Kontor's own parser | D-59, D-199 |
@@ -62,7 +62,7 @@ Ordered by dependency. Each item ends in one or more reviewable PRs.
 | W3 | Freshness and forks | Client-side defences of [03](03-storage-integrity-and-resilience.md) §2.1–§2.2: per-client highest version and regression rejection, checkpoints at enrollment and recovery, witness co-signing (C2SP protocol, D-54, D-125), signed-root gossip between clients | W2 |
 | W4 | Domains | Domain primitive with nesting, parent access only by the child's grant, floors and their acceptance (D-21–D-23, D-48); the control log becomes the domain's | W1 |
 | W5 | Group keys | MLS (D-24) through OpenMLS behind `kontor-mls` (D-198); epoch rotation daily and on membership change, delegation keys hourly (D-44); `SEALED BY` partitions (D-46) | W4 |
-| W6 | Recovery | Per-kind defaults (D-25), no data until a verified recovery path exists (D-26), liveness checks (D-27), proactive re-sharing without reconstructing the key (D-50) | W4, W5, Q-15.3 |
+| W6 | Recovery | Per-kind defaults (D-25), no data until a verified recovery path exists (D-26), liveness checks (D-27), new shares whenever trustees change (D-228) | W4, W5 |
 | W7 | Audit | Audit log of every operation including reads, encrypted to the domain (D-15); optional external anchoring, off by default (D-16) | W2, W4 |
 | W8 | Query | Public IR draft (D-60) and `kontor-sql`, with its own parser (D-199), for key-value and core relational SQL (D-59, partial); policy enforcement where [05](05-query-and-ir.md) §3 places it | W1 |
 | W9 | Specifications | TLA+ model of client, node and witness: a Byzantine node may forge, withhold, replay, fork or roll back; honest clients detect each. Trace validation from the networked simulation | W2 (traces), otherwise parallel |
@@ -116,12 +116,10 @@ M1 starts with W1, which changes no spec decision and adds no dependency
 
 ## 8. Open questions
 
-- **Q-15.3 Secret sharing for recovery.** The threshold scheme for
-  recovery shares and proactive re-sharing (D-50): for example Shamir
-  sharing with verifiable re-sharing, or a threshold scheme the MLS group
-  can operate. Needed by W6.
+None outstanding.
 
-Settled: transport (D-197), MLS implementation (D-198), SQL parser (D-199).
+Settled: transport (D-197), MLS implementation (D-198), SQL parser (D-199),
+recovery shares (D-228).
 
 ## 9. W1 design: the role split
 

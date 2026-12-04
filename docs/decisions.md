@@ -56,7 +56,7 @@ recommended during design discussion and awaiting confirmation.
 | D-47 | Storage nodes see a stable, random, opaque domain ID. (was Q-1.4) | [01](01-architecture-trust-and-keys.md) |
 | D-48 | Raising a floor on an existing child requires the child admins' acceptance; otherwise the parent can only end the relationship. (was Q-2.1) | [02](02-tenancy-and-recovery.md) |
 | D-49 | Operators see only aggregate per-domain usage counters per billing period. (was Q-2.2) | [02](02-tenancy-and-recovery.md) |
-| D-50 | Trustees are replaced by proactive re-sharing; the key is never reconstructed. (was Q-2.3) | [02](02-tenancy-and-recovery.md) |
+| D-50 | **SUPERSEDED by D-228.** Trustees are replaced by proactive re-sharing; the key is never reconstructed. (was Q-2.3) | [02](02-tenancy-and-recovery.md) |
 | D-51 | Fixed page size per keyspace; large values chunked into fixed-size chunks. (was Q-3.1) | [03](03-storage-integrity-and-resilience.md) |
 | D-52 | Erasure-coding parameters derived from *f* (survive f Byzantine + f crashed/corrupt), operator-overridable. (was Q-3.2) | [03](03-storage-integrity-and-resilience.md) |
 | D-53 | Crypto-shredding uses a key-deletion tree; deletion rotates the path to the root and destroys the old root. (was Q-3.3) | [03](03-storage-integrity-and-resilience.md) |
@@ -234,6 +234,7 @@ recommended during design discussion and awaiting confirmation.
 | D-225 | Settles Q-10.1 from the M0 benchmarks: leaf entries keep full keys (no prefix compression, which saved 0–13% of leaf pages and only for structured keys with small values), and values are inline up to the leaf limit (D-211), with chunk pages (D-51) only for values a leaf cannot hold. Packed value pages are a later option for large-value workloads. (was P-38) | [10](10-page-format.md) §7; `kontor-bench/BENCHMARKS.md` |
 | D-226 | Revises D-167 for self-submitted transactions, from the M0 baseline (`bench/baseline/BASELINE.md`): when the author submits its own transaction, the content statement is not signed on its own; the author's submitter statement, which signs `H(content statement) \|\| H(manifest)`, covers it, so one hybrid signature (about 3.4 KB, and its verification) is saved per transaction. Statement hashes are `H(message \|\| signature)` when signed and `H(message)` when self-submitted, length-framed so they cannot collide. Only the author can submit such a statement. When its pages are re-encrypted and resubmitted by someone else (re-keying §7, a relay §8), the new manifest carries the author's original submitter statement and the original manifest hash (an author proof), which still proves authorship because the statement is unchanged. Relayed and queued offline writes keep a signed statement. Measured: commit CPU down about 30%, and with the log pages embedded in the commit frame (an engine layout choice), space down 34%. (was P-39) | [14](14-entry-encryption-and-provenance.md) §5, §7, §8 |
 | D-227 | Sets the M0 exit criterion's seed target from measured throughput (about five minutes per 3,000 seeds on one machine): every change to the engine or the simulator passes 9,000 seeds (three ranges of 3,000, starting at 0, 1,000,000 and 2,000,000) and the regression seeds; the nightly workflow runs 3,000 fresh seeds in its own range and validates 8 traces against the TLA+ model. Every seed that ever failed joins the regression seeds, with what it found. (was P-40) | [13](13-m0-plan.md) §6 |
+| D-228 | The recovery key is split with plain Shamir sharing. When trustees or the policy change, a member's device makes a new recovery key and sends out new shares, so nothing is re-shared or reconstructed. Replaces the re-sharing of D-50. (was Q-15.3) | [15](15-m1-plan.md) |
 
 ## Encryption subsystem status
 
@@ -259,4 +260,3 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 ## Open questions
 
 - Q-14.1: Full-rebuild and deep-erasure cadence, from M0 benchmarks ([14](14-entry-encryption-and-provenance.md)). M0 measured the costs (`kontor-bench/BENCHMARKS.md`): a full rebuild is about 25 s per million rows per member, an incremental one about 60 us per new row, and reads slow by about 2 us per unrebuilt transaction; the cadence is for M1.
-- Q-15.3: Threshold scheme for recovery shares and proactive re-sharing (D-50) ([15](15-m1-plan.md) §8).
