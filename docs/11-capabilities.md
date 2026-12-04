@@ -84,6 +84,16 @@ pub trait BlockStore {
 Attenuations: `ReadOnly<B>`, and `B::scoped(keyspace_id)`, which can only
 touch one keyspace's segments.
 
+```rust
+pub trait SecretStore {
+    fn load(&mut self) -> Result<Vec<u8>, IoError>;
+    fn replace(&mut self, secrets: &[u8]) -> Result<(), IoError>;
+}
+```
+
+Keeps a device's root keys between runs (D-118), in a keychain, a secure
+element or a private file. Only clients get one.
+
 ### 2.4 Network
 
 ```rust

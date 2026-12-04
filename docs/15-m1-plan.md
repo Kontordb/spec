@@ -403,7 +403,34 @@ an old tree discarded every later frame when it restarted, acknowledged commits
 included. Clients reported a rollback. Recovery now goes on without old trees'
 lost pages.
 
-For later workstreams:
+### 9.12 W9: specifications
+
+- **Model.** `tla/ClientNode.tla` has two clients, a witness and a node that can
+  show any client anything next. Clients refuse what is forged or replayed.
+  Those that asked the witness agree on one history and see all that it had
+  confirmed to others. Four weakened versions fail, as they should.
+- **Traces.** Real clients and a real witness face a node that keeps several
+  histories and switches between them at random. The model has to give the
+  same answers. The nightly run checks fresh traces.
+- **macOS** runs the full test suite weekly and on request, not on every change:
+  GitHub counts its minutes ten times for private repositories.
+
+The model is checked within small bounds and takes signatures and hashes to be
+unbreakable.
+
+**Found on the way.** A client could not open its own keys after its program had
+restarted, because root keys were only in memory. They now go into a
+`SecretStore` ([11](11-capabilities.md) §2.3).
+
+### 9.13 W10: review package
+
+[16](16-review-package.md) describes keys, recovery and shredding as they are
+implemented, with known limits and questions for the reviewers.
+
+**Still open for the M1 exit:** choosing a reviewer, and auditing the
+dependencies that `cargo vet` only records reasons for.
+
+### 9.14 For later
 
 - **Recovery without a client.** A node that restarts alone cannot tell that
   its newest commits are missing if every copy rotted: one of 1,500 simulated

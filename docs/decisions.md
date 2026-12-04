@@ -263,6 +263,7 @@ Each is implemented in `Kontordb/kontor` and awaits confirmation.
 | P-50 | The statements that define a domain's tables are rows of their own partition. The control log holds an admin's signature on which version counts, so members can read them but not change them. | [15](15-m1-plan.md) §9.11 |
 | P-51 | Partitions for some members only (D-46) belong to a child domain, which has its own group, keys and recovery. | [15](15-m1-plan.md) §9.11 |
 | P-52 | A transaction uses one partition. Reads outside of one can use all, as of one moment. | [15](15-m1-plan.md) §9.11 |
+| P-53 | A shred is complete once an admin's device has destroyed the key and replaced the recovery slot. Other devices destroy it when they follow the log. D-118 waits for all active devices, which one offline device could hold up forever. | [16](16-review-package.md) §6 |
 
 ## Open questions
 
