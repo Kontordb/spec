@@ -442,7 +442,9 @@ a recovery.
 
 ### 9.15 For later
 
-- **Opening a domain** reads and checks its whole log each time.
+- **Opening a domain** checks its whole log each time, at about 0.14 ms for each
+  commit. The log itself is read from the node once: `kontor` keeps a copy, and
+  refuses a node whose log does not continue it.
 - **Retention (D-82)** is not enforced.
 - **Recovery without a client.** A node that restarts alone cannot tell that
   its newest commits are missing if every copy rotted: one of 1,500 simulated
