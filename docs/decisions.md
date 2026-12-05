@@ -250,6 +250,10 @@ recommended during design discussion and awaiting confirmation.
 | D-241 | A transaction uses one partition. Reads outside of one can use all, as of one moment. | [15](15-m1-plan.md) §9.11 |
 | D-242 | A shred is complete once an admin's device has destroyed the key and replaced the recovery slot. Other devices destroy it when they follow the log. Replaces that part of D-118, where one offline device could hold a deletion up forever. | [16](16-review-package.md) §6 |
 | D-243 | The external security review is no longer an M1 exit criterion. No third-party review is planned for now. Until there is one, reviews by AI agents told to attack the design stand in; they are not called audits. Every release says that nobody outside the project has reviewed it. | [15](15-m1-plan.md) §9.13 |
+| D-244 | A client may be given its device's clock. Then the time it uses for steps that depend on time, such as shredding expired retention periods, recovery delays and the time of control entries, is the node's but no more than an hour past the device's. A node whose clock is ahead can hold such steps back but not bring them forward. | [15](15-m1-plan.md) §9.16 |
+| D-245 | A restore names the admins it replaces and revokes them in the same control entry. For 72 hours after it, only another restore can revoke the admin it made. | [15](15-m1-plan.md) §9.16 |
+| D-246 | A recovery holder that is a device names the principal whose device it is. Once that principal is revoked, nothing the holder approves counts, and slots made from then on give it no share. Removing a member makes a new slot. | [15](15-m1-plan.md) §9.16 |
+| D-247 | A data subject has a kind and a typed value. `SEALED BY SUBJECT (column) AS kind` names the kind; tables that name the same kind share subjects, and a table that names none has a kind of its own. Retention periods are named apart from subjects. | [15](15-m1-plan.md) §9.16 |
 
 ## Encryption subsystem status
 

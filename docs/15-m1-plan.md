@@ -461,7 +461,47 @@ period, and shreds the old one. So history is kept for *n* to 2*n* days, plus th
 time until somebody runs the daily upkeep. A domain whose policy asks for more
 (D-23) keeps it for longer.
 
-### 9.16 For later
+### 9.16 The first red team
+
+Four agents attacked the code (D-243): as a lying storage node, through keys,
+recovery and membership, through erasure, and over the network. Four more
+then tried to disprove each of their 19 findings with tests. They confirmed
+18, though many were narrower than claimed; one could not be shown without a
+modified client. 15 are fixed, and 3 are recorded as limits. Each that is fixed has a test that
+reproduced it first and now shows that the attack fails
+(`crates/kontor-kv/tests/redteam_*.rs`).
+
+Fixed:
+
+- **A lying node.** The client's copy of the log could keep frames it had
+  never checked, and so roll a device back or lock it out. Clients and
+  restarted nodes did not check that a commit is sealed under the current
+  epoch (D-126). A node's clock ahead made retention shred early (D-244).
+- **Requests.** A read pass worked for every request: its holder could fill
+  the disk, and reclaim the pages of rewrites before their re-certification,
+  which lost committed data. Passes are for reading now (D-229); a reclaim
+  needs an admin's signature, which the tombstone keeps (D-121), and pages
+  of staged rewrites count as in use. Empty pages grew to whole pages before
+  any check; one address could take every connection; receipts waited for
+  the next read, however long (D-238 said a minute, which now holds).
+- **Keys and recovery.** An applicant could join as another principal and
+  then not be removed. A thief with a stolen admin key could revoke the
+  admin a recovery had just made (D-245). A removed device kept its recovery
+  share (D-246). Changing the plan took no more holders than recovering
+  (D-128).
+- **Erasure.** A device that had followed a shred but not read it wrote under
+  the retired generation, and lost its whole transaction; clients counted
+  writes differently. A transaction that read a row before its subject's
+  shred could write it back after. Subjects of different tables and types
+  shared names (D-247).
+
+Recorded as limits ([16](16-review-package.md)): a holder's sign of life can
+be logged again until the next slot; a witness keys logs by origin name, so
+two domains under one name share a head; keys of shredded rows stay in older
+trees until a re-key; a member running a modified client can send a shredded
+subject's secret again.
+
+### 9.17 For later
 
 - **Opening a domain** checks its whole log each time, at about 0.14 ms for each
   commit. The log itself is read from the node once: `kontor` keeps a copy, and

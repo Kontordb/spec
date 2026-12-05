@@ -88,6 +88,9 @@ All three parts are one control entry, with the hybrid signature of an active
 member. The order of the log decides between devices that act at once.
 
 - **Adding a device** sends it every key the sender holds. It can read history.
+  Its application is signed with its principal's key, and its MLS credential
+  must name that principal, who has no other device in the group: members
+  refuse a change that gives a principal two.
 - **Removing one** starts an MLS epoch and then a new epoch key in each
   partition. Until the second step, the removed device can read new writes if
   the storage node lets it.
@@ -128,8 +131,15 @@ that device, and sign an approval naming it and the slot. The device rebuilds
 only with approvals that satisfy the plan. It makes a new slot and rotates all
 epochs.
 
-**Changing the plan** takes an admin, approvals that satisfy the current plan,
-and the plan's delay (72 hours by default). Any admin can cancel it.
+A restore names the admins the new device replaces and revokes them in the
+same entry; for 72 hours only another restore can revoke the new admin
+(D-245). A holder that is a device names its principal: once the principal is
+revoked, its approvals no longer count, and the slot that removing a member
+makes gives it no share (D-246).
+
+**Changing the plan** takes an admin, one more holder's approval than it takes
+to recover (where the plan has one more), and the plan's delay (72 hours by
+default). Any admin can cancel it.
 
 Known limits:
 
@@ -137,7 +147,10 @@ Known limits:
 - Shares are not verifiable. An admin's device can store a slot that does not
   work. Holders notice only if their own share fails to open.
 - The delay is counted by the storage node's clock, checked against what it
-  signed before (D-237).
+  signed before (D-237), and by a device that has its own clock, against that
+  (D-244): a lying node can then delay a change, but not hurry it.
+- A holder's sign of life (D-27) names the slot, not a time: any member can log
+  it again until the next slot, which is made daily.
 - The plan and the holders' public keys are in the clear in the control log.
 
 ## 6. Shredding
@@ -147,7 +160,9 @@ A data subject's rows need both the epoch's key and the subject secret `s`.
 1. An admin with a shred grant orders the **shred** in the partition's log. The
    node sees a blinded tombstone, not whose rows they are.
 2. From that position on, reads and rebuilds leave the rows out. New rows of the
-   same subject use a new secret.
+   same subject use a new secret. Every client reads the shreds it follows
+   before it reads or writes again, so all count the same writes. A
+   serializable transaction that read before the shred conflicts with it.
 3. When the active rebuilders have passed the shred, an admin's device
    destroys `s`, replaces the recovery slot, erases the old one, and logs that
    the shred is **complete**. Other devices destroy `s` when they read that.
@@ -160,6 +175,16 @@ What can still bring shredded data back:
 | A device that was offline since | its own root key | read it until it follows the log |
 | A domain the partition was shared with | its own key and the share it was sent | read it, if it does not destroy the key |
 | Anyone who copied `s` or the plaintext before | — | read it (D-119) |
+
+A subject has a kind and a typed value (D-247): erasing patient 42 does not
+touch staff member 42, unless both tables name the same kind of subject.
+
+Keys outlive the rows in one place: tree pages are sealed with the epoch's key,
+and their leaf keys and separators are row keys, which hold primary-key and
+indexed values. Older trees keep them until a re-key
+([14](14-entry-encryption-and-provenance.md) §10). A member with a modified
+client that kept `s` can also send it to the group again, and honest devices
+take it until they next tidy their keys.
 
 **Where this falls short of the specification:**
 
