@@ -432,8 +432,12 @@ restarted, because root keys were only in memory. They now go into a
 [16](16-review-package.md) describes keys, recovery and shredding as they are
 implemented, with known limits and questions for the reviewers.
 
-**Still open for the M1 exit:** choosing a reviewer, and auditing the
-dependencies that `cargo vet` only records reasons for.
+**The review (D-243).** No third-party review is planned for now. AI agents
+attack the four areas of [16](16-review-package.md) instead, each without
+being told what the implementer believes. A second agent then tries to
+disprove each finding. Only findings that a test reproduces are fixed; the
+rest are recorded as refuted or unconfirmed. Auditing the dependencies that
+`cargo vet` only records reasons for stays open.
 
 ### 9.14 The preview
 

@@ -1,8 +1,9 @@
 # 16 — Review Package: Keys, Recovery and Shredding
 
-Status: **Draft**. Input for the first external security review (M1,
-[15](15-m1-plan.md) §5). It describes what the code does, including where that
-differs from the specification. Nothing here has been reviewed yet.
+Status: **Draft**. Input for a security review: for now by AI agents told to
+attack it (D-243), later by people outside the project. It describes what the
+code does, including where that differs from the specification. Nobody outside
+the project has reviewed it.
 
 ## 1. What to review
 

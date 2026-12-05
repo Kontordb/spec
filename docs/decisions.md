@@ -249,6 +249,7 @@ recommended during design discussion and awaiting confirmation.
 | D-240 | Partitions for some members only (D-46) belong to a child domain, which has its own group, keys and recovery. | [15](15-m1-plan.md) §9.11 |
 | D-241 | A transaction uses one partition. Reads outside of one can use all, as of one moment. | [15](15-m1-plan.md) §9.11 |
 | D-242 | A shred is complete once an admin's device has destroyed the key and replaced the recovery slot. Other devices destroy it when they follow the log. Replaces that part of D-118, where one offline device could hold a deletion up forever. | [16](16-review-package.md) §6 |
+| D-243 | The external security review is no longer an M1 exit criterion. No third-party review is planned for now. Until there is one, reviews by AI agents told to attack the design stand in; they are not called audits. Every release says that nobody outside the project has reviewed it. | [15](15-m1-plan.md) §9.13 |
 
 ## Encryption subsystem status
 

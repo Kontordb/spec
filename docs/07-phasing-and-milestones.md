@@ -59,8 +59,8 @@ reviewed.
 | Platform | Rust on Linux and macOS |
 
 **Exit:** Byzantine-storage-node scenarios (forging, withholding, replaying,
-forking) all detected in simulation; first external security review of the
-key hierarchy, recovery, and shredding designs.
+forking) all detected in simulation; a hostile review of the key hierarchy,
+recovery, and shredding designs. A third-party review is deferred (D-243).
 
 ### M2 — Multi-model and reach = 1.0
 
