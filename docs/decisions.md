@@ -254,6 +254,8 @@ recommended during design discussion and awaiting confirmation.
 | D-245 | A restore names the admins it replaces and revokes them in the same control entry. For 72 hours after it, only another restore can revoke the admin it made. | [15](15-m1-plan.md) §9.16 |
 | D-246 | A recovery holder that is a device names the principal whose device it is. Once that principal is revoked, nothing the holder approves counts, and slots made from then on give it no share. Removing a member makes a new slot. | [15](15-m1-plan.md) §9.16 |
 | D-247 | A data subject has a kind and a typed value. `SEALED BY SUBJECT (column) AS kind` names the kind; tables that name the same kind share subjects, and a table that names none has a kind of its own. Retention periods are named apart from subjects. | [15](15-m1-plan.md) §9.16 |
+| D-248 | A table can have data subjects and a retention. Its rows are sealed for their subject and period together, and a roster sealed the same way lists which subjects wrote in each period. When a period ends, each subject on its roster moves its current rows on and its old period is shredded; forgetting a subject shreds every period of it that still has a secret. | [15](15-m1-plan.md) §9.15 |
+| D-249 | Witnesses also speak the C2SP protocol over HTTP. A Kontor witness serves plain HTTP when asked; a client reaches any C2SP witness by its verifier key and URL, over HTTP or HTTPS with Mozilla's roots. Cosignatures are signed, so the connection need not be trusted. | [15](15-m1-plan.md) §9.6 |
 
 ## Encryption subsystem status
 

@@ -255,8 +255,10 @@ Not done yet:
 - **On by default (D-125).** The `kontor` program asks a witness when it opens
   and when it is done, unless told not to (§9.14). Other programs have to do so
   themselves.
-- **Public witnesses.** Requests and answers have the C2SP formats, but
-  travel over Kontor's own links rather than HTTP.
+- **Public witnesses.** Done (D-249): `kontor-server --witness --http` takes
+  `POST /add-checkpoint` over HTTP, and `kontor --witness <verifier key>@<URL>`
+  asks any C2SP witness over HTTP or HTTPS. A public witness cosigns only logs
+  it has been told about.
 
 ### 9.7 W4: domains
 
@@ -461,6 +463,12 @@ period, and shreds the old one. So history is kept for *n* to 2*n* days, plus th
 time until somebody runs the daily upkeep. A domain whose policy asks for more
 (D-23) keeps it for longer.
 
+A table can have data subjects too (D-248): its rows are sealed for subject and
+period together. A roster, sealed the same way, says which subjects wrote in a
+period, so that the period's end finds even those whose rows were deleted.
+Forgetting a subject shreds each of its periods. A period's end costs one
+shred per subject who wrote in it.
+
 ### 9.16 The first red team
 
 Four agents attacked the code (D-243): as a lying storage node, through keys,
@@ -506,8 +514,6 @@ subject's secret again.
 - **Opening a domain** checks its whole log each time, at about 0.14 ms for each
   commit. The log itself is read from the node once: `kontor` keeps a copy, and
   refuses a node whose log does not continue it.
-- **Retention with data subjects.** A table can have either (§9.15): both choose
-  the key that a row is sealed with.
 - **Recovery without a client.** A node that restarts alone cannot tell that
   its newest commits are missing if every copy rotted: one of 1,500 simulated
   histories. A witness tells its clients.
