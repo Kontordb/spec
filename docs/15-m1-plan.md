@@ -391,9 +391,14 @@ Limits:
 - A transaction uses one partition (D-241). Tables that are not sealed share
   their keyspace's partition, so this matters for sealed ones.
 - A sealed table's primary key is only unique within each partition.
-- All rows a query needs are in memory at once, and only conditions on the
-  primary key and the sealed columns narrow them down. There are no secondary
-  indexes.
+- All rows a query needs are in memory at once. Conditions on the primary key,
+  the sealed columns and indexed columns narrow them down.
+- **Indexes** (`CREATE INDEX`) are rows in the partition of the rows they are
+  for, sealed for the same data subject or retention period. A query reads each
+  row an entry leads to and checks it, so a wrong entry costs a read and
+  nothing else. A missing one hides its row from queries that use the index.
+  Clients keep entries, and one that wrote with the tables as they were before
+  the index was made leaves its rows out.
 - Not yet: resealing (D-81), mergeable and oblivious
   keyspaces, decimals, times, recursive queries, window functions, and signed
   queries for delegates (D-86).
@@ -438,7 +443,9 @@ devices and people, and recovers on a new device. The README of the code reposit
 
 **Found on the way.** A storage node that restarted no longer found the pages
 that a domain's keys are recovered from. No test had restarted the node before
-a recovery.
+a recovery. Later the simulation found that a restarted node needed the tree
+pages of old re-keys, which nobody repairs (seed 1000237): with both copies
+rotted, it discarded every later commit.
 
 ### 9.15 Retention
 
