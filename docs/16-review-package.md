@@ -194,6 +194,12 @@ take it until they next tidy their keys.
 - A deletion is logged as complete once one admin's device has dropped the key
   (D-242). Others may not have followed yet.
 
+Dependencies were reviewed by AI agents, not audited: the code repository's
+`supply-chain/agent-reviews.md` says what they found. Two of the fixes matter
+to §4: MLS key packages never expire, since OpenMLS checked them against each
+member's clock, and changes are made on one thread, so that the same entropy
+makes the same change.
+
 ## 7. Questions for the reviewers
 
 1. Is wrapping under deterministic encryption sound for every key in §3, given

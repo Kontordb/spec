@@ -155,6 +155,10 @@ Survey date: 2026-11-28. Re-check before pinning.
   - `no_std`; builds for wasm32 and bare-metal targets.
   - The portable backend avoids the SIMD intrinsics modules, so no `unsafe`
     from this dependency needs an `UNSAFE.md` entry.
+    `default-features = false` alone does not get it: the build scripts turn
+    the AVX2 and NEON code on unless `LIBCRUX_DISABLE_SIMD256` and
+    `LIBCRUX_DISABLE_SIMD128` are set, which the code repository's
+    `.cargo/config.toml` does (found by an agent review, 2026-12-05).
   - Partly formally verified (hax/F*). The scope and some findings in the
     verification are disputed publicly (IACR ePrint 2026/192 and Cryspen's
     response), and there have been several RustSec advisories, all fixed.

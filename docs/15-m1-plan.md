@@ -509,6 +509,18 @@ two domains under one name share a head; keys of shredded rows stay in older
 trees until a re-key; a member running a modified client can send a shredded
 subject's secret again.
 
+**Dependencies.** Three more agents reviewed the riskiest dependencies, and two
+others reproduced each of their findings; all eight held, two of them
+narrower than claimed. Six are fixed: builds no longer take an AWS-LC installed
+on the build machine or link prebuilt objects; libcrux runs its portable code,
+as §8 of [09](09-cipher-suites.md) says, where its build scripts had
+switched on AVX2 and NEON; MLS key packages last, since OpenMLS checked them
+against each member's clock and an expired one split the group; MLS changes
+run on one thread, so the same entropy makes the same change (D-99); and a
+small-order Ed25519 key is no TLS identity. The code repository's
+`supply-chain/agent-reviews.md` lists them and what is only recorded. These
+are reviews, not audits.
+
 ### 9.17 For later
 
 - **Opening a domain** checks its whole log each time, at about 0.14 ms for each
