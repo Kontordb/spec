@@ -194,5 +194,7 @@ What can still bring shredded data back:
 | What a malicious node can do | `kontor-witness` | `kontor-kv/tests/messages/byzantine.rs`, `tla/ClientNode.tla` |
 
 Dependencies are pinned. `cargo vet` records why each is there and who
-publishes it. **Their code has not been audited**, so the reviewers should treat
-that as open.
+publishes it. Some count as safe to deploy because organizations whose audits
+Kontor imports trust their publishers, and a script found no sign of ambient
+authority in 33 of them (`supply-chain/README.md`). **Nobody at Kontor has
+reviewed their code**, so the reviewers should treat that as open.
