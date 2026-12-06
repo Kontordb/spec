@@ -11,7 +11,7 @@ parts that review judged sound, and fixes the rest.
 
 | Guarantee | M1 | Deferred to |
 |-----------|----|-------------|
-| Delegation | Per partition and per **epoch** (daily). A delegate sees the partition's key set and the values written in its granted epochs | Hourly, row-level windows: a later milestone, designed and reviewed separately |
+| Delegation | Per partition and per **epoch** (daily). A delegate sees the partition's key set and the values written in its granted epochs | Hourly, row-level windows: a later milestone, designed and reviewed separately. *M2 delegates per hour: [17](17-m2-plan.md) §9.10* |
 | Currency (row is latest) | Rebuilders record each row's last-write position inside the encrypted tree, and the cross-check (D-116) confirms it | A storage-node-verifiable map, only once it can be designed without leaking reads |
 | Oblivious reads (D-158) | Not available | M4, designed and reviewed in isolation |
 | Tree lifetime | Trees kept indefinitely (path copying); no tree horizon | Revisited with M0 benchmarks |
