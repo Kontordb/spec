@@ -160,6 +160,17 @@ stand unless revised:
   that log position names the trigger and its extension. What a trigger
   reads of another keyspace it reads outside the transaction, which is in
   one partition, so those reads are not validated at commit.
+- **P-64.** UniFFI is MPL-2.0, a file-level copyleft. Kontor uses it
+  unmodified, in `kontor-ffi` only, with a license exception for its own
+  crates in `deny.toml`; no other MPL crate is allowed. Distributing the
+  bindings carries MPL's one duty for those files: their source stays
+  available, which crates.io does.
+- **P-65.** The facade opens a device as the `kontor` program keeps it: a
+  directory with the device's keys, settings, local log copy and roots.
+  Setting a device up (keys, joining, recovery) stays with the program for
+  1.0; the facade opens, runs statements and closes. Values cross to other
+  languages as six cells (null, boolean, integer, float, text, bytes);
+  other types come out as their text and go in as text that SQL casts.
 
 ## 9. As built
 
@@ -486,3 +497,30 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   grants need the delegate's host); aggregate and table functions; a
   shared instance across rows for speed; the hash of the extension in the
   transactions its triggers write.
+
+### 9.12 W12: client API
+
+- The `kontor` crate holds the `kontor` program (`cli`) and the facade
+  over it (P-65). `Kontor::open(dir)` loads the device, opens its domain
+  with the node and the witness as the program does, and goes offline if
+  the node cannot be reached; `run(sql, params)` runs a query, a write,
+  `BEGIN`, `COMMIT`, `ROLLBACK` or a schema statement; `close` attests
+  once more. It runs on the thread that opened it (D-114). `Shared` puts
+  it on a thread of its own and takes statements from any thread over a
+  channel.
+- `kontor-ffi` offers it to other languages. The UniFFI interface (0.33,
+  proc macros, no UDL) has an object `Domain` (`open`, `run`, `online`), an
+  enum `Cell`, a record `Answer` and an error `KontorError`. The C ABI
+  (`include/kontor.h`) follows SQLite's shape: a handle, parameters bound
+  one by one, and an answer read cell by cell, every object freed by its
+  own call, errors as strings in an out-parameter. A test checks that the
+  header declares exactly what the library exports.
+- The C ABI is in `UNSAFE.md`; Miri runs its tests each night. Writing
+  it showed that `unsafe-check` missed an attribute split across lines;
+  it now reads whole attributes.
+- Tests: the facade, both interfaces, and the C ABI as a C program calls
+  it run against a node in another process: parameters, transactions,
+  several threads, offline writes sent on the next open, and errors.
+- Not yet: the packages for each language (W13); setting up a device
+  through the facade (P-65); prepared statements and streaming answers,
+  which the engine would have to offer first.
