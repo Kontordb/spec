@@ -253,3 +253,34 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
 - PostgreSQL 17 has no SQL/PGQ, so the differential tests generate
   patterns over a five-table graph and compare them with the same patterns
   written independently as joins over unions of the tables.
+
+### 9.5 W5: time series
+
+- `date_bin` as PostgreSQL has it and `time_bucket` as TimescaleDB has it
+  (origin Monday 2000-01-03; widths in months from 2000-01-01; integers
+  with an offset). The differential tests generate both against
+  PostgreSQL, `time_bucket` there as functions over `date_bin`.
+- Gap filling: `time_bucket_gapfill(width, ts, start, finish)` among the
+  `GROUP BY` keys adds the buckets a group lacks, after grouping, and the
+  window folds `locf` and `interpolate` fill them as TimescaleDB does
+  (integers rounded, halves away from zero; rows outside the range pass
+  through). `start` and `finish` are required rather than taken from
+  `WHERE`. A differential test compares each generated query with the same
+  query written for PostgreSQL with `generate_series` and windows.
+- `TIME SERIES (column) EVERY length [KEEP length]` on `CREATE TABLE`. The
+  time is the first key column, so rows sort by time and the existing key
+  narrowing reads only a range's chunks; no separate partition key was
+  needed. With `KEEP`, each chunk is sealed as a data subject of its own,
+  and upkeep deletes the rows of chunks wholly older than `KEEP` (by the
+  node's time) with their index entries and shreds the chunks: retention
+  by data time, beside D-82's retention by write time. Such a table has no
+  other subject or retention and cannot be referred to by foreign keys.
+- Compressed column pages: upkeep packs the loose rows of closed chunks
+  into pages of up to 1024 rows (deltas of deltas, Gorilla XOR, decimal
+  deltas, dictionaries, bitmaps; no new dependencies), each sealed as one
+  value, after checking that the page reads back to the same bytes. A page
+  key sorts among its chunk's rows. Every read of a table's rows goes
+  through one page-aware path, and a changed row leaves its page. Tables
+  sealed by subject or with write-time retention are not packed, since a
+  page has one seal. On mixed test data pages are about 2.5 times smaller
+  than the rows; the node still sees each page's size.
