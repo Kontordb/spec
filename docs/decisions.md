@@ -50,7 +50,7 @@ recommended during design discussion and awaiting confirmation.
 | D-41 | License: Apache-2.0 / MIT. (was Q-D.2) | [README](../README.md) |
 | D-42 | 2–3 node clusters run in a clearly labeled crash-fault-only mode (2f + 1; a 2-node cluster tolerates zero faults); client fork/rollback detection stays on. (was Q-D.3) | [04](04-transactions-consistency-and-sync.md) |
 | D-43 | Client-device side channels: all cryptographic and key-handling code is constant-time; query-execution timing is endpoint security and out of scope. (was Q-0.2) | [00](00-vision-and-threat-model.md) |
-| D-44 | Epoch rotation defaults: member keys daily and on every membership change; delegation keys hourly; configurable per keyspace. (was Q-1.1) | [01](01-architecture-trust-and-keys.md) |
+| D-44 | Epoch rotation defaults: member keys daily and on every membership change; delegation keys hourly (deferred by D-177: per epoch in M1); configurable per keyspace. (was Q-1.1) | [01](01-architecture-trust-and-keys.md) |
 | D-45 | AEAD suites chosen per domain at creation, no mixing within a keyspace: XChaCha20-Poly1305 and AES-256-GCM-SIV, plus the FIPS suite's AES-256-GCM (D-96). (was Q-1.2) | [01](01-architecture-trust-and-keys.md) |
 | D-46 | Key partitioning is explicit in schema (`SEALED BY`, `SEALED BY SUBJECT`); policies not aligned with a partition are labeled advisory or delegate-enforced. (was Q-1.3) | [05](05-query-and-ir.md) |
 | D-47 | Storage nodes see a stable, random, opaque domain ID. (was Q-1.4) | [01](01-architecture-trust-and-keys.md) |
@@ -106,7 +106,7 @@ recommended during design discussion and awaiting confirmation.
 | D-97 | Hybrid signatures: both components sign identical domain-separated bytes that include the suite ID; valid only if both verify. | [09](09-cipher-suites.md) |
 | D-98 | An existing domain can migrate to another suite by background re-encryption and re-signing; old keys shredded; audited. (was Q-9.2) | [09](09-cipher-suites.md) |
 | D-99 | Engine PQ library: libcrux ML-KEM/ML-DSA, portable backend, pinned, randomness always passed explicitly. (was Q-9.1) | [09](09-cipher-suites.md) |
-| D-100 | FIPS suite provided by a host-side `aws-lc-rs` FIPS provider as a recorded Defended Rust exception; elsewhere the suite is FIPS-aligned, not validated. | [09](09-cipher-suites.md) |
+| D-100 | FIPS suite provided by a host-side `aws-lc-rs` FIPS provider as a recorded Defended Rust exception; elsewhere the suite is FIPS-aligned, not validated. Not built in M1, where it is FIPS-aligned everywhere (09 §8). | [09](09-cipher-suites.md) |
 | D-101 | The pinned PQ library is independently audited before M2 (1.0) exits. | [09](09-cipher-suites.md) |
 | D-102 | Default page size 16 KiB, configurable 4–64 KiB per keyspace. | [10](10-page-format.md) |
 | D-103 | Merkle-ized B-tree: every child reference carries the child's ciphertext hash; keyspace roots combine into a signed domain commit root. | [10](10-page-format.md) |

@@ -52,7 +52,7 @@ reviewed.
 | Architecture | Client engine plus one untrusted storage node (D-6) |
 | Tenancy and keys | Domains with nesting and floors (D-21 to D-23, D-48); MLS (D-24); epoch rotation (D-44); `SEALED BY` partitioning (D-46) |
 | Recovery | Defaults per domain kind, no-data-without-recovery, liveness checks, replaceable trustees (D-25 to D-27, D-228) |
-| Integrity | Signed writes, verified reads, audit log including reads (D-14, D-15); client fork and rollback detection (03 §2.1) |
+| Integrity | Signed writes, verified reads, audit log including reads (D-14, D-15); client fork and rollback detection (03 §2.1–§2.2) |
 | History | Keep-forever history (D-17); per-subject crypto-shredding with key-deletion tree (D-18, D-53) |
 | Transactions | Strict serializable (D-13) with blinded conflict detection |
 | Query | Public IR, draft (D-60); key-value and core relational SQL (D-59, partial) |

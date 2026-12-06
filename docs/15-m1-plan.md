@@ -61,12 +61,12 @@ Ordered by dependency. Each item ends in one or more reviewable PRs.
 | W2 | Wire and network | `kontor-wire`; simulated network in `kontor-sim`; `kontor-host-std` transport (D-197); client and node in separate processes | W1 |
 | W3 | Freshness and forks | Client-side defences of [03](03-storage-integrity-and-resilience.md) §2.1–§2.2: per-client highest version and regression rejection, checkpoints at enrollment and recovery, witness co-signing (C2SP protocol, D-54, D-125), signed-root gossip between clients | W2 |
 | W4 | Domains | Domain primitive with nesting, parent access only by the child's grant, floors and their acceptance (D-21–D-23, D-48); the control log becomes the domain's | W1 |
-| W5 | Group keys | MLS (D-24) through OpenMLS behind `kontor-mls` (D-198); epoch rotation daily and on membership change, delegation keys hourly (D-44); `SEALED BY` partitions (D-46) | W4 |
+| W5 | Group keys | MLS (D-24) through OpenMLS behind `kontor-mls` (D-198); epoch rotation daily and on membership change, delegation keys per epoch (hourly ones deferred, D-177); `SEALED BY` partitions (D-46) | W4 |
 | W6 | Recovery | Per-kind defaults (D-25), no data until a verified recovery path exists (D-26), liveness checks (D-27), new shares whenever trustees change (D-228) | W4, W5 |
-| W7 | Audit | Audit log of every operation including reads, encrypted to the domain (D-15); optional external anchoring, off by default (D-16) | W2, W4 |
+| W7 | Audit | Audit log of every operation including reads, encrypted to the domain (D-15); external anchoring (D-16) is left to M2: M1 gives the signed log head to publish (§9.10) | W2, W4 |
 | W8 | Query | Public IR draft (D-60) and `kontor-sql`, with its own parser (D-199), for key-value and core relational SQL (D-59, partial); policy enforcement where [05](05-query-and-ir.md) §3 places it | W1 |
 | W9 | Specifications | TLA+ model of client, node and witness: a Byzantine node may forge, withhold, replay, fork or roll back; honest clients detect each. Trace validation from the networked simulation | W2 (traces), otherwise parallel |
-| W10 | Review package | Write-ups of the key hierarchy, recovery and shredding designs for the first external security review | W5, W6 |
+| W10 | Review package | Write-ups of the key hierarchy, recovery and shredding designs for reviewers: agent reviews now, an external review later (D-243) | W5, W6 |
 
 History and shredding (D-17, D-18, D-53) and strict serializable
 transactions over blinded identifiers (D-13) exist in single-process form
@@ -92,8 +92,9 @@ From [07](07-phasing-and-milestones.md) §4, made concrete:
 - The client–node TLA+ model checks, and networked simulation traces
   validate against it.
 - macOS runs the full test suite in CI.
-- The external review of the key hierarchy, recovery and shredding designs
-  has started, with the W10 package as its input.
+- No external review at M1 (D-243, which dropped this criterion): agent
+  reviews stand in until there is one, and the W10 package is ready for it
+  (§9.16).
 
 ## 6. Alongside W1
 
@@ -102,7 +103,10 @@ M1 starts with W1, which changes no spec decision and adds no dependency
 
 - The M0 proposals D-201 to D-227 are confirmed (now D-201 to D-227).
 - The `cargo-vet` exemptions left from M0 are audited or justified before
-  W2 adds the network, MLS and transport dependencies.
+  W2 adds the network, MLS and transport dependencies. *As built:* they were
+  not. They stay recorded exemptions, each listing the criteria it lacks,
+  and agents reviewed the riskiest crates instead (§9.16). Auditing the
+  backlog remains due before the external audit that ends M2.
 
 ## 7. Risks
 
@@ -310,7 +314,9 @@ Not done yet:
 
 A **recovery key** wraps every key of the domain. It is split by a rule such
 as "any 2 of 3", which can nest, and each share is sealed to its **holder**: a
-device, a printed code, a trustee, an escrow party, or the parent domain.
+device, a printed code, a trustee, an escrow party, or the parent domain,
+which is for device and site domains that it enrolls (D-25); D-128 rules it
+out for any other domain.
 
 - **Where it is.** The shares and wrapped keys are in pages on the storage
   node, not in the log, so they can be erased. Keys made later are in the
@@ -325,7 +331,7 @@ device, a printed code, a trustee, an escrow party, or the parent domain.
 - **Recovering.** Holders check whose device is asking, then approve it. It
   gets the keys, becomes an admin, and rotates every epoch.
 
-Limits, for the external review:
+Limits, for reviewers:
 
 - The domain needs a group (§9.8), which may have one member.
 - After a recovery there is a new group. Devices of the old one that are
@@ -337,6 +343,12 @@ Limits, for the external review:
   with a thief can skip them.
 - Programs have to show plan changes and missing holders to people. Kontor
   records both, but has no way to notify anyone.
+- Domains have no recorded kind, so nothing enforces that only a device or
+  site domain names its parent as a holder (D-25, D-128). The program that
+  makes the plan has to; `kontor` never names a parent.
+- No holder's keys rotate yet. D-152 expects only printed codes to stay
+  fixed, so its residual risk (holder keys and an archived old slot) applies
+  to every holder until a new plan with new holder keys is set ([16](16-review-package.md) §6).
 
 ### 9.10 W7: audit
 
@@ -475,7 +487,8 @@ Four agents attacked the code (D-243): as a lying storage node, through keys,
 recovery and membership, through erasure, and over the network. Four more
 then tried to disprove each of their 19 findings with tests. They confirmed
 18, though many were narrower than claimed; one could not be shown without a
-modified client. 15 are fixed, and 3 are recorded as limits. Each that is fixed has a test that
+modified client. 15 are fixed; 3 are recorded as limits, and so is the
+one that needs a modified client. Each that is fixed has a test that
 reproduced it first and now shows that the attack fails
 (`crates/kontor-kv/tests/redteam_*.rs`).
 

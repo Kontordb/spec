@@ -51,7 +51,7 @@ compositions, the Shamir implementation and the HPKE adapter are Kontor's.
 ## 3. Key hierarchy
 
 ```
-root key            in memory and the device's secure storage only
+root key            in memory and the device's own key file only
 └─ key tree         binary, 20 levels; each key wraps its children
    └─ leaves, per partition:
       ├─ blinding key B       keys identifiers the node compares

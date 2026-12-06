@@ -180,6 +180,9 @@ Survey date: 2026-11-28. Re-check before pinning.
   - On platforms where AWS-LC is unavailable (likely wasm32), suite
     `0x0003` uses the same approved algorithms through the engine library:
     FIPS-aligned, not validated. Tooling must state which applies.
+  - *As built in M1:* the host-side provider does not exist yet. Suite
+    `0x0003` (`V1Fips` in `kontor-crypto`) uses the approved algorithms
+    through the RustCrypto crates everywhere: FIPS-aligned, not validated.
 - **Independent audit (D-101).** The pinned PQ library version is audited
   independently as part of the 1.0 security audit, before M2 exits.
 
