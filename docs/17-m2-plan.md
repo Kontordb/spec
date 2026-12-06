@@ -364,3 +364,23 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   refused at the SQL level (D-40). The simulator does not yet run offline
   clients in its seeds: W16 adds that with the TLA+ model of offline
   submission.
+
+### 9.9 W7: IR 1.0
+
+- The CBOR encoding, the CDDL schema and the text form were already in
+  place from W1–W6; W7 adds the version envelope `[h<"kontor-ir">, version,
+  statement]`. Version 1 is the first with guarantees. Reads cover the
+  build's version and the two before it (D-85: N-2 backward); forms a
+  later version adds are listed by the head name that introduces them,
+  which gives negotiation down to a peer's version and an explicit
+  `Unsupported` when a statement needs more (N+1 forward). Deprecation
+  warnings for versions leaving the window are left to the release that
+  first has three versions.
+- Signed IR (D-86) signs `author_id || versioned CBOR` under the existing
+  IR signature context; its audit hash uses a new label `kontor/v1/ir`.
+  W9 puts it on the wire to delegates.
+- Typed builders cover the common relational forms; anything else is
+  built as the IR enums directly, which are public.
+- Schema statements in the catalog partition are now stored versioned,
+  so data written from rc.1 carries its IR version.
+
