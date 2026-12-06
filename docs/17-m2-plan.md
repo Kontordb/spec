@@ -147,6 +147,19 @@ stand unless revised:
 - **P-60.** A delegate's audit trail of the statements it runs (D-86) is
   kept by the delegate, not in the domain's log: queries would otherwise
   cost a control entry each. It is as trustworthy as the delegate.
+- **P-61.** An extension is approved by as many admins as re-certification
+  needs (the control log's threshold), each with an `Approve` entry naming
+  the hash of its module, author key, name and grants; `Withdraw` drops
+  every approval. D-35's "admin or threshold of admins" is that threshold.
+- **P-62.** Custom index types (D-34) are indexes whose keys an extension
+  computes: the structures stay Kontor's ordered and HNSW indexes, so an
+  extension never sees or shapes what the node stores.
+- **P-63.** What a trigger writes joins the transaction of the write that
+  fired it and is signed by that write's author. The transaction does not
+  carry the extension's hash, as doc 05 §4 has it; the schema in force at
+  that log position names the trigger and its extension. What a trigger
+  reads of another keyspace it reads outside the transaction, which is in
+  one partition, so those reads are not validated at commit.
 
 ## 9. As built
 
@@ -434,3 +447,42 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   key and records the measurement's hash.
 - Not yet: the TLA+ model of windows and revocation (W16); column-level
   delegation, which needs separately sealed column groups (doc 01 §4).
+
+### 9.11 W10: extensions
+
+- `kontor-ext` runs modules in `wasmi` 2.0 (P-54), `no_std` on every
+  target, with its portable loop dispatch (the tail-call dispatch keeps
+  its stack only in optimized builds) and NaNs made canonical. Each call
+  gets a fresh instance, 100 million units of fuel and 16 MiB of memory by
+  default; nothing outlives a call, and there is no clock or randomness.
+- The interface: an export over `i64` and `f64` only is called with
+  numbers (null in, null out); any other takes `(pointer, length)` of the
+  IR's binary form and returns a packed pointer and length, with
+  `kontor_alloc` for the arguments. A module may import only `kontor.run`,
+  `kontor.take`, and `kontor.fetch` when it was granted a host. A request
+  suspends the call (a resumable host trap) until the client answers.
+- Storage: `CREATE EXTENSION` puts the module, its author's verifying key,
+  the author's signature (context `extension`) and its grants (D-39:
+  `read`, `write` and `net`) in the catalog, at most 4 MiB. Approval is in
+  the control log (P-61), under the label `kontor/v1/extension`. A client
+  binds an extension's functions only if it is approved and the signature
+  checks; it caches compiled modules by hash and signature.
+- Functions (`CREATE FUNCTION ... LANGUAGE WASM`) are called as
+  `keyspace.name(...)` and only compute; they work in filters, policies,
+  checks and index keys (P-62). An unapproved one fails when called, and
+  so does a write that has to compute it for an index.
+- Triggers (`CREATE TRIGGER ... AFTER INSERT|UPDATE|DELETE ON t EXECUTE
+  EXTENSION e 'export'`) run after each changed row, in the same
+  transaction, and give null to let it stand or text to refuse it. They
+  may run statements as the writing principal: reads of their keyspace and
+  of those granted, writes where granted (P-63); and reach granted hosts
+  through the application's `Fetch`. They nest at most 8 deep. A table
+  with an unapproved trigger refuses writes.
+- The IR gains `function`, `create-extension`, `create-function`,
+  `create-trigger` and their drops, in version 1, which has not been
+  released. The `kontor` program gains `extension` and `approve`.
+- Not yet: extensions in delegates (D-34 allows them; delegates run
+  statements, so functions work there once approved, but triggers' network
+  grants need the delegate's host); aggregate and table functions; a
+  shared instance across rows for speed; the hash of the extension in the
+  transactions its triggers write.
