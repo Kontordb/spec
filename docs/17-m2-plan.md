@@ -194,3 +194,38 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   `UPDATE` and `DELETE` with `RETURNING`. Where the engines differ by
   design, the SQL reference says so: no negative zero, nulls sort least,
   the C collation, mathematical functions of decimals return floats.
+
+### 9.3 W3: JSON
+
+- The JSON code lives in `kontor-ir` (`json`, `path`) and `kontor-query`
+  (`json`), not in a `kontor-json` crate: the IR carries JSON values and
+  paths, and the query engine runs them, so a crate between the two would
+  depend on both.
+- The `JSON` type keeps values as PostgreSQL's `jsonb` keeps them: keys
+  sorted shorter first, duplicates dropped, numbers as decimals of up to 38
+  digits. `IS JSON`, `JSON()`, `JSON_SCALAR`, `JSON_SERIALIZE`,
+  `JSON_OBJECT`, `JSON_ARRAY`, `JSON_ARRAYAGG`, `JSON_OBJECTAGG`, `->` and
+  `->>`. JSON is not a key or index key, since equal JSON can be written in
+  more than one way.
+- `JSON_EXISTS`, `JSON_VALUE` and `JSON_QUERY` with `PASSING`,
+  `RETURNING`, wrappers, quotes, `ON EMPTY` and `ON ERROR`, over the
+  SQL/JSON path language in lax and strict modes: accessors, filters,
+  arithmetic, the item methods of SQL:2023, and the date and time methods
+  without templates. Paths are read when the statement is and print as
+  PostgreSQL 17 prints them. They run as PostgreSQL's SQL/JSON functions
+  run them, with UTC as the time zone.
+- `JSON_TABLE` with ordinality, value, query and `EXISTS` columns, `NESTED`
+  paths and `ON ERROR`, after the rows it reads in `FROM` (comma, `CROSS`,
+  `JOIN ... ON`, `LEFT JOIN ... ON TRUE`), as a step of the query.
+- Path-indexed secondary indexes are indexes over expressions: a key is a
+  column or an expression of the row's columns that says its type
+  (`JSON_VALUE ... RETURNING`, `CAST`, `->>`). Writes compute the values;
+  a query that compares the same expression with a value reads the index's
+  range. A column an index's expression reads cannot be renamed or dropped.
+- Differences from PostgreSQL, in the SQL reference: no `like_regex`, `.**`
+  or `.datetime(template)`; dates from 0001 to 9999; `.keyvalue()` ids
+  count from 0; `JSON_SERIALIZE` prints as `jsonb`. The differential tests
+  generate JSON values, paths, the functions and `JSON_TABLE` against
+  PostgreSQL 17, which found PostgreSQL 17.11 reusing the previous row's
+  `ON EMPTY` result for a null input to `JSON_QUERY` and `JSON_EXISTS`;
+  the tests keep nulls from those functions.
