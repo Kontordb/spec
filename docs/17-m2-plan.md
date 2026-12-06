@@ -1,0 +1,146 @@
+# 17 — M2 Implementation Plan (1.0)
+
+Status: **Draft**. Implements milestone M2 from
+[07](07-phasing-and-milestones.md) §4, which is Kontor 1.0 (D-63): a
+complete, secure, multi-model single node on every first-release platform,
+with every client library. Builds on the M1 code in
+[`Kontordb/kontor`](https://github.com/Kontordb/kontor) (v0.1.0) and keeps
+the setup, CI checks and Defended Rust rules of [13](13-m0-plan.md) and
+[15](15-m1-plan.md).
+
+## 1. Starting point
+
+M1 delivers one untrusted storage node, witnesses, domains with MLS groups,
+recovery, retention, shredding, the audit log, and a strict subset of SQL
+over five column types (`BOOLEAN`, `INT`, `TEXT`, `BYTES`, `UUID`), used
+from the `kontor` program and from Rust on Linux and macOS. The IR is a
+draft held as Rust values, with no canonical encoding. Formats change
+without migration. [15](15-m1-plan.md) §9 records what was built and its
+limits.
+
+M2 completes the query language and its models, freezes the formats, adds
+offline writes, delegation and extensions, and takes the engine to five
+more languages and four more platforms.
+
+## 2. Release decisions
+
+Made by the project owner on 2026-12-06:
+
+- **D-250.** M2 is built in full, as [07](07-phasing-and-milestones.md) §4
+  lists it. Nothing in it moves to 1.x.
+- **D-251.** M2 builds are published as `1.0.0-rc.N` release candidates,
+  each after an AI red-team round (D-243). The tag `1.0.0` waits for the
+  external audit that ends M2, including the audit of the pinned
+  post-quantum library (D-101). Release candidates freeze the formats: from
+  `rc.1` on, a later candidate reads what an earlier one wrote.
+- **D-252.** Every first-release platform runs natively in CI on every push:
+  Linux (x86-64 and ARM64), macOS, Windows, the iOS simulator, an Android
+  emulator, and headless browsers.
+- **D-253.** Packages for each language are attached to the GitHub release,
+  not published to public registries, until the name has been cleared
+  (trademark search, see the brand guide in the code repository).
+
+## 3. Workspace additions
+
+| Crate | `std`? | Purpose | Decisions |
+|-------|--------|---------|-----------|
+| `kontor-value` | `no_std` | Typed values, their order-preserving key encoding and row encoding; split from `kontor-query` | D-59 |
+| `kontor-json` | `no_std` | JSON values, SQL/JSON path language, `JSON_TABLE` | D-59 |
+| `kontor-vector` | `no_std` | Vector type, distances, the ANN index over encrypted pages | D-59 |
+| `kontor-ext` | `no_std` | WASM extension host: approval, pinning, capabilities, fuel and memory limits | D-34, D-35, D-39 |
+| `kontor` | `std` | The stable Rust client API: one facade over client, host and transport | D-20 |
+| `kontor-ffi` | `std` | The C ABI (for Go) and the UniFFI interface (for Python, Swift and Kotlin) | D-20, D-61 |
+| `kontor-web` | `no_std` + `wasm-bindgen` | The engine for browsers, Node and Deno: OPFS and IndexedDB block stores, WebAuthn PRF key wrapping, a WebSocket transport | D-88–D-92 |
+| `kontor-anchor` | `no_std` | Publishing signed log heads to C2SP tiled transparency logs, and checking their proofs | D-16, D-54 |
+
+Bindings live under `bindings/` (`python`, `swift`, `kotlin`, `go`, `js`),
+each a thin wrapper with its own tests that run the walkthrough.
+
+## 4. Workstreams
+
+Ordered by dependency. Each ends in gated commits on `master`.
+
+| # | Workstream | Delivers | Depends on |
+|---|-----------|----------|------------|
+| W1 | Types | `DECIMAL`/`NUMERIC`, `REAL`/`DOUBLE PRECISION`, `SMALLINT`, `VARCHAR(n)`/`CHAR(n)`, `DATE`, `TIME`, `TIMESTAMP [WITH TIME ZONE]`, `INTERVAL`, arrays; `CAST` and `::`; exact order-preserving key encodings; decimal and exponent literals | — |
+| W2 | Core SQL | The rest of the D-59 core: `WITH` and `WITH RECURSIVE`, window functions, `RIGHT`/`FULL`/`NATURAL` joins and `USING`, `INTERSECT`/`EXCEPT`, the common aggregates and scalar functions, `UNIQUE`/`REFERENCES`/`DEFAULT` constraints, `ON CONFLICT`, `RETURNING`, `ALTER TABLE`, views, the missing `DROP`s; resealing as a background migration (D-81); differential testing against SQLite and PostgreSQL | W1 |
+| W3 | JSON | SQL:2023 `JSON` type, `IS JSON`, `JSON_VALUE`, `JSON_QUERY`, `JSON_EXISTS`, constructors, the SQL/JSON path language, `JSON_TABLE`; path-indexed secondary indexes | W1 |
+| W4 | Graph | SQL/PGQ: `CREATE PROPERTY GRAPH` over tables, `GRAPH_TABLE (... MATCH ...)` with fixed and bounded variable-length paths; adjacency indexes as key ranges | W2 |
+| W5 | Time series | Time-partitioned tables, compressed column pages, `time_bucket` and gap filling, retention by period | W1 |
+| W6 | Vectors | `VECTOR(n)` of 32-bit floats, distance functions, `ORDER BY ... <-> ... LIMIT k` nearest-neighbour search, an HNSW index stored as encrypted tree pages | W1 |
+| W7 | IR 1.0 | Deterministic CBOR encoding with a CDDL schema (D-84), the text form (D-87), version negotiation (D-85), signed IR (D-86), typed builders; fuzzed decoders | W2–W6 |
+| W8 | Offline writes | Serializable keyspaces with tentative offline writes (D-12, D-56, D-170): a local verified replica, a queue that re-validates on reconnect, the 7-day window, and the resolution API; `MODE MERGEABLE` stays refused until M3 (D-40) | — |
+| W9 | Delegation | Hourly window keys (D-126, returning the guarantee D-177 deferred), delegation certificates and their revocation in the control log, node checks, delegated queries signed as IR (D-86), a delegate role in `kontor-server`; optional enclave binding through attestation | W7 |
+| W10 | Extensions | WASM user-defined functions, index types and triggers through an interpreter that runs on every platform, with author signatures, admin approval, hash pinning, capabilities, fuel and memory limits (D-34, D-35, D-39) | W7 |
+| W11 | Anchoring | Optional per-domain publication of log heads to C2SP tiled logs, with inclusion and consistency proofs checked by clients (D-16, D-54) | — |
+| W12 | Client API | The `kontor` facade crate: a stable Rust API, the C ABI, and the UniFFI interface | W1–W8 |
+| W13 | Bindings | Python, Swift and Kotlin through UniFFI; TypeScript/JS through WASM for browsers, Node and Deno; Go through cgo (D-20, D-61) | W12 |
+| W14 | Platforms | Windows; iOS and Android, with device keys in the platform keystore; the browser engine (D-88 to D-92) with a WebSocket transport that browsers can open; Linux ARM64 | W12 |
+| W15 | Freeze | Versioned page format, wire protocol and IR with golden files that every later build must read; version negotiation on the wire; reproducible builds, an SBOM and signed releases ([06](06-engineering-and-correctness.md) §6) | W1–W14 |
+| W16 | Specifications | TLA+ models of offline submission and of delegation windows and revocation, with trace validation from the simulator (D-37) | W8, W9 |
+| W17 | Release | The review package extended to every M2 design, red-team rounds, the docs book for 1.0, `1.0.0-rc.1` | all |
+
+## 5. M2 exit criteria
+
+From [07](07-phasing-and-milestones.md) §4, made concrete:
+
+- Every statement form listed in the 1.0 SQL reference runs on every
+  platform, and query results match SQLite or PostgreSQL in differential
+  tests over generated schemas, data and queries, wherever the three
+  engines define the result.
+- Each language's library runs the walkthrough end to end against a real
+  node, in CI, on each platform where that language runs.
+- Data written by `1.0.0-rc.1` is read by every later build (golden files).
+- Browser durability is characterized: what each major browser keeps, for
+  how long, and what eviction does to tentative writes (D-88 to D-91).
+- The simulation seed targets of D-227 pass with offline clients and
+  delegates added.
+- The new TLA+ models check, and simulator traces validate against them.
+- **A full external security audit** of the cryptography, the protocols
+  and the implementation, including the pinned post-quantum library
+  (D-101). Until it is done the releases stay candidates (D-251).
+
+## 6. Order of work
+
+W1 to W6 extend the query engine and can land one by one. W8 and W11 do
+not depend on them and may be interleaved. W7 comes after the models,
+because the IR freezes what they need. W12 to W14 follow the IR, since the
+public API exposes it. W15 comes last of the engine work, and the first
+release candidate follows it.
+
+## 7. Risks
+
+| Risk | Mitigation |
+|------|------------|
+| The scope is large and touches every crate | Each workstream lands in gated commits with its own tests; the simulation and the TLA+ trace checks run on every gate |
+| New models grow the trusted computing base on clients | Each model is a layer over the same verified rows; nothing new reaches the node except encrypted pages and blinded identifiers |
+| Vector and time-series search are fetch-heavy on clients | Delegation (W9) is the planned answer ([05](05-query-and-ir.md) §1); benchmarks record client-side cost first |
+| A WASM runtime is large and its JIT cannot run on iOS or in browsers | Use a pure-Rust interpreter, which runs everywhere and supports fuel |
+| Browsers cannot open the node's TLS 1.3 with hybrid PQ key exchange directly | A WebSocket transport over HTTPS, with the same signed and encrypted messages inside, so confidentiality and integrity never depend on the browser's TLS |
+| Native CI on six platforms is slow and costs minutes | Jobs split per platform, with caching; the simulation and fuzzing stay on Linux |
+| Freezing formats too early | Formats freeze at `rc.1`, not before; golden files make every later change explicit |
+
+## 8. Proposals
+
+Design choices made while planning, recorded here for confirmation; they
+stand unless revised:
+
+- **P-54.** The WASM extension runtime is `wasmi`, a pure-Rust interpreter:
+  `no_std`, fuel metering, and it runs on iOS and inside the browser engine,
+  where a JIT cannot.
+- **P-55.** JavaScript bindings use `wasm-bindgen`; one package serves
+  browsers, Node and Deno.
+- **P-56.** Device keys at rest on iOS, Android, macOS and Windows are
+  wrapped by the platform keystore (Secure Enclave and Keychain, Android
+  Keystore, DPAPI); on Linux they stay as in M1 unless a TPM is configured.
+- **P-57.** The browser transport is a WebSocket over HTTPS carrying the
+  same `kontor-wire` frames, with the M1 handshake inside it; the outer TLS
+  only gets the bytes there.
+- **P-58.** Differential testing runs SQLite through its command-line
+  program and PostgreSQL in a container in CI, never linked into the
+  engine.
+
+## 9. As built
+
+Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
+§9 does for M1.

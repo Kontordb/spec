@@ -256,6 +256,10 @@ recommended during design discussion and awaiting confirmation.
 | D-247 | A data subject has a kind and a typed value. `SEALED BY SUBJECT (column) AS kind` names the kind; tables that name the same kind share subjects, and a table that names none has a kind of its own. Retention periods are named apart from subjects. | [15](15-m1-plan.md) §9.16 |
 | D-248 | A table can have data subjects and a retention. Its rows are sealed for their subject and period together, and a roster sealed the same way lists which subjects wrote in each period. When a period ends, each subject on its roster moves its current rows on and its old period is shredded; forgetting a subject shreds every period of it that still has a secret. | [15](15-m1-plan.md) §9.15 |
 | D-249 | Witnesses also speak the C2SP protocol over HTTP. A Kontor witness serves plain HTTP when asked; a client reaches any C2SP witness by its verifier key and URL, over HTTP or HTTPS with Mozilla's roots. Cosignatures are signed, so the connection need not be trusted. | [15](15-m1-plan.md) §9.6 |
+| D-250 | M2 is built in full, as doc 07 lists it; nothing in it moves to 1.x. | [17](17-m2-plan.md) §2 |
+| D-251 | M2 builds are published as `1.0.0-rc.N` release candidates after AI red-team rounds; `1.0.0` waits for the external audit (with D-101). Formats freeze at `rc.1`. | [17](17-m2-plan.md) §2 |
+| D-252 | Every first-release platform runs natively in CI on every push. | [17](17-m2-plan.md) §2 |
+| D-253 | Language packages are attached to GitHub releases, not published to public registries, until the name is cleared. | [17](17-m2-plan.md) §2 |
 
 ## Encryption subsystem status
 
@@ -266,7 +270,8 @@ of rebuild cross-checking, shreds, dedup, and key custody pass
 
 ## Proposed
 
-None outstanding.
+P-54 to P-58, in [17](17-m2-plan.md) §8: the WASM runtime, JavaScript
+bindings, platform keystores, the browser transport, and differential testing.
 
 ## Open questions
 

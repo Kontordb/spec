@@ -30,6 +30,7 @@ License: Apache-2.0 / MIT (D-41).
 | [14](docs/14-entry-encryption-and-provenance.md) | Entry encryption, re-keying, and provenance |
 | [15](docs/15-m1-plan.md) | M1 implementation plan (draft) |
 | [16](docs/16-review-package.md) | Review package: keys, recovery and shredding (draft) |
+| [17](docs/17-m2-plan.md) | M2 implementation plan: 1.0 (draft) |
 | [Decisions](docs/decisions.md) | Decision log: decided vs. proposed, and open questions |
 
 In one sentence: clients hold the keys and run the queries; storage nodes
