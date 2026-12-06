@@ -321,3 +321,21 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   and a table with one cannot be resealed. Not built: IVFFlat,
   `hnsw.ef_search`, iterative scans, `halfvec`, `sparsevec`, `bit`, vector
   aggregates.
+
+### 9.7 W11: anchoring
+
+- The tiled log is C2SP tlog-tiles over the RFC 6962 tree the witness
+  code already had: `checkpoint`, `tile/<L>/<N>[.p/<W>]` and
+  `tile/entries/...`, served by `kontor-server --anchor` over HTTP, with
+  `POST /add` for entries (C2SP leaves submission to each log). Entries
+  are synced before they are acknowledged; each `--cosigner` witness is
+  asked to cosign every checkpoint with the C2SP witness protocol.
+- An entry is the domain's signed head, as clients already sign heads for
+  witnesses. Clients read tiles themselves and check an RFC 9162
+  inclusion proof against a checkpoint signed by the log and cosigned by
+  a quorum of named witnesses, and a consistency proof against the newest
+  checkpoint kept; `check_anchor` also compares the anchored head with the
+  client's own log, so another history shows as a fork.
+- Per domain and off by default (D-16): the setting lives with the device
+  (`kontor ... --anchor`), not in the control log, and `tend` anchors.
+  Entries are at most 2 KiB, so a bundle fits what a client reads.
