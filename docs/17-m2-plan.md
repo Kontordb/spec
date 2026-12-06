@@ -284,3 +284,40 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   sealed by subject or with write-time retention are not packed, since a
   page has one seal. On mixed test data pages are about 2.5 times smaller
   than the rows; the node still sees each page's size.
+- A review of the pages found, and tests then showed, three faults, now
+  fixed: clearing a shared partition after a reseal read pages as rows;
+  resealing in place by subject left pages sealed for nothing under the
+  new rows, so a forgotten subject's paged rows stayed readable (the copy
+  now deletes the pages, and upkeep does not pack a table being resealed);
+  and packing used rows read before its transaction, so a concurrent write
+  could be lost (it now packs what the transaction reads). A `DATE` series
+  must have chunks of whole days.
+
+### 9.6 W6: vectors
+
+- `VECTOR(n)`: 1 to 16000 finite 32-bit floats, written and printed as
+  pgvector does. The operators `<->`, `<=>`, `<#>` and `<+>` bind as `||`
+  does; with them the functions `l2_distance`, `cosine_distance`,
+  `inner_product`, `l1_distance`, `vector_dims`, `vector_norm`,
+  `l2_normalize`, and element-wise `+ - *`. Distances sum in single
+  precision in order and norms in double, as pgvector's source does.
+  Vectors are stored in rows but are not keys.
+- The differential tests compare generated vector queries with pgvector
+  within 32-bit rounding: pgvector's compiler may reorder and fuse its sums,
+  so the last bits differ. A relative error of 1e-4 in one distance is
+  caught. CI's PostgreSQL runs the pgvector image.
+- HNSW indexes with pgvector's operator classes, `m` and
+  `ef_construction`. The graph lives in the table's partition as ordinary
+  encrypted entries, one per row, holding the vector and its links, not as
+  separate tree pages: a node is read where the search needs it, and a
+  write changes the nodes it relinks in the same transaction. A row's level
+  comes from a hash of its key. A query of one table that orders ascending
+  by the index's operator and has a `LIMIT` reads at least 40 candidates
+  per partition (four times the limit under a `WHERE`) and sorts them
+  exactly; results are approximate, as pgvector's are. Since null sorts
+  first in Kontor, this needs a `NOT NULL` column or `NULLS LAST`.
+- Graph nodes hold vectors sealed for nothing, so tables sealed by
+  subject, kept by write time or in time chunks cannot have an HNSW index,
+  and a table with one cannot be resealed. Not built: IVFFlat,
+  `hnsw.ef_search`, iterative scans, `halfvec`, `sparsevec`, `bit`, vector
+  aggregates.
