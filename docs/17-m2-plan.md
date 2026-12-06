@@ -229,3 +229,27 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   PostgreSQL 17, which found PostgreSQL 17.11 reusing the previous row's
   `ON EMPTY` result for a null input to `JSON_QUERY` and `JSON_EXISTS`;
   the tests keep nulls from those functions.
+
+### 9.4 W4: graphs
+
+- `CREATE PROPERTY GRAPH` and `DROP PROPERTY GRAPH` as SQL/PGQ has them:
+  vertex and edge tables with keys, labels and properties, and edge ends
+  given as columns or found from a foreign key. The catalog keeps each
+  graph with everything said and checks it again when its tables change.
+- `GRAPH_TABLE ... MATCH ... COLUMNS` with edges in either direction or
+  both, label expressions, element and pattern filters, shared names,
+  edges quantified up to 16 times, and the four path modes. Unbounded
+  quantifiers, path variables, `SHORTEST` and parenthesized path patterns
+  are refused.
+- The planner lowers a pattern to a union of joins over the graph's
+  tables, one for each choice of tables, counts and directions (at most
+  4096), so a graph is read with the same policies and verified rows as
+  its tables, and adds nothing the node sees. An edge that goes either way
+  from a vertex to itself matches once.
+- Adjacency indexes are key ranges: an edge table keyed or indexed by its
+  source columns is read in the range of a vertex the pattern fixes,
+  because narrowing carries a bound across equal columns, and a plan loads
+  each range once however many joins read it.
+- PostgreSQL 17 has no SQL/PGQ, so the differential tests generate
+  patterns over a five-table graph and compare them with the same patterns
+  written independently as joins over unions of the tables.
