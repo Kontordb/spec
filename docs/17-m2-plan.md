@@ -144,3 +144,53 @@ stand unless revised:
 
 Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
 §9 does for M1.
+
+### 9.1 W1: types
+
+- `SMALLINT`, `INT`/`BIGINT` (64-bit), `DECIMAL(p, s)` of up to 38
+  digits, `REAL`/`DOUBLE PRECISION` (64-bit floats), `VARCHAR(n)`,
+  `CHAR(n)`, `TEXT`, `BYTES`, `UUID`, `DATE`, `TIME`, `TIMESTAMP`,
+  `TIMESTAMP WITH TIME ZONE` (stored in UTC), `INTERVAL` (months, days and
+  microseconds, as PostgreSQL keeps them) and arrays of any of them.
+- `CAST` and `::` follow PostgreSQL's rules for the pairs it allows. A
+  stored value that does not fit its column is an error; as in
+  PostgreSQL, only a cast to `VARCHAR(n)` or `CHAR(n)` cuts text short.
+- Key encodings preserve order for every type, so ranges over keys and
+  indexes work for all of them. Decimals compare by value; equal decimals
+  of different scales are one key.
+- The IR carries each value in one canonical form, the one it prints as.
+
+### 9.2 W2: core SQL
+
+- Queries: `WITH` and `WITH RECURSIVE` (without `SEARCH` and `CYCLE`),
+  `INNER`/`LEFT`/`RIGHT`/`FULL`/`CROSS`/`NATURAL` joins and `USING`,
+  `UNION`/`INTERSECT`/`EXCEPT` with `ALL`, window functions with frames
+  (without `EXCLUDE` and named windows), the common aggregates with
+  `FILTER` and `DISTINCT`, and the common scalar functions of text,
+  numbers, dates, arrays and bytes. Functions of the clock are left out,
+  so a query means the same everywhere.
+- Constraints: `DEFAULT`, `UNIQUE` (as unique indexes, which include a
+  sealed table's sealed columns, D-117), `REFERENCES` with `NO ACTION`,
+  `CASCADE` and `SET NULL`, between unsealed tables of one keyspace so that
+  a transaction holds both rows. Clients enforce them, as they enforce
+  checks.
+- Changes: `INSERT` without a column list and `DEFAULT VALUES`,
+  `ON CONFLICT ... DO NOTHING | DO UPDATE`, `RETURNING`.
+- Schema: views, which are planned where they are read with the reader's
+  policies; `ALTER TABLE` that adds, drops and renames columns without
+  rewriting rows (stored rows that end early read the default); renaming
+  tables; the missing `DROP`s; `IF [NOT] EXISTS`. A schema statement is
+  applied to a copy of the catalog, which keeps it only if every check,
+  policy, default and view still plans.
+- Resealing (D-81): `SEAL` starts it and freezes the table's rows;
+  `kontor reseal` or `kontor tend` writes each row again in its new
+  partition, then records the change and retires the old partitions with a
+  `Retire` control entry, after which the node orders no write there and
+  members destroy the keys. A keyspace's shared partition loses only the
+  table's rows. Rows resealed by subject within one partition leave their
+  earlier versions in its history under the old subjects' keys.
+- Differential tests compare generated queries over generated rows with
+  PostgreSQL 17 and SQLite in CI, and against PostgreSQL also `INSERT`,
+  `UPDATE` and `DELETE` with `RETURNING`. Where the engines differ by
+  design, the SQL reference says so: no negative zero, nulls sort least,
+  the C collation, mathematical functions of decimals return floats.
