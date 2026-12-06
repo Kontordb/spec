@@ -139,6 +139,14 @@ stand unless revised:
 - **P-58.** Differential testing runs SQLite through its command-line
   program and PostgreSQL in a container in CI, never linked into the
   engine.
+- **P-59.** A delegation window is the hour of log time at which the node
+  orders the transaction, not of the device clock: the log manifest names
+  it, and the node refuses any other (as `RetiredEpoch`), so an entry's key
+  never depends on a clock the node does not see. Clients that guess the
+  hour wrong build the transaction again, at most three times.
+- **P-60.** A delegate's audit trail of the statements it runs (D-86) is
+  kept by the delegate, not in the domain's log: queries would otherwise
+  cost a control entry each. It is as trustworthy as the delegate.
 
 ## 9. As built
 
@@ -384,3 +392,45 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
 - Schema statements in the catalog partition are now stored versioned,
   so data written from rc.1 carries its IR version.
 
+### 9.10 W9: delegation
+
+- Window keys (D-126) return as `N_e,w = KDF(N_e, "kontor/v1/window" ||
+  w)`; doc 14 §2 delegated per epoch (D-177), now per hour. The log
+  manifest and the tree's record addresses carry `w`, and it joins each
+  entry's associated data, so the format changed before the rc.1 freeze.
+  Merged counter values stay under `N_e` (D-188), so they are outside every
+  delegation; so are subject rows (D-180).
+- The window is the hour of the ordering log time (P-59). The node checks it
+  in `admit`, and so does every client that verifies the log.
+- A delegation is a control entry: delegate, partition, first and last
+  window, whether it may write, the hash of the sealed keys, and optionally
+  the hash of an attested measurement (D-5); `EndDelegation` ends one, and
+  revoking the delegate ends all of its. Only admins sign them, and only for
+  principals with the delegate role. A delegation reaches at most 31 days
+  ahead of its entry's log time, and back as far as it likes: keys exist
+  only for windows with entries.
+- The keys go to the delegate as `share_partition` sends them (KEM, then
+  wrapped leaves): the blinding key, `S_e` of every epoch (doc 14 §2
+  already lets a delegate see the key set over all history), and `N_e,w`
+  for each (epoch, window) in range that has entries, plus the rest of the
+  current epoch's windows. A delegation therefore ends at the next epoch
+  rotation at the latest (daily, D-44); `end_delegation` rotates at once.
+  Re-keys make the delegate's keys stale (they are labelled with the
+  re-key count), so it needs a new delegation after one.
+- Scope on reads: a row whose entry the delegate cannot open reads as
+  absent; in the log tail, a transaction it cannot open masks every row its
+  blinded write set names, so no row reads as its older value. It takes
+  those write sets on trust until a rebuild records the verdict.
+- Writes: the node admits a delegate's transaction only if it is the
+  delegate's own, its delegation allows writes, and it covers the window.
+  Delegates never rebuild (D-145).
+- Signed queries (D-86): `Database::answer` checks that an active member or
+  admin signed the statement, runs it with that member as the current user
+  and the delegate signing writes, and returns the answer and the audit
+  record (P-60). The `kontor` program adds `offer`, `add delegate`,
+  `delegate`, `accept`, `serve` and `sql --delegate`.
+- Enclave binding is a trait the host implements over its attestation
+  checks; the core only requires that the report bind the delegate's KEM
+  key and records the measurement's hash.
+- Not yet: the TLA+ model of windows and revocation (W16); column-level
+  delegation, which needs separately sealed column groups (doc 01 §4).
