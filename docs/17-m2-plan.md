@@ -322,6 +322,31 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   `hnsw.ef_search`, iterative scans, `halfvec`, `sparsevec`, `bit`, vector
   aggregates.
 
+### 9.8 W8: offline writes
+
+- The local replica is the client's copy of the log (`Kept`), which now
+  also keeps, on the device's mirrors, the pages the client read, the
+  pages that commits carry in their frames, and the node's greeting. The
+  client checks them as it checks the node's. When the node is back, the
+  copy first asks it to show that its log continues the copy (rollback
+  check), before any request goes through.
+- A tentative write is a prepared transaction (author statement signed at
+  queue time) stored with its queue time; reconnect assembles it under
+  the current epoch with a new submitter statement (D-170). Validation is
+  the node's ordinary one: the read set against writes after the read
+  version. Only refusals of the write settle it (conflict, unauthorized,
+  key custody, retired epoch, limits); an unreachable or untrusted node
+  leaves it queued. A duplicate whose transaction is in the log counts as
+  committed (an answer lost before the client settled it).
+- The window is the client's: 7 days by the device clock (D-56), passed
+  in by the application; past it, writes wait for `resolve_tentative`.
+- Limits: the statement carries no offline timestamp (doc 04 names one;
+  the queue time stays on the device); reads do not see the device's own
+  queued writes; kept pages are not evicted; mergeable keyspaces stay
+  refused at the SQL level (D-40). The simulator does not yet run offline
+  clients in its seeds: W16 adds that with the TLA+ model of offline
+  submission.
+
 ### 9.7 W11: anchoring
 
 - The tiled log is C2SP tlog-tiles over the RFC 6962 tree the witness
