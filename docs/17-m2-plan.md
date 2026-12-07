@@ -175,10 +175,12 @@ stand unless revised:
 - **P-66.** In a browser, a device's keys at rest are sealed per secret
   with ChaCha20-Poly1305 under a key that HKDF-SHA256 derives from the
   32-byte output of a passkey's WebAuthn PRF extension, evaluated at a
-  fixed salt, with the secret's name as associated data (D-91). The
-  passkey never reaches Kontor, and a sealed secret opens only under that
-  passkey, on that site, under its own name. Without PRF, keys stay in
-  memory for the session (D-92).
+  fixed salt, with the device's name and the secret's name as associated
+  data (`kontor-web/`, the device's name prefixed by its length, then the
+  secret's name) (D-91). The passkey never reaches Kontor, and a sealed
+  secret opens only under that passkey, on that site, for that device,
+  under its own name. Without PRF, keys stay in memory for the session
+  (D-92); a device whose keys are sealed does not load without it.
 - **P-67.** A browser's page store holds appended pages in memory and
   writes them all at a sync: one IndexedDB transaction with strict
   durability that must commit, or OPFS writes and a flush through a

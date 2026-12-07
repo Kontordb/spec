@@ -111,9 +111,10 @@ Open points:
 - The replacement row is a real row under a reserved prefix: an
   application that writes keys starting `\xffkontor/void/` could collide,
   at odds of 2^-128 per replacement.
-- Tentative writes in a browser live in its page store: how long each
-  browser keeps them, and what eviction does, is not yet characterized
-  (an M2 exit criterion).
+- Queued writes are sealed on the device, each under a key of its own in
+  the device's key tree, dropped once the write is settled. A device whose
+  storage is rolled back (a profile or a disk restored) gets back the keys
+  and writes it held then; nothing on the device detects that.
 
 ## 5. Extensions
 
@@ -126,7 +127,13 @@ checks. Each call gets a fresh instance, 100 million units of fuel and
 and NaNs are canonical, so every client computes the same. A module may
 import only `kontor.run`, `kontor.take` and, with `net`, `kontor.fetch`.
 Functions only compute. Triggers may run statements as the writing
-principal, within the keyspaces granted, and nest at most 8 deep.
+principal, within the keyspaces granted, and nest at most 8 deep; the
+triggers one statement fires may ask the host at most 10,000 times. A
+trigger's extension must be of its table's keyspace, and an extension once
+dropped cannot be created again as it was. Every limit fails the call alike
+on every client: memory grown past the limit traps rather than giving the
+module -1, and modules are translated before any call, so no call's fuel
+depends on earlier ones.
 
 Open points:
 
@@ -137,6 +144,10 @@ Open points:
 - A trigger that runs statements acts as the principal who wrote the row:
   an approved extension can do, within its grants, what that principal
   could. Approval is the only gate on what an extension decides to do.
+- Triggers run in the writer's client, so they are no access control: a
+  member can write with a client that runs none. A withdrawal takes
+  effect when the client next reads the control log, not inside an open
+  transaction or while it is offline.
 - The transactions a trigger writes do not yet record which extension
   wrote them.
 
@@ -147,8 +158,8 @@ engine, compiled to WebAssembly (`kontor-web`).
 
 - **Keys at rest** (P-66): each secret is sealed with ChaCha20-Poly1305
   under a key HKDF-SHA256 derives from the passkey's 32-byte PRF output at
-  the fixed salt `kontor-web device keys v1`, with the secret's name as
-  associated data. The passkey stays in the authenticator; the PRF output
+  the fixed salt `kontor-web device keys v1`, with the device's name and
+  the secret's name as associated data. The passkey stays in the authenticator; the PRF output
   is held in the page's memory while the device is open. Without PRF,
   keys stay in memory for the session.
 - **Pages** (P-67): appended pages stay in memory until a sync writes them
@@ -168,9 +179,11 @@ Open points:
 - Script on the device's own origin can call the page's API, and can ask
   the authenticator for the PRF output as the page does (user presence
   permitting): the origin is the boundary, as for any web application.
-- How long each browser keeps IndexedDB and OPFS data, and what it evicts
-  when, is not yet characterized; `persist()` asks for persistent storage
-  and reports whether the browser granted it.
+- How long each browser keeps IndexedDB and OPFS data is characterized
+  from the browsers' documentation (doc 17 §9.14): Safari deletes a site's
+  storage after seven days without a visit even when persistence was
+  granted. `persist()` asks for persistent storage and reports whether the
+  browser granted it.
 - The passkey helper has not been run against a real authenticator; the
   WebAuthn flows are tested in CI only as far as a headless browser goes.
 
@@ -183,9 +196,17 @@ witnesses, a consistency proof against the newest checkpoint they kept,
 and the anchored head against their own log, so that another history shows
 as a fork.
 
-Open point: a node can still show a client a history no witness has seen
+Each check compares every head of the domain that the log took since the
+device's last check, whichever device anchored it, so a node that shows two
+devices two histories is caught once both have anchored. `--anchor` needs a
+witness to cosign the log; a witness named twice counts once.
+
+Open points: a node can still show a client a history no witness has seen
 until the client next checks the anchor; how often that is depends on how
-often it tends.
+often it tends. With a quorum smaller than the witnesses named, two trees
+can each gather one if `2 × quorum − witnesses` witnesses cosign both. The
+log takes entries from anyone (`POST /add`); it cannot forge one, but it
+relies on the network for limits.
 
 ## 8. The C ABI and the bindings
 
@@ -197,6 +218,11 @@ ABI's tests nightly.
 Keystores on phones are the platform's: the Android Keystore (AES-GCM under
 a key that never leaves it, the secret's name as associated data) and the
 Keychain.
+
+Closing a domain waits until it is closed and its last check with the
+witness is done; while one is open, its engine holds a lock on the
+device's directory. A keystore callback that fails gives an error, not an
+abort.
 
 Open points: a caller who frees a handle twice, or uses one after freeing
 it, is outside what the library can check in C; and UniFFI's generated
@@ -212,11 +238,39 @@ repository. Golden files written by `1.0.0-rc.1` (a node's, a witness's and
 a device's directories, a recorded wire session, IR statements) must be
 read the same by every later build.
 
-Open points: the signing key lives in a CI secret, so whoever controls the
-repository's secrets can sign; reproducibility is checked across
-directories on one runner, not across machines.
+Only a tag whose commit is on `master` is released. The signing key is a
+secret of a `release` environment with a required reviewer, which only the
+publishing job sees; that job runs no code from crates, and actions are
+pinned by commit. The reproducibility check compares the archive that is
+shipped. The signature's trusted comment names the version.
 
-## 10. Questions for the reviewers
+Open points: the key has no password, as CI signs unattended, so whoever
+controls the environment's secrets can sign; reproducibility is checked
+across directories on one runner, not across machines.
+
+## 10. The red-team round
+
+Before `1.0.0-rc.1`, AI agents told to break M2 (D-243) reported about 30
+findings. Each was first shown by a test that failed, then fixed, and the
+fix checked by breaking it again and seeing the test fail; one was
+confirmed by reading only, as 64-bit hosts allocate lazily. Among them:
+delegated statements whose values could be changed or replayed (A1);
+a node that could steer a writer's window through its clock (D1); queued
+writes kept in plaintext on the device (D5); a URL that passed an
+extension's host grant (X1); extension results that differed between
+clients (X5); approval not bound to the keyspace an extension is used in
+(X4); anchors of other devices not compared (A2); release jobs that could
+write or see the key without need (A5–A7); and browser secrets saved after
+the pages that needed them (B1).
+
+Accepted and documented: services anyone may reach rely on the network for
+rate limits (an anchor log's `POST /add`, a node's WebSocket slots behind a
+proxy); a node can make a browser hold 256 MiB for one message; rollback
+of a device's own storage is not detected on it; triggers are no access
+control. Refuted as a silent attack: a node that orders a commit after the
+rotation it predates is refused by everyone who follows the log.
+
+## 11. Questions for the reviewers
 
 1. Is deriving window keys from `N_e` with a public window number, and
    handing them out individually, a sound way to scope a delegate, given
@@ -226,11 +280,12 @@ directories on one runner, not across machines.
    cancellation?
 3. Is fuel and memory metering in an interpreter enough isolation for
    approved but untrusted code that can run statements?
-4. Should the browser's key at rest bind the origin, or the device's
-   identity, into the HKDF input as well as the secret's name?
+4. The browser's key at rest binds the device's name and the secret's name
+   as associated data. Should it bind the origin too, or keep a counter
+   against rollback?
 5. Should a release need more than one key?
 
-## 11. Where to look
+## 12. Where to look
 
 | Subject | Code (`Kontordb/kontor`, `crates/`) | Tests |
 |---------|------|-------|
