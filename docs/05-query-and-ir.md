@@ -205,9 +205,14 @@ CREATE TABLE notes.doc (
   - Versions leaving the window get a deprecation warning one major
     version ahead of removal.
 - **Signed delegated queries (D-86).** IR sent to a delegate or validator is
-  signed by the client (hybrid signature, D-32). The delegate verifies it
-  before executing, and the IR hash is recorded in the audit log, so every
-  delegated query is attributable.
+  signed by the client (hybrid signature, D-32), together with the values
+  of its parameters, the domain and the delegate it is for, the signing
+  time and a random nonce. The delegate verifies all of them before
+  executing: it runs a request only for itself, in its domain, within five
+  minutes of signing, and once (it remembers nonces for those five minutes,
+  and refuses requests signed before it started). The request's hash is
+  recorded in the audit log, so every delegated query, with its values, is
+  attributable.
 - **Text form (D-87).** A human-readable text form converts losslessly to
   and from the binary encoding. It is used for debugging, `EXPLAIN`, audit
   review, and tests.
