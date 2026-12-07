@@ -138,9 +138,14 @@ depends on earlier ones.
 Open points:
 
 - `wasmi` is the only interpreter, and the reviewers should treat its
-  isolation as part of what they review. On Windows a test of `kontor-ext`
-  crashes in debug builds (an access violation) and is under
-  investigation.
+  isolation as part of what they review. On Windows, the tests of
+  `kontor-ext` that call the host (suspending a call, or refusing a
+  request) end in an access violation in debug builds, with a 64 MiB
+  stack too; in release builds all ten pass, and CI tests Windows in
+  release. Linux, macOS and Linux ARM64 pass in debug. The crate has no
+  unsafe code, so the fault is in `wasmi` or below it, and its cause is
+  not yet known: an access violation that optimization hides may be
+  undefined behaviour, which the reviewers should look for there.
 - A trigger that runs statements acts as the principal who wrote the row:
   an approved extension can do, within its grants, what that principal
   could. Approval is the only gate on what an extension decides to do.
