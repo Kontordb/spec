@@ -172,6 +172,31 @@ stand unless revised:
   languages as six cells (null, boolean, integer, float, text, bytes);
   other types come out as their text and go in as text that SQL casts.
 
+- **P-66.** In a browser, a device's keys at rest are sealed per secret
+  with ChaCha20-Poly1305 under a key that HKDF-SHA256 derives from the
+  32-byte output of a passkey's WebAuthn PRF extension, evaluated at a
+  fixed salt, with the secret's name as associated data (D-91). The
+  passkey never reaches Kontor, and a sealed secret opens only under that
+  passkey, on that site, under its own name. Without PRF, keys stay in
+  memory for the session (D-92).
+- **P-67.** A browser's page store holds appended pages in memory and
+  writes them all at a sync: one IndexedDB transaction with strict
+  durability that must commit, or OPFS writes and a flush through a
+  synchronous access handle in a worker (D-88). Only then does the sync
+  attest durability. Pages appended since the last sync are lost with the
+  tab, as unsynced pages are with a process; a store reopened after a
+  crash reads what was written and the log's recovery scan decides what
+  counts, as with files.
+- **P-68.** What a witness or a log answers over HTTP allows any origin
+  (CORS): it is public and signed, and requests carry no credentials. A
+  node takes browsers on a plain WebSocket port meant to sit behind a
+  proxy that adds the browser's TLS (`wss://`); inside, the browser and
+  the node speak the node's own TLS (P-57), so the proxy sees only
+  ciphertext.
+- **P-65** is relaxed where there is no `kontor` program to run (phones,
+  browsers): `kontor::command` runs the program's commands inside the
+  application, with a keystore of the platform's (W14).
+
 ## 9. As built
 
 Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
@@ -548,3 +573,114 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   WebAssembly with browser storage and a WebSocket transport (W14); Swift
   on Apple platforms and Kotlin on Android, with W14; packages for each
   language's registry, which wait for the trademark check (D-253).
+
+### 9.14 W14: platforms
+
+- **Windows and Linux ARM64.** The workspace builds and its tests run on
+  both in CI on every push; macOS and the iOS simulator run in the macOS
+  workflow on every push (D-252).
+- **Keystores.** `kontor::Keystore` says where a device keeps its
+  secrets: files in its directory by default; `KeychainKeystore` in Swift
+  (the iOS and macOS Keychain); `AndroidKeystore` in Kotlin (AES-GCM under
+  a key that never leaves the Android Keystore, with the secret's name as
+  associated data). `kontor::command`, and `command` in each binding, run
+  the program's commands with one (P-65 as relaxed above).
+- **The node over a WebSocket.** `kontor-server --websocket <address>`
+  takes WebSockets on a node (RFC 6455 framing, masked binary frames only,
+  pings answered) and runs the same TLS as on its TCP port over them.
+  `kontor-tls` is the client end for the browser: rustls with Kontor's own
+  provider (X25519MLKEM768 only; ChaCha20-Poly1305 or AES-128-GCM; Ed25519
+  raw public keys; no session resumption, no clock), without a socket of
+  its own.
+- **The browser.** `kontor-web` builds for `wasm32-unknown-unknown`. The
+  device's commands now run on any `kontor::Host`, so the browser's device
+  is the program's: pages per P-67, small files in IndexedDB, keys per
+  P-66, the node over a WebSocket, witnesses and logs over `fetch`, and
+  `persist()` asking for persistent storage and saying whether it was
+  granted (D-90). Its JavaScript API is `Device.load(name, prf)`,
+  `command`, `open`, `Domain.run` and `close`, with values as JavaScript
+  has them. `bindings/web/passkey.js` makes the passkey and gets its PRF
+  output. Commands that need files or processes (import from SQLite,
+  extensions from files, serving as a delegate) stay with the program.
+- Tests: the page store and the sealing of keys on any machine, with
+  sabotage of each check caught; in headless Chrome, in a worker, pages
+  kept by IndexedDB and by OPFS across reopening, a device's keys found
+  under its passkey and not under another, and the TLS handshake with a
+  real node over a WebSocket, refused for a stranger and for the wrong
+  node; on an Android emulator, the Keystore's sealing and a device set
+  up with it; on macOS, the Keychain store. On the iOS simulator a Swift
+  package's tests have no keychain (errSecMissingEntitlement, without a
+  host app), so that test skips there. The browser, Android and Apple
+  tests run only in CI.
+- Not yet: the walkthrough from a browser end to end, and the passkey
+  helper against a real authenticator; packages for npm, Maven and Swift
+  registries (D-253).
+
+### 9.15 W15: compatibility and releases
+
+- **Version negotiation.** The wire's protocol is named by ALPN
+  (`kontor/1`, `kontor_caps::net::PROTOCOLS`). A node picks the first of
+  its own protocols the client offers, refuses a client that offers none
+  of them in the handshake, and one that offers no ALPN at all after it;
+  a client refuses a node that agreed to none. The browser's TLS does the
+  same. A test with a raw rustls client checks the node's side on its own.
+- **Golden files** (`tests/golden/1.0.0-rc.1/` in kontor-server, kontor-kv
+  and kontor-sql): a node's, a witness's and a device's directories with
+  the answers to thirteen queries over them; every request and answer of
+  a recorded client session; and twenty-nine IR statements as text and
+  bytes. Every later build must read the directories and give the same
+  answers, answer the recorded session byte for byte, and decode the
+  statements (or refuse versions outside its window as older). They were
+  written before the version became 1.0.0-rc.1, and are written again if a
+  format changes before the tag.
+- **Releases.** The release workflow builds with paths mapped and
+  `SOURCE_DATE_EPOCH` set, and a `reproducible` job builds twice in
+  different directories and compares the binaries and libraries. Each
+  release carries a CycloneDX SBOM per program, `SHA256SUMS` over
+  everything, and a minisign signature of the sums under the project's
+  key (the user chose a project key over Sigstore, whose public log would
+  name the private repository). The public key is `release/minisign.pub`;
+  `release/README.md` says how to verify and how the owner makes the key.
+- Not yet: the key itself, which the owner makes offline and adds as the
+  `MINISIGN_SECRET_KEY` secret (the workflow refuses to publish without
+  it); a reproducible build compared across machines rather than
+  directories.
+
+### 9.16 W16: specifications
+
+- `OfflineSubmission.tla`: a device queues writes and sends them later,
+  while another client writes; requests arrive late, answers are lost,
+  writes are discarded. Nothing is ordered twice or lost, what the device
+  reports of each write is true then and later, and what is ordered is
+  serializable (36.4 M states). Rejected rules: no duplicate check
+  (`Once`), no read-set check (`Serializable`), a duplicate reported
+  without looking in the log, and a discard that drops a write already
+  sent (both `RefusedTrue`).
+- `Delegation.tla`: windows of log time, epochs rotating, writes by
+  members and the delegate, and the delegation ended, narrowed or its
+  delegate revoked. The delegate writes only in its windows while the
+  delegation lasts, reads only what was written in them, and nothing
+  written after it ended (371 K states). Rejected rules: windows by the
+  writer's clock (`ReadScope`), an end without a new epoch
+  (`NoReadAfterEnd`).
+- The models found three faults, each confirmed by a test before it was
+  fixed. A queued write whose answer was lost was reported aborted when
+  sent again: the client looked for it in a log it had not followed.
+  Discarding a write that had been sent reported it discarded though the
+  node had ordered it, or could still order it from a request held up in
+  the network: the client now records that a write was sent before
+  sending it, and discards such a write by ordering, under the same
+  transaction number, a replacement that deletes a row no one has (a
+  transaction has at least one record); the commitment root tells the
+  two apart. And only `end_delegation` started a new epoch, so a revoked
+  delegate, or one whose delegation was narrowed, read rows written after
+  with keys it held; both now rotate, before signing the change.
+- Simulation: seeded scenarios of offline clients and of delegates run
+  over the message layer, 3,000 seeds per range with the engine's (D-227)
+  and fresh seeds nightly, and their traces validate against
+  `OfflineSubmissionTrace.tla` and `DelegationTrace.tla`. The first traces
+  found a model rule the code had right (a write resent after a lost
+  discard is discarded, not aborted). A node mutated to skip the read-set
+  check passed the scenario's own checks and failed 10 of 12 traces.
+- Not yet: the delegation trace covers one delegation per run, ended or
+  revoked; narrowing and re-delegation are tested directly, not traced.
