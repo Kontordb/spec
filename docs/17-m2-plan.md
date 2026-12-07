@@ -612,9 +612,21 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
   package's tests have no keychain (errSecMissingEntitlement, without a
   host app), so that test skips there. The browser, Android and Apple
   tests run only in CI.
+- **Browser durability** (exit criterion), from the browsers' own
+  documentation: storage is best-effort unless `persist()` is granted
+  (Chrome and Safari decide without asking, Firefox asks); best-effort
+  storage goes under pressure, least recently used site first; Safari
+  with tracking prevention deletes what scripts stored after seven days
+  of browser use without interaction, IndexedDB and OPFS included; every
+  browser deletes a site's storage whole. So a device is never left half
+  there, but can be lost whole, with the writes it queued and no one left
+  to report them. The docs book's "What browsers keep" page says this and
+  what to do (persist, send queued writes promptly, keep another device or
+  recovery codes).
 - Not yet: the walkthrough from a browser end to end, and the passkey
-  helper against a real authenticator; packages for npm, Maven and Swift
-  registries (D-253).
+  helper against a real authenticator; measuring what each browser keeps
+  rather than relying on its documentation; packages for npm, Maven and
+  Swift registries (D-253).
 
 ### 9.15 W15: compatibility and releases
 
