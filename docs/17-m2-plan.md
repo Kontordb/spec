@@ -160,7 +160,7 @@ stand unless revised:
   that log position names the trigger and its extension. What a trigger
   reads of another keyspace it reads outside the transaction, which is in
   one partition, so those reads are not validated at commit.
-- **P-64.** UniFFI is MPL-2.0, a file-level copyleft. Kontor uses it
+- **P-64** (confirmed 2026-12-06). UniFFI is MPL-2.0, a file-level copyleft. Kontor uses it
   unmodified, in `kontor-ffi` only, with a license exception for its own
   crates in `deny.toml`; no other MPL crate is allowed. Distributing the
   bindings carries MPL's one duty for those files: their source stays
