@@ -524,3 +524,27 @@ Each workstream adds a section here when it lands, as [15](15-m1-plan.md)
 - Not yet: the packages for each language (W13); setting up a device
   through the facade (P-65); prepared statements and streaming answers,
   which the engine would have to offer first.
+
+### 9.13 W13: bindings
+
+- `bindings/` in the code repository holds thin wrappers over
+  `kontor-ffi`: Python (`kontor`, native values in and out), Go (cgo over
+  the C ABI, linked statically), Kotlin on the JVM (JNA) and Swift (a Swift
+  package). Each turns cells into the language's own values, refuses other
+  types, and raises the language's own error with the engine's reason.
+  UniFFI's code for Python, Kotlin and Swift is generated, not committed,
+  by a generator kept outside the workspace at the version `kontor-ffi`
+  uses; it is build tooling, never linked, so vet and deny do not cover it.
+- Each binding runs one walkthrough (`bindings/WALKTHROUGH.md`): schema,
+  parameters of each kind, a committed and a rolled-back transaction, a
+  failing check, a join, threads, closing, and a directory with no device,
+  against a real node that `with-domain.py` starts. The CI's `bindings`
+  job runs all four on Linux on every push. Python and Go were also run on
+  the development machine, with sabotaged wrappers to show the tests catch
+  them; Kotlin and Swift run only in CI.
+- UniFFI's error field is `reason`: Kotlin's exceptions already have a
+  `message`.
+- Not yet: TypeScript and JavaScript, which need the engine compiled to
+  WebAssembly with browser storage and a WebSocket transport (W14); Swift
+  on Apple platforms and Kotlin on Android, with W14; packages for each
+  language's registry, which wait for the trademark check (D-253).
