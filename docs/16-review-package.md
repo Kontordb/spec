@@ -5,6 +5,9 @@ attack it (D-243), later by people outside the project. It describes what the
 code does, including where that differs from the specification. Nobody outside
 the project has reviewed it.
 
+What M2 added (delegation, offline writes, extensions, the browser,
+anchoring, the bindings, releases) is in [18](18-review-package-m2.md).
+
 ## 1. What to review
 
 | Question | Section |
