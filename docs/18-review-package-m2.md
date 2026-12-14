@@ -141,8 +141,9 @@ Open points:
   isolation as part of what they review. On Windows, the tests of
   `kontor-ext` that call the host (suspending a call, or refusing a
   request) end in an access violation in debug builds, with a 64 MiB
-  stack too; in release builds all ten pass, and CI tests Windows in
-  release. Linux, macOS and Linux ARM64 pass in debug. The crate has no
+  stack too; in release builds all ten pass, with debug assertions and
+  overflow checks turned on as well, so the crash comes with the
+  optimization level, and CI tests Windows in release. Linux, macOS and Linux ARM64 pass in debug. The crate has no
   unsafe code, so the fault is in `wasmi` or below it, and its cause is
   not yet known: an access violation that optimization hides may be
   undefined behaviour, which the reviewers should look for there.
